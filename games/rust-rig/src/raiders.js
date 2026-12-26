@@ -150,7 +150,7 @@ function step1(r,d){r.age+=d;r.wait-=d;r.at-=d;r.voice-=d;r.hush-=d;r.pt-=d;r.su
  for(const m of M)if(m.b&&(m.s==='hunt'||m.s==='idle')&&!r.car&&!r.on){const e=hypot(m.x-r.x,m.z-r.z);if(e<11&&e<nd-1){if(m.s==='idle'){if(e<6)m.s='hunt';continue}m.goal??={x:0,z:0};m.goal.x=r.x;m.goal.z=r.z;m.gt=max(m.gt,2);if(e<1.35&&m.at<=0){m.at=1.2;m.reach=1;m.jaw=1;hurtRaider(r,m.t==='brute'?80:26,(r.x-m.x)*3,(r.z-m.z)*3,m.t==='brute',1.5);r.foe=m;if(!downable(r)||r.s==='rag')return}}}
  r.tk-=d;if(r.tk<=0&&r.s!=='surrender'&&r.s!=='flee'){r.tk=.16+rnd()*.1;think(r)}
  const f=ST[r.s]||ST.hunt;f(r,d,Y);
- if(r.rank==='thrower'&&(r.thr-=d)<0&&r.tgt&&r.b&&(r.s==='cover'||r.s==='hunt'||r.s==='ride')){const t=r.tgt,e=hypot(t.x-r.x,t.z-r.z);if(e>6&&e<24&&(r.car||los(r.x,r.z,t.x,t.z))){r.thr=(nP()>1?6:9)+rnd()*4;r.reach=1;lob(r,t,e);shout(r)}}}
+ if(r.rank==='thrower'&&(r.thr-=d)<0&&(r.tgt||G.t-r.lsT<4&&r.last)&&r.b&&(r.s==='cover'||r.s==='hunt'||r.s==='ride')){const t=r.tgt||r.last,e=hypot(t.x-r.x,t.z-r.z);if(e>5&&e<24&&!inside(t.x,t.z)){r.thr=(nP()>1?6:9)+rnd()*4;r.reach=1;lob(r,t,e);shout(r)}}}
 const push2=(p,r)=>{TR.pushPoint(p,r)};
 const holdLoose=r=>{const b=r.b,g=r.gm;g.position.copy(b.p[8]);v1.subVectors(b.p[8],b.p[7]).normalize();g.quaternion.setFromUnitVectors(v2.set(0,0,-1),v1)};
 const ST={
