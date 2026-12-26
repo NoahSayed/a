@@ -4,7 +4,7 @@ import {V,G,T,sin,cos,hypot,min,max,abs,floor,rnd,PI,ease} from './core.js';
 import {ground,near,collide} from './world.js';
 import {scene,puff,burst,flashL,scorch,shockwave,DUST} from './look.js';
 import {TR} from './truck.js';import {CARS} from './cars.js';import {RA,hurtRaider} from './raiders.js';import {S} from './sound.js';
-import {hurtM,noise,M as MON} from './monsters.js';import {hurt,knock,live,addItem,items} from './players.js';
+import {hurtM,noise,M as MON} from './monsters.js';import {stepObjects,resetObjects,blastLoose} from "./objects.js";import {hurt,knock,live,addItem,items} from './players.js';
 
 // ---- the pieces: one instanced mesh for each shape ----
 const prism=pts=>{const g=new V.ExtrudeGeometry(new V.Shape(pts.map(p=>new V.Vector2(p[0],p[1]))),{depth:1,bevelEnabled:false});g.translate(0,0,-.5);g.rotateX(PI/2);return g};
@@ -47,7 +47,7 @@ function move(q,d,flat){q.vy-=14*d;const s=1-ease(.35,d);q.vx*=s;q.vz*=s;q.x+=q.
  if(q.tr>0){q.tr-=d;if((q.tt-=d)<0){q.tt=.045;puff(q.x,q.y,q.z,{vy:.25,s:.09+q.sx*.12,g:.55,l:.55+rnd()*.4,a:.42,r:.07,gn:.06,b:.055,heat:q.hot?.9:0,cool:6,dr:1,gy:-999});if(q.hot&&rnd()<.35)puff(q.x,q.y,q.z,{vx:(rnd()-.5),vy:rnd(),vz:(rnd()-.5),s:.022,g:0,l:.35,glow:7,r:1,gn:.45,b:.1,gr:7,dr:1})}}}
 // ---- things that happen a moment later ----
 const LATER=[],later=(t,f)=>LATER.push({t,f}),FLY=[];
-export function stepShards(d){
+export function stepShards(d){stepObjects(d);
  for(let i=LATER.length;i--;){const a=LATER[i];if((a.t-=d)<=0){LATER.splice(i,1);a.f()}}
  for(const k in POOL){const p=POOL[k];let dirty=p.dirty;p.dirty=false;for(let i=0;i<p.n;i++){const q=p.q[i];if(q.l<=0)continue;const before=q.l;q.l-=d;if(!q.rest)move(q,d,p.flat);else if(q.l>1)continue;dirty=true;D.position.set(q.x,q.y,q.z);D.rotation.copy(q.e);D.scale.set(q.sx,q.sy,q.sz).multiplyScalar(max(0,min(1,q.l)));if(q.l<=0&&before>0){D.scale.setScalar(0);D.position.y=-50}D.updateMatrix();p.im.setMatrixAt(i,D.matrix)}if(dirty)p.im.instanceMatrix.needsUpdate=true}
  // loose pickups thrown by a blast
@@ -60,7 +60,7 @@ export function smash(b,vx,vz,f=1){if(b.c?.off||b.o?.c?.off)return;b.hp-=f;const
  const wood=b.kind==='crate'||b.kind==='fence';burst(8,x,y+.4,z,1.6,{s:.4,g:1,l:1.1,a:.3,r:wood?.22:.1,gn:wood?.17:.085,b:wood?.11:.07});
  if(b.kind==='boom')boom(x,y+.4,z,1,'barrel');if(b.kind==='fuel')boom(x,y+.6,z,1,'fuel');
  if(b.kind==='crate'){const r=rnd();addItem(r<.5?'scrap':'ammo',x,z,{temp:true})}}
-const TREES=[];export const regrow=()=>{LATER.length=0;FLY.length=0;for(const b of TREES){b.o.c.off=false;b.hp=1;b.o.inst.setMatrixAt(b.o.id,b.m0);b.o.inst.instanceMatrix.needsUpdate=true}};
+const TREES=[];export const regrow=()=>{resetObjects();LATER.length=0;FLY.length=0;for(const b of TREES){b.o.c.off=false;b.hp=1;b.o.inst.setMatrixAt(b.o.id,b.m0);b.o.inst.instanceMatrix.needsUpdate=true}};
 
 // ---- explosions ----
 // R reach, mon/ppl/car damage, fb fireball, sm how long the black smoke pours, fires left burning, deb pieces
@@ -106,7 +106,7 @@ function hurtAll(x,y,z,R,B,s,at,mol){
  if(!mol){const l=TR.near(x,z,4);if(l){TR.shove(at,(TR.p.x-x)*800,2200,(TR.p.z-z)*800);TR.blast?.(x,y,z)}}
  near(z-R,z+R,w=>{if(w.brk&&!w.off&&hypot(w.x-x,w.z-z)<R*.62){const b=w.brk;later(.06+rnd()*.22,()=>smash(b,(w.x-x)*1.5,(w.z-z)*1.5,3))}});
  // wreckage already lying about, and loose things, get thrown again
- if(!mol){for(const k in POOL)for(const q of POOL[k].q)if(q.l>0){const h=hit(q.x,q.z);if(h){const[f,nx,nz]=h;q.rest=false;q.vx+=nx*9*f;q.vz+=nz*9*f;q.vy+=3+5*f*rnd();q.wx=(rnd()-.5)*16;q.wy=(rnd()-.5)*10}}
+ if(!mol){blastLoose(x,y,z,R);for(const k in POOL)for(const q of POOL[k].q)if(q.l>0){const h=hit(q.x,q.z);if(h){const[f,nx,nz]=h;q.rest=false;q.vx+=nx*9*f;q.vz+=nz*9*f;q.vy+=3+5*f*rnd();q.wx=(rnd()-.5)*16;q.wy=(rnd()-.5)*10}}
   for(const it of items)if(!it.by&&!it.gone){const h=hit(it.x,it.z);if(h&&FLY.length<24&&!FLY.some(f=>f.it===it)){const[f,nx,nz]=h;FLY.push({it,vx:nx*6*f,vz:nz*6*f,vy:2+4*f})}}}}
 function kickAll(x,z,s,mol){let near1=1e9;for(const p of live()){const d=hypot(p.x-x,p.z-z);near1=min(near1,d);const f=min(1,max(0,1-d/(22*s)));if(!G.calm&&!mol)p.kick=max(p.kick||0,f*.9)}
  if(near1<1e9){if(!mol)G.shake=max(G.shake,min(1.35,13*s/(near1+5))*(G.calm?.2:1));if(!mol&&near1<9*s)S.ring?.()}}
