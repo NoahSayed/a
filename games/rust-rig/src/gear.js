@@ -1,0 +1,92 @@
+// Guns, the shared bag, searching, making things, garages, throwing, and what is kept between trips.
+import {V,G,T,sin,cos,atan2,hypot,min,max,abs,PI,floor,clamp,wrap,rnd,pick} from './core.js';
+import * as World from './world.js';
+import {scene,puff,burst} from './look.js';import {gunMesh,propMesh} from './props.js';
+import {TR,W} from './truck.js';import {CARS,carNear} from './cars.js';import {RA} from './raiders.js';
+import {S} from './sound.js';import {boom} from './breaks.js';import {noise} from './monsters.js';
+import {P,addItem,live} from './players.js';
+const {ground,collide,inside}=World,INTER=World.INTER||[],GARAGES=World.GARAGES||[];
+// ---- weapons ----
+export const WPN={
+ sawn:{n:'Double barrel',a:'shells',mag:2,dmg:130,cone:.21,rng:18,rate:.5,rel:1.6,kick:1,loud:62,pel:6},
+ shotgun:{n:'Pump shotgun',a:'shells',mag:5,dmg:135,cone:.18,rng:21,rate:.8,rel:2.3,kick:1,loud:64,pel:6,two:1},
+ pistol:{n:'Pistol',a:'bullets',mag:10,dmg:38,cone:.07,rng:34,rate:.2,rel:1.3,kick:.42,loud:44},
+ revolver:{n:'Revolver',a:'bullets',mag:6,dmg:82,cone:.06,rng:36,rate:.42,rel:2,kick:.75,loud:52},
+ smg:{n:'Submachine gun',a:'bullets',mag:28,dmg:22,cone:.09,rng:27,rate:.085,rel:1.9,kick:.24,loud:48,auto:1,two:1},
+ rifle:{n:'Rifle',a:'rifle',mag:12,dmg:72,cone:.05,rng:62,rate:.22,rel:2.1,kick:.55,loud:66,two:1},
+ sniper:{n:'Hunting rifle',a:'rifle',mag:4,dmg:240,cone:.035,rng:110,rate:1.2,rel:2.7,kick:.95,loud:72,two:1},
+ mounted:{n:'Truck gun',a:'rifle',mag:40,dmg:52,cone:.055,rng:75,rate:.11,rel:3.4,kick:.22,loud:70,auto:1,two:1},
+ wrench:{n:'Wrench',melee:1,dmg:55,rng:2,rate:.5},bat:{n:'Bat',melee:1,dmg:66,rng:2.2,rate:.58},machete:{n:'Machete',melee:1,dmg:92,rng:2.1,rate:.52}};
+export const mount={id:'mounted',n:40,lv:0};
+export const curGun=p=>p.mode==='seat'&&p.seat===2&&TR.up?.mount?mount:p.guns[p.gi]||p.guns[0];
+export const magOf=g=>floor((WPN[g.id].mag||0)*(1+.25*g.lv)),dmgOf=g=>WPN[g.id].dmg*(1+.25*g.lv);
+export const newGun=(id,n)=>({id,n:n??WPN[id].mag??0,lv:0}),starter=()=>[newGun('sawn'),newGun('wrench')];
+const base={};export const gunCopy=id=>(base[id]??=gunMesh(id)).clone();
+export function nextGun(p,k=1){if(p.guns.length<2)return;p.gi=(p.gi+k+p.guns.length)%p.guns.length;p.rel=0;p.sw=.28;S.noise(.09,1500,.2,0,'bandpass',600);note(p,WPN[p.guns[p.gi].id].n,1.4)}
+export function giveGun(p,id,n,lv=0){const w=WPN[id],have=p.guns.find(g=>g.id===id);if(have&&!w.melee){const k=n??floor(w.mag/2);add(w.a,k);have.lv=max(have.lv,lv);note(p,w.n+': took the ammo');return}const g=newGun(id,n);g.lv=lv;const same=p.guns.filter(q=>!!WPN[q.id].melee===!!w.melee);if(same.length>=(w.melee?1:3)){const o=same.includes(p.guns[p.gi])?p.guns[p.gi]:same[0],i=p.guns.indexOf(o);dropGun(p,o);p.guns[i]=g;p.gi=i}else{p.guns.push(g);p.gi=p.guns.length-1}p.sw=.35;note(p,'Took: '+w.n);S.ratchet()}
+function dropGun(p,g){addItem('gun',p.x-sin(p.yaw)*.8,p.z-cos(p.yaw)*.8,{temp:true,gid:g.id,gn:g.n,glv:g.lv})}
+// ---- the bag: shared by everyone ----
+export const NAME1={scrap:['scrap','scrap'],cloth:['cloth','cloth'],wire:['wire','wire'],powder:['gunpowder','gunpowder'],chem:['spirit','spirit'],part:['car part','car parts'],shells:['shell','shells'],bullets:['bullet','bullets'],rifle:['rifle round','rifle rounds'],bandage:['bandage','bandages'],medkit:['medkit','medkits'],food:['food tin','food tins'],molotov:['petrol bomb','petrol bombs'],pipebomb:['pipe bomb','pipe bombs'],petrol:['L of petrol','L of petrol']};
+const CAP={petrol:60},EMPTY={scrap:2,cloth:1,wire:0,powder:0,chem:0,part:0,shells:10,bullets:0,rifle:0,bandage:1,medkit:0,food:0,molotov:0,pipebomb:0,petrol:0};
+export const bag=G.bag={...EMPTY};
+export const add=(k,n)=>{const b=bag[k]||0;bag[k]=min(CAP[k]||999,b+n);return bag[k]-b};
+export const words=(k,n)=>n+' '+NAME1[k][n===1?0:1];
+export function note(p,t,s=2.6){p.nt=t;p.ntT=s}
+const TB={locker:[['scrap',1,3,.8],['cloth',1,2,.5],['bullets',6,12,.35],['shells',2,4,.3],['wire',1,1,.3]],drawer:[['cloth',1,1,.4],['bullets',5,10,.45],['powder',1,2,.4],['wire',1,2,.4],['shells',2,3,.3]],fridge:[['food',1,2,.85],['chem',1,1,.4]],vending:[['food',1,3,1]],crate:[['scrap',2,4,.9],['powder',1,2,.45],['wire',1,2,.4],['shells',2,5,.35],['rifle',4,8,.25]],medbox:[['bandage',1,2,.95],['medkit',1,1,.35],['chem',1,2,.6]],toolbox:[['part',1,1,.75],['scrap',2,4,.9],['wire',1,2,.6]],gunsafe:[['bullets',8,16,.8],['shells',3,6,.7],['rifle',6,10,.6]],raider:[['scrap',1,2,.5],['cloth',1,1,.4],['food',1,1,.3],['petrol',5,10,.4],['bandage',1,1,.25]],car:[['scrap',1,3,.8],['part',1,1,.4],['bullets',5,10,.4],['chem',1,1,.3]],wreck:[['scrap',1,3,.9],['part',1,1,.35],['wire',1,1,.4]]};
+export function take(p,k,extra=[]){const got=[...extra];for(const[i,a,b,c]of TB[k]||TB.locker)if(rnd()<c||got.length===0&&i===(TB[k]||TB.locker)[0][0]){const n=add(i,a+floor(rnd()*(b-a+1)));if(n>0)got.push(words(i,n))}note(p,got.length?'Found '+got.join(', '):'Nothing left here',4);S.ui(1.4)}
+G.loot=(x,z,k)=>{for(let i=0;i<2;i++)addItem(rnd()<.5?'scrap':'ammo',x+(rnd()-.5),z+(rnd()-.5),{temp:true})};
+// ---- making things ----
+const cost=c=>Object.entries(c).map(([k,n])=>words(k,n)).join(', '),can=c=>Object.entries(c).every(([k,n])=>(bag[k]||0)>=n),pay=c=>{for(const k in c)bag[k]-=c[k]};
+const MAKE=[['bandage',1,{cloth:2}],['shells',4,{scrap:1,powder:1}],['bullets',12,{scrap:1,powder:1}],['molotov',1,{cloth:1,chem:1}],['pipebomb',1,{scrap:2,powder:2,wire:1}]],BENCH=[['rifle',8,{scrap:2,powder:1}],['medkit',1,{cloth:2,chem:2}],['part',1,{scrap:5}]];
+export const UPS={armor:[['Steel plates',{scrap:8}],['Welded armour',{scrap:12,part:2}]],engine:[['Tuned engine',{part:2,scrap:4}],['Bigger engine',{part:4,scrap:6}]],tyres:[['Mud tyres',{part:2,scrap:3}]],tank:[['Long-range tank',{scrap:8,part:1}]],ram:[['Steel ram',{scrap:10}]],mount:[['Truck gun',{scrap:8,part:3}]],lights:[['Roof lights',{wire:3,scrap:3}]]};
+const DOES={armor:'Takes less damage',engine:'More pull',tyres:'More grip in mud and on ice',tank:'Holds 150 L',ram:'Hits harder, bends less',mount:'A gun in the back',lights:'See further'};
+const made=(p,k,n)=>{add(k,n);S.craft?.();note(p,'Made '+words(k,n));save()};
+const rowMake=(p,[k,n,c])=>({t:words(k,n),s:cost(c),ok:can(c),do(){pay(c);made(p,k,n)}});
+const damage=()=>{let n=0;for(const k in TR.parts)n+=max(0,95-TR.parts[k]);return Math.ceil(n/70)};
+const inBay=g=>hypot(TR.p.x-g.bay.x,TR.p.z-g.bay.z)<(g.bay.r||5)+2.5;
+const PAGES={
+ bag:p=>({h:'Bag',r:[{t:'Use a medkit',s:bag.medkit+' left',ok:bag.medkit>0&&p.hp<100,do(){heal(p,'medkit');p.menu=null}},{t:'Use a bandage',s:bag.bandage+' left',ok:bag.bandage>0&&p.hp<100,do(){heal(p,'bandage');p.menu=null}},{t:'Eat',s:bag.food+' left',ok:bag.food>0&&p.hp<100,do(){heal(p,'food');p.menu=null}},...MAKE.map(m=>{const r=rowMake(p,m);r.t='Make '+r.t;return r})]}),
+ bench:(p,g)=>({h:g.name||'Workbench',r:[{t:'Make things',ok:true,do(){open(p,'make',g)}},{t:'Improve a gun',ok:true,do(){open(p,'guns',g)}},{t:'Improve the truck',s:inBay(g)?'':'Park the truck inside first',ok:inBay(g),do(){open(p,'truck',g)}},{t:'Repair the whole truck',s:damage()?inBay(g)?cost({scrap:damage()}):'Park the truck inside first':'Nothing is broken',ok:damage()>0&&inBay(g)&&bag.scrap>=damage(),do(){pay({scrap:damage()});for(const k in TR.parts)TR.fix(k,100);TR.fire=0;S.craft?.();note(p,'The truck is as good as it gets')}}]}),
+ make:p=>({h:'Make things',r:[...MAKE,...BENCH].map(m=>rowMake(p,m)),back:'bench'}),
+ guns:p=>({h:'Improve a gun',r:p.guns.map(g=>{const c={part:1+g.lv,scrap:3+g.lv*2};return{t:WPN[g.id].n+(g.lv?' +'+g.lv:''),s:g.lv>1?'Fully improved':cost(c),ok:g.lv<2&&can(c),do(){pay(c);g.lv++;S.craft?.();note(p,WPN[g.id].n+(WPN[g.id].melee?' hits harder':' hits harder and holds more'));save()}}}),back:'bench'}),
+ truck:p=>({h:'Improve the truck',r:Object.entries(UPS).map(([k,l])=>{const n=TR.up?.[k]||0,u=l[n];return u?{t:u[0],s:cost(u[1])+'. '+DOES[k],ok:can(u[1]),do(){pay(u[1]);TR.setUp?.(k,n+1);S.craft?.();note(p,'Fitted: '+u[0]);save()}}:{t:l[l.length-1][0],s:'Fitted',ok:false}}),back:'bench'})};
+export function open(p,k,g){p.menu={k,g,i:0,rp:0};p.lock=true;S.ui()}
+export const page=p=>PAGES[p.menu.k](p,p.menu.g);
+export function stepMenu(p,q,hit,d){const m=p.menu,pg=page(p),n=pg.r.length;m.rp-=d;const y=abs(q.my)>.5?Math.sign(q.my):0;if(y&&(y!==m.y||m.rp<0)){m.rp=y!==m.y?.38:.14;m.i=(m.i-y+n)%n;S.ui(.6)}m.y=y;if(hit('light')||hit('bag')){if(pg.back){const g=m.g;open(p,pg.back,g)}else p.menu=null;p.lock=true;S.ui();return}if((hit('use')||hit('fire'))&&!p.lock){const r=pg.r[m.i];p.lock=true;if(r?.ok)r.do();else S.ui(.5)}}
+// ---- healing ----
+const HEAL={bandage:[35,1.6,0],medkit:[85,2.4,45],food:[18,1.2,0]};
+export function heal(p,k){k??=p.hp<45&&bag.medkit?'medkit':bag.bandage?'bandage':bag.food?'food':bag.medkit?'medkit':null;if(p.hl)return;if(p.hp>=100)return note(p,'You are not hurt');if(!k||!bag[k])return note(p,'No bandages or food left');p.hl={k,t:HEAL[k][1]};S.noise(.5,1800,.18,0,'bandpass',700)}
+export function stepHeal(p,d){const h=p.hl;if(!h)return;h.t-=d;p.show=1-h.t/HEAL[h.k][1];if(h.t<=0){p.hl=null;if(bag[h.k]>0){bag[h.k]--;p.hp=min(100,p.hp+HEAL[h.k][0]);p.rads=max(0,p.rads-HEAL[h.k][2]);note(p,{bandage:'Bandaged',medkit:'Patched up',food:'That helped'}[h.k])}}}
+// ---- throwing ----
+const TH=[];
+export function toss(p){const k=bag.pipebomb?'pipebomb':bag.molotov?'molotov':null;if(!k)return note(p,'Nothing to throw. Make a petrol bomb or a pipe bomb');if(p.cd>0)return;bag[k]--;p.cd=.6;p.shove=.4;const c=p.cam,f=c.getWorldDirection(new V.Vector3()),g=propMesh2(k);g.position.copy(c.position).addScaledVector(f,.5);scene.add(g);TH.push({k,g,x:g.position.x,y:g.position.y,z:g.position.z,vx:f.x*10.5+(p.vx||0)*.6,vy:f.y*10.5+3,vz:f.z*10.5+(p.vz||0)*.6,t:k==='pipebomb'?2.6:4,b:0});S.noise(.16,900,.3,0,'bandpass',300)}
+const pc={};const propMesh2=k=>(pc[k]??=gunMesh(k)).clone();
+export function stepThrown(d){for(let i=TH.length;i--;){const o=TH[i];o.t-=d;o.vy-=13*d;const ox=o.x,oz=o.z;o.x+=o.vx*d;o.y+=o.vy*d;o.z+=o.vz*d;let hit=false;const g=ground(o.x,o.z)+.06;if(o.y<g){o.y=g;hit=true;o.vy=abs(o.vy)*.25;o.vx*=.3;o.vz*=.3}const q={x:o.x,z:o.z};if(o.y<g+2.6&&collide(q,.1)){hit=true;o.vx*=-.3;o.vz*=-.3;o.x=ox;o.z=oz}o.g.position.set(o.x,o.y,o.z);o.g.rotation.x+=d*9;
+  if(o.k==='pipebomb'){puff(o.x,o.y+.1,o.z,{s:.05,g:.4,l:.4,a:.4,glow:rnd()<.4?5:0,r:.6,gn:.4,b:.2});if((o.b-=d)<0){o.b=.35;S.ui(.8);noise(o.x,o.z,34)}}
+  if(o.k==='molotov'&&hit||o.t<=0){o.g.removeFromParent();TH.splice(i,1);boom(o.x,o.y+.2,o.z,o.k==='pipebomb'?1:.45,o.k);if(o.k==='molotov'){S.glass(o.x,o.z);for(let j=0;j<5;j++){const a=rnd()*6.3,r=rnd()*1.7,x=o.x+cos(a)*r,z=o.z+sin(a)*r;G.fires.push({x,y:ground(x,z),z,k:.7+rnd()*.5,l:9+rnd()*4,hot:true})}}}}}
+export const clearThrown=()=>{for(const o of TH)o.g.removeFromParent();TH.length=0};
+// ---- things in the world to use ----
+const LINE={locker:'search the locker',fridge:'open the fridge',drawer:'search the drawer',crate:'open the crate',medbox:'open the first aid box',gunsafe:'open the gun cabinet',vending:'force the vending machine',toolbox:'search the toolbox'},near=(p,x,z,r)=>hypot(x-p.x,z-p.z)<r;
+const TALK=['A voice on the radio: "Convoy leaves from the bridge at dawn. We will not wait."','A voice on the radio: "Stay off the road after dark. They follow the engine noise."','A voice on the radio: "If the needle climbs, turn round. If it does not, look again."','A voice on the radio: "Raiders on the bridge. They want petrol. Pay them or run them down."'];
+export function useHere(p){let b=null,bd=1.9;for(const o of INTER){if(o.off)continue;const e=hypot(o.x-p.x,o.z-p.z);if(e<min(bd,(o.r||1.6)+.3)&&(e<.6||abs(wrap(atan2(-(o.x-p.x),-(o.z-p.z))-p.yaw))<1.1)){if(o.used&&o.k!=='door'&&o.k!=='bed'&&o.k!=='radio')continue;b=o;bd=e}}
+ for(const g of GARAGES)if(near(p,g.bench.x,g.bench.z,1.9))return{k:'bn',t:'{use}: use the workbench',do(){open(p,'bench',g)}};
+ if(b){const o=b;
+  if(o.k==='door')return{k:'dr',t:o.isOpen?'{use}: close the door':'{use}: open the door',do(){o.isOpen=!o.isOpen;S.open?.('door');if(o.c)o.c.off=o.isOpen}};
+  if(o.k==='radio')return{k:'ra',t:'{use}: turn on the radio',do(){S.noise(1.2,2400,.2,0,'bandpass');G.say(TALK[o.n=((o.n??floor(rnd()*4))+1)%4],7)}};
+  if(o.k==='bed')return o.used?null:{k:'bd',t:'Hold {use}: rest a moment',h:3,do(){o.used=true;p.hp=100;p.rads=max(0,p.rads-30);note(p,'You feel better')}};
+  if(o.k==='pump')return fuelFrom(p,o,'fill up from the pump','This pump is empty');
+  if(o.k==='wreck'){if(o.fuel>0)return fuelFrom(p,o,'siphon the tank','The tank is dry');return{k:'wk',t:'Hold {use}: strip the wreck',h:1.6,snd:1,do(){o.used=true;take(p,'wreck')}}}
+  return{k:'se'+o.x.toFixed(1)+o.z.toFixed(1),t:'Hold {use}: '+(LINE[o.k]||'search'),h:o.k==='gunsafe'?2.4:.8,snd:o.k==='gunsafe'?1:0,do(){o.used=true;o.isOpen=true;S.open?.(o.k);if(o.k==='gunsafe'){giveGun(p,o.gun||pick(['pistol','revolver','smg','rifle','shotgun','sniper']));const n=p.nt;take(p,o.k,[n.replace('Took: ','')])}else take(p,o.k)}}}
+ for(const r of RA)if(r.s==='dead'&&!r.looted&&r.b&&near(p,r.x,r.z,1.5))return{k:'ry',t:'Hold {use}: search the body',h:1,do(){r.looted=true;const g=r.gun;if(g&&WPN[g]){const w=WPN[g];if(!w.melee)add(w.a,4+floor(rnd()*6));giveGun(p,g);const n=p.nt;take(p,'raider',[n.replace('Took: ','').replace(': took the ammo',' ammo')])}else take(p,'raider')}};
+ const c=!p.carry&&carNear(p.x,p.z,1.5);if(c&&!c.dead){const l=c.toLocal(v.set(p.x,ground(p.x,p.z),p.z),v);let s=-1,sd=1.5;c.seats.forEach((q,i)=>{const e=hypot(l.x-q.out[0],l.z-q.out[1]);if(e<sd&&!c.who[i]){sd=e;s=i}});if(s>=0&&abs(c.spd)<3)return{k:'ci',t:'{use}: '+(s?'get in':'drive'),do(){p.enterCar(c,s)}};if(l.z>0)return c.fuel>0&&(bag.petrol<CAP.petrol)&&!(c.fuel<6&&bag.petrol>5)?{k:'cs',t:'Hold {use}: siphon petrol. '+floor(c.fuel)+' L left',h:99,snd:2,tick(d){const n=min(c.fuel,5*d);c.fuel-=add('petrol',n);p.show=c.fuel/40}}:bag.petrol>1?{k:'cp',t:'Hold {use}: fill the tank',h:99,snd:2,tick(d){const n=min(bag.petrol,8*d,40-c.fuel);bag.petrol-=n;c.fuel+=n;p.show=c.fuel/40}}:null;if(!c.looted)return{k:'cl',t:'Hold {use}: search the car',h:1.2,do(){c.looted=true;take(p,'car')}}}
+ return null}
+const v=new V.Vector3();
+function fuelFrom(p,o,t,no){if(o.fuel<=0)return{k:'em',t:no,soft:1};const hose=o.k==='pump'&&TR.near(o.x,o.z,5.5)&&TR.fuel<(TR.tank||100)-1;if(!hose&&bag.petrol>=CAP.petrol)return{k:'fl',t:'Your cans are full. Bring the truck closer',soft:1};return{k:'fu2',t:'Hold {use}: '+(hose?'pump petrol into the truck. ':t+'. ')+Math.ceil(o.fuel)+' L left',h:99,snd:2,tick(d){const n=min(o.fuel,(hose?9:5)*d);if(hose){TR.fuel=min(TR.tank||100,TR.fuel+n);o.fuel-=n}else o.fuel-=add('petrol',n);G.cans=max(G.cans,1);p.show=o.fuel/(o.f0||40);if((o.nz=(o.nz||0)-d)<0){o.nz=1;noise(p.x,p.z,18)}}}}
+export function stepUse(d){for(const o of INTER){const t=o.isOpen?1:0;if(o.tv===undefined)o.tv=0;if(abs(o.tv-t)>.002){o.tv+=(t-o.tv)*(1-Math.exp(-7*d));o.open?.(o.tv)}}for(const p of P)if(p.ntT>0)p.ntT-=d}
+export function resetUse(s0){for(const o of INTER){o.f0??=o.fuel;if(-o.z>s0-40){o.used=o.isOpen=false;o.fuel=o.f0;if(o.c)o.c.off=false}}clearThrown()}
+// ---- keeping things ----
+const KEY='rust-rig-kit';let kept=null;try{kept=JSON.parse(localStorage.getItem(KEY)||'null')}catch{}
+export const hasKit=()=>!!kept;
+export function save(){kept={bag:{...bag},up:{...TR.up},guns:[0,1,2,3].map(i=>P[i]?.guns?.map(g=>({...g}))||kept?.guns?.[i]||null)};try{localStorage.setItem(KEY,JSON.stringify(kept))}catch{}}
+export function loadKit(){Object.assign(bag,EMPTY,kept?.bag||{});bag.shells=max(bag.shells,8);if(TR.setUp)for(const k in UPS)TR.setUp(k,kept?.up?.[k]||0);for(const p of P){const g=kept?.guns?.[p.i];p.guns=g?.length?g.filter(q=>WPN[q.id]).map(q=>({...q})):starter();if(!p.guns.length)p.guns=starter();p.gi=0;p.menu=null;p.hl=null}mount.n=40}
+export function wipeKit(){kept=null;try{localStorage.removeItem(KEY)}catch{}}

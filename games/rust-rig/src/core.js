@@ -15,4 +15,4 @@ export const T={
  shoveCost:1.6,shoveRange:1.9,revive:2.5,bleed:40,
  mass:2600,drive:12500,top:19,steer:.55,spring:62000,damp:5200,fuelPerMetre:.058,can:45,
  mash:.105,mashDecay:.2,dragTime:3.4,winch:1.7,winchForce:30000,rope:34};
-export const G={mode:'menu',t:0,P:[],M:[],fires:[],shake:0,flash:0,wind:1,rain:0,snow:0,dust:0,calm:matchMedia('(prefers-reduced-motion:reduce)').matches};
+export const G={mode:'menu',t:0,P:[],M:[],fires:[],shake:0,flash:0,wind:1,rain:0,snow:0,dust:0,vis:60,storm:0,gcd:0,cans:0,calm:matchMedia('(prefers-reduced-motion:reduce)').matches};
