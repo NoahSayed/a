@@ -18,7 +18,10 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
 ## Steps
 - [ ] A. World: longer road, dead city, dense forest, garages, raider camps, 60+ things to use (`unfinished/world/places.js` has the building kit and many parts)
 - [ ] B. Driving: real driving physics for the truck, chunky style pass, raider cars (`cars.js` is a stub)
-- [ ] C. Characters: no overlapping limbs or guns, proper hands on wheel and guns, stylised people, scarier infected
+- [x] C. Characters: limbs kept apart, hands on wheel and guns, four player builds, scarier infected
+  - [ ] Driver sees their own hands on the wheel (own body is hidden in own view; do it after the new wheel is in)
+  - [ ] Check hand and meter placement with the real gun models, ragdolls and raiders up close, 16 bodies at once
+  - [ ] "LAST FUEL" sign text is cut off at both ends
 - [ ] D. Guns and items models, explosions and breaking, sounds
 - [ ] E. Join all four, simulated trips for 1 to 4 players, fix, tune difficulty
 - [ ] F. Lighting pass over the whole trip: readable nights, warm and cold light, shadows, light shafts, speed on a normal PC
