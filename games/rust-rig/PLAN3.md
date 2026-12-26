@@ -40,7 +40,7 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
 - [x] L. Paper map of the road in the bag
   - [ ] Proofread all wording once more at the end
 - [ ] M. Fixing cars, not only the truck
-- [ ] N. Guns again: many more parts and shape, moving parts, visible upgrades (`RAIDERS_AND_CARS.md`)
+- [x] N. Guns again: 13 weapons from about 30 to 150 modelled parts each, moving parts, reloads by hand, empty cases, visible upgrades (`guns.js`)
 - [x] O. Three raider gangs with own people, ranks and cars, better road fights
   - [ ] Check boarding, drums and fire bottles against the truck, cars getting stuck in chases, torch beams
 - [ ] P. Speed: four players in the city is 1,056 draw calls and 4.6 million triangles. Aim for half (shadow passes, far versions, tighter hiding by distance)

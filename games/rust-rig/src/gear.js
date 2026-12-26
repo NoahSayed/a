@@ -1,7 +1,7 @@
 // Guns, the shared bag, searching, making things, garages, throwing, and what is kept between trips.
 import {V,G,T,sin,cos,atan2,hypot,min,max,abs,PI,floor,clamp,wrap,rnd,pick} from './core.js';
 import * as World from './world.js';
-import {scene,puff,burst} from './look.js';import {gunMesh,propMesh} from './props.js';
+import {scene,puff,burst} from './look.js';import {gunMesh,propMesh,warmGuns,caseSetup,stepCases,drawCases} from './props.js';
 import {TR,W} from './truck.js';import {CARS,carNear} from './cars.js';import {RA} from './raiders.js';
 import {mapSvg,mapText} from './map.js';import {S} from './sound.js';import {boom} from './breaks.js';import {noise} from './monsters.js';
 import {P,addItem,live} from './players.js';
@@ -21,7 +21,9 @@ export const mount={id:'mounted',n:40,lv:0};
 export const curGun=p=>p.mode==='seat'&&p.seat===2&&TR.up?.mount?mount:p.guns[p.gi]||p.guns[0];
 export const magOf=g=>floor((WPN[g.id].mag||0)*(1+.25*g.lv)),dmgOf=g=>WPN[g.id].dmg*(1+.25*g.lv);
 export const newGun=(id,n)=>({id,n:n??WPN[id].mag??0,lv:0}),starter=()=>[newGun('sawn'),newGun('wrench')];
-const base={};export const gunCopy=id=>(base[id]??=gunMesh(id)).clone();
+export const gunCopy=(id,lod=0)=>gunMesh(id,lod);
+caseSetup(scene,(x,z)=>ground(x,z),(x,y,z,k,s)=>{const[v,q]=S.at(x,z);S.clk(k===2?1300:3600+rnd()*1400,0,min(.1,.05*s)*v,q)});
+{const w=()=>warmGuns(Object.keys(WPN))||setTimeout(w,40);setTimeout(w,300)}
 export function nextGun(p,k=1){if(p.guns.length<2)return;p.gi=(p.gi+k+p.guns.length)%p.guns.length;p.rel=0;p.sw=.28;S.noise(.09,1500,.2,0,'bandpass',600);note(p,WPN[p.guns[p.gi].id].n,1.4)}
 export function giveGun(p,id,n,lv=0){const w=WPN[id],have=p.guns.find(g=>g.id===id);if(have&&!w.melee){const k=n??floor(w.mag/2);add(w.a,k);have.lv=max(have.lv,lv);note(p,w.n+': took the ammo');return}const g=newGun(id,n);g.lv=lv;const same=p.guns.filter(q=>!!WPN[q.id].melee===!!w.melee);if(same.length>=(w.melee?1:3)){const o=same.includes(p.guns[p.gi])?p.guns[p.gi]:same[0],i=p.guns.indexOf(o);dropGun(p,o);p.guns[i]=g;p.gi=i}else{p.guns.push(g);p.gi=p.guns.length-1}p.sw=.35;note(p,'Took: '+w.n);S.ratchet()}
 function dropGun(p,g){addItem('gun',p.x-sin(p.yaw)*.8,p.z-cos(p.yaw)*.8,{temp:true,gid:g.id,gn:g.n,glv:g.lv})}
@@ -61,8 +63,8 @@ export function stepHeal(p,d){const h=p.hl;if(!h)return;h.t-=d;p.show=1-h.t/HEAL
 // ---- throwing ----
 const TH=[];
 export function toss(p){const k=bag.pipebomb?'pipebomb':bag.molotov?'molotov':null;if(!k)return note(p,'Nothing to throw. Make a petrol bomb or a pipe bomb');if(p.cd>0)return;bag[k]--;p.cd=.6;p.shove=.4;const c=p.cam,f=c.getWorldDirection(new V.Vector3()),g=propMesh2(k);g.position.copy(c.position).addScaledVector(f,.5);scene.add(g);TH.push({k,g,x:g.position.x,y:g.position.y,z:g.position.z,vx:f.x*10.5+(p.vx||0)*.6,vy:f.y*10.5+3,vz:f.z*10.5+(p.vz||0)*.6,t:k==='pipebomb'?2.6:4,b:0});S.noise(.16,900,.3,0,'bandpass',300)}
-const pc={};const propMesh2=k=>(pc[k]??=gunMesh(k)).clone();
-export function stepThrown(d){for(let i=TH.length;i--;){const o=TH[i];o.t-=d;o.vy-=13*d;const ox=o.x,oz=o.z;o.x+=o.vx*d;o.y+=o.vy*d;o.z+=o.vz*d;let hit=false;const g=ground(o.x,o.z)+.06;if(o.y<g){o.y=g;hit=true;o.vy=abs(o.vy)*.25;o.vx*=.3;o.vz*=.3}const q={x:o.x,z:o.z};if(o.y<g+2.6&&collide(q,.1)){hit=true;o.vx*=-.3;o.vz*=-.3;o.x=ox;o.z=oz}o.g.position.set(o.x,o.y,o.z);o.g.rotation.x+=d*9;
+const pc={};const propMesh2=k=>(pc[k]??=gunMesh(k,1)).clone();
+export function stepThrown(d){stepCases(d);drawCases();for(let i=TH.length;i--;){const o=TH[i];o.t-=d;o.vy-=13*d;const ox=o.x,oz=o.z;o.x+=o.vx*d;o.y+=o.vy*d;o.z+=o.vz*d;let hit=false;const g=ground(o.x,o.z)+.06;if(o.y<g){o.y=g;hit=true;o.vy=abs(o.vy)*.25;o.vx*=.3;o.vz*=.3}const q={x:o.x,z:o.z};if(o.y<g+2.6&&collide(q,.1)){hit=true;o.vx*=-.3;o.vz*=-.3;o.x=ox;o.z=oz}o.g.position.set(o.x,o.y,o.z);o.g.rotation.x+=d*9;
   if(o.k==='pipebomb'){puff(o.x,o.y+.1,o.z,{s:.05,g:.4,l:.4,a:.4,glow:rnd()<.4?5:0,r:.6,gn:.4,b:.2});if((o.b-=d)<0){o.b=.35;S.ui(.8);noise(o.x,o.z,34)}}
   if(o.k==='molotov'&&hit||o.t<=0){o.g.removeFromParent();TH.splice(i,1);boom(o.x,o.y+.2,o.z,o.k==='pipebomb'?1:.45,o.k);if(o.k==='molotov'){S.glass(o.x,o.z);for(let j=0;j<5;j++){const a=rnd()*6.3,r=rnd()*1.7,x=o.x+cos(a)*r,z=o.z+sin(a)*r;G.fires.push({x,y:ground(x,z),z,k:.7+rnd()*.5,l:9+rnd()*4,hot:true})}}}}}
 export const clearThrown=()=>{for(const o of TH)o.g.removeFromParent();TH.length=0};
