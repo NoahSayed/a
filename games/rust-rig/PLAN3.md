@@ -39,7 +39,7 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
   - [x] Cars that players drive light the road
 - [x] L. Paper map of the road in the bag
   - [ ] Proofread all wording once more at the end
-- [ ] M. Fixing cars, not only the truck
+- [x] M. (cars can be fixed too: a wheel uses 1 part, a repair uses 1 scrap) Fixing cars, not only the truck
 - [x] N. Guns again: 13 weapons from about 30 to 150 modelled parts each, moving parts, reloads by hand, empty cases, visible upgrades (`guns.js`)
 - [x] O. Three raider gangs with own people, ranks and cars, better road fights
   - [ ] Check boarding, drums and fire bottles against the truck, cars getting stuck in chases, torch beams
