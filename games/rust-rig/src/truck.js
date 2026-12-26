@@ -12,6 +12,10 @@ export const PARTS=['engine','fl','fr','rl','rr','doorL','doorR','lampL','lampR'
 export const TR={g:new V.Group(),p:v3(),q:new V.Quaternion(),v:v3(),w:v3(),spd:0,yaw:0,gas:0,steer:0,hand:false,on:false,fuel:30,batt:100,lights:true,fire:0,mudded:0,
  parts:Object.fromEntries(PARTS.map(k=>[k,100])),door:[0,0],doorA:[0,0],search:{on:false,yaw:0,pitch:-.05},loose:[],geiger:0,x0:-1.3,x1:1.3,z0:-3.62,z1:5.45,
  acc:v3(),rpm:0,gear:1,load:0,wh:WH_,crank:0,heat:.1,slip:0,surf:'road',air:0,asleep:false,flame:{x:0,y:0,z:0,k:0},tank:100,up:{armor:0,engine:0,tyres:0,tank:0,ram:0,mount:0,lights:0}};
+// engines that can be found, carried and fitted. pull, top speed, petrol used, how loud, weight, note of the sound
+export const ENG={old:{n:'the old engine',pull:1,top:1,fuel:1,loud:1,m:0,hz:1,d:'tired but steady'},van:{n:'the van engine',pull:.88,top:.97,fuel:.6,loud:.6,m:-60,hz:1.25,d:'weak and quiet, uses little petrol'},
+ diesel:{n:'the bus diesel',pull:1.42,top:.86,fuel:.8,loud:1.35,m:130,hz:.72,d:'slow but strong, pulls through mud and snow'},v8:{n:'the V8',pull:1.38,top:1.2,fuel:1.5,loud:1.5,m:40,hz:1.1,d:'fast, loud and thirsty'}};
+TR.eng='old';TR.look={paint:0,front:0,back:0};
 export const MOUNT={x:0,y:2.88,z:1.62}; // where the gun sits when TR.up.mount is 1
 export const UPMAX={armor:2,engine:2,tyres:1,tank:1,ram:1,mount:1,lights:1};const UP=TR.up;
 export const ev={crash(){},broke(){},hitBreakable(){},sound(){}};
@@ -149,15 +153,15 @@ let safe=0;const LEND=WD.START===undefined?75:50;
 // ---- engine, fuel, battery, mud: once per frame ----
 function systems(d){const gas=clamp(TR.gas||0,-1,1),press=abs(gas)>.08,e=P_.engine;safe=-TR.p.z||safe;
  if(!TR.on){if(press&&e>0&&TR.fuel>0){if(crankT<=0)snd('crank');const weak=TR.batt<2?3.2:0;crankT+=d;TR.crank=crankT/(.9+(1-e/100)*1.6+weak);TR.batt=max(0,TR.batt-1.3*d);if(TR.crank>=1){TR.on=true;TR.crank=crankT=0;snd('start');wl(1.12,3,1.45,t2);burst(6,t2.x,t2.y,t2.z,.6,{s:.4,a:.4,r:.03,gn:.03,b:.03,l:1.6})}}else{if(press&&lastGas===0)snd('click');TR.crank=crankT=0}}
- else{TR.fuel=max(0,TR.fuel-(abs(TR.spd)*T.fuelPerMetre*(1+.1*UP.engine)+.035+.05*abs(gas))*d);TR.batt=min(100,TR.batt+1.6*d);if(TR.fuel<=0||e<=0){TR.on=false;snd('stall')}}
+ else{TR.fuel=max(0,TR.fuel-(abs(TR.spd)*T.fuelPerMetre*(1+.1*UP.engine)+.035+.05*abs(gas))*ENG[TR.eng].fuel*d);TR.batt=min(100,TR.batt+1.6*d);if(TR.fuel<=0||e<=0){TR.on=false;snd('stall')}}
  if(TR.lights&&!TR.on&&TR.batt>5)TR.batt=max(5,TR.batt-(.32+(TR.search.on?.25:0))*d); // the last 5 % is kept for starting
  if(miss>0)miss-=d;else if(TR.on&&e<30&&rnd()<d*(1.1+(30-e)*.07)){miss=.12+rnd()*.35;snd('miss')}
  if(TR.fire>0){TR.fire=min(1,TR.fire+d*.07);if(e>0)hurt('engine',d*(.5+TR.fire*.9));if(TR.fire>.6){hurt('bonnet',d*1.5);hurt('glass',d*1.2)}}
  const s=TR.spd,rev=gas*s<0&&abs(s)>.7;brk=0;acts=WH.reduce((a,w)=>a+(P_[w.k]>0),0);const wv=(WH[2].sp+WH[3].sp)/2*(acts>3?1:0);
- gears(GEAR,d,press&&!rev&&miss<=0?gas:0,s,wv,TR.on,(1+.24*UP.engine)*(e<45?.72:1)*T.mass/(T.mass+LOAD.m),1+.12*UP.engine);drv=GEAR.out;TR.gear=GEAR.g;
+ gears(GEAR,d,press&&!rev&&miss<=0?gas:0,s,wv,TR.on,(1+.24*UP.engine)*ENG[TR.eng].pull*(e<45?.72:1)*T.mass/(T.mass+LOAD.m),(1+.12*UP.engine)*ENG[TR.eng].top);drv=GEAR.out;TR.gear=GEAR.g;
  if(press&&rev)brk=BRAKE*abs(gas);else if(!press){const winching=W.st==='fixed'&&W.reeling>0&&!W.anchor?.log;if(!winching&&abs(s)<.9)brk=BRAKE}
  // people and cargo in the bed, plates and cans weigh something and sit where they sit
- {let m=0,x=0,z=0;const add=(k,a,b)=>{m+=k;x+=k*a;z+=k*b};for(const p of G.P)if(p.on&&p.mode==='seat'&&p.seat>=0){const q=SEATS[p.seat];add(85,q.x,q.z)}if(UP.armor)add(190*UP.armor,0,.3);if(UP.ram)add(150,0,-3.4);if(UP.mount)add(70,0,1.6);add(TR.fuel*.85,-.8,1.75);if(TR.load>0)add(TR.load,0,3.4);LOAD.m=m;if(m>0)LOAD.p.set(x/m,.82,z/m)}
+ {let m=0,x=0,z=0;const add=(k,a,b)=>{m+=k;x+=k*a;z+=k*b};for(const p of G.P)if(p.on&&p.mode==='seat'&&p.seat>=0){const q=SEATS[p.seat];add(85,q.x,q.z)}if(UP.armor)add(190*UP.armor,0,.3);if(UP.ram)add(150,0,-3.4);if(UP.mount)add(70,0,1.6);if(ENG[TR.eng].m>0)add(ENG[TR.eng].m,0,-2.2);if(TR.cargo)TR.cargo.forEach((c,i)=>{if(c)add(c.k==='can'?4+c.L*.75:c.k==='engine'?110:c.ob?.K.m||8,-.78+(i%4)*.52,i<4?4.12:4.86)});add(TR.fuel*.85,-.8,1.75);if(TR.load>0)add(TR.load,0,3.4);LOAD.m=m;if(m>0)LOAD.p.set(x/m,.82,z/m)}
  if(press&&sign(gas)!==lastGas&&lastGas&&TR.mudded>.05){TR.mudded=max(0,TR.mudded-.45);if(TR.mudded<.35)grace=8} // rocking back and forth works it loose, then there are a few seconds to drive out
  grace-=d;
  if(press)lastGas=sign(gas);else if(abs(s)<.05)lastGas=0;
@@ -252,9 +256,12 @@ const upM={};export const STAT={};
  beams=lampX.map(x=>{const b=beam(15,3,.055);b.position.set(x,1.3,-3.2);b.rotation.x=-.05;g.add(b);return b});
  searchL=spot('#e8f0ff',110,.3,.6);searchL.position.set(0,.17,-.3);searchL.target.position.set(0,.17,-12);sBeam=beam(22,3.2,.06,'#d5e2ff');sBeam.position.set(0,.17,-.1);searchL.decay=1.6;searchL.fk=.15;searchL.reach=30;searchG.add(searchL,searchL.target,sBeam);g.add(searchG);spots.push(headL,searchL);
  dashL=new V.PointLight('#e8b070',0,2.6,1.6);dashL.position.set(.05,1.72,-.4);g.add(dashL)}
+TR.setEngine=k=>{TR.eng=ENG[k]?k:'old';setUp('engine',UP.engine)};
+/** paint 0 green 1 sand 2 black 3 raider red 4 rescue white. front, back: 0 none 1 twin stripes 2 reflective bars 3 chevrons 4 teeth */
+const PNT=['#1e6f60','#8f7a4c','#141516','#6a1d14','#b9bdb8'];TR.setLook=o=>{Object.assign(TR.look,o);const c=new V.Color(PNT[TR.look.paint]||PNT[0]);paintwork.u.uPw.value.set(c.r,c.g,c.b,TR.look.paint?1:0);paintwork.u.uSt.value.set(TR.look.front,TR.look.back)};
 // ---- upgrades: k = armor engine tyres tank ram mount lights ----
 export function setUp(k,level=1){if(!(k in UP))return;const l=UP[k]=clamp(level|0,0,UPMAX[k]),on=(n,v)=>{for(const m of upM[n]||[])m.visible=v};wake();
- if(k==='armor'){on('armor1',l>0);on('armor2',l>1)}else if(k==='engine'){on('engine1',l===1);on('engine2',l>1)}else if(k==='tyres'){for(const w of wheels)w.s.geometry=wheelM[l];for(const o of looseG)o.children[0].geometry=wheelM[l]}
+ if(k==='armor'){on('armor1',l>0);on('armor2',l>1)}else if(k==='engine'){on('engine1',l===1);on('engine2',l>1||TR.eng==='v8')}else if(k==='tyres'){for(const w of wheels)w.s.geometry=wheelM[l];for(const o of looseG)o.children[0].geometry=wheelM[l]}
  else if(k==='tank'){on('tank1',l>0);TR.tank=l?150:100;TR.fuel=min(TR.fuel,TR.tank)}else if(k==='ram'){on('ram1',l>0);TR.z0=l?-3.98:-3.62}else on(k+'1',l>0);
  for(const n in deb)for(const q of deb[n].g.children)q.visible=q.of.visible}
 const RS=22,RN=6;{const geo=new V.BufferGeometry(),I=[];ropeP=new Float32Array((RS+1)*RN*3);const N=new Float32Array(ropeP.length),uv=new Float32Array((RS+1)*RN*2);for(let i=0;i<=RS;i++)for(let j=0;j<RN;j++){const a=j/RN*PI*2;N.set([0,cos(a),sin(a)],(i*RN+j)*3);uv.set([j/RN,i*3],(i*RN+j)*2);if(i<RS){const b=i*RN+j,c=i*RN+(j+1)%RN;I.push(b,b+RN,c,c,b+RN,c+RN)}}geo.setAttribute('position',new V.BufferAttribute(ropeP,3));geo.setAttribute('normal',new V.BufferAttribute(N,3));geo.setAttribute('uv',new V.BufferAttribute(uv,2));geo.setIndex(I);ropeM=new V.Mesh(geo,new V.MeshStandardMaterial({color:'#8a7a5c',roughness:.8,side:V.DoubleSide}));ropeM.frustumCulled=false;ropeM.castShadow=true;ropeM.visible=false;scene.add(ropeM)}

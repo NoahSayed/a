@@ -1,7 +1,7 @@
 // The infected. They share one step function; each kind has its own rules inside it.
 import {V,G,T,sin,cos,atan2,hypot,min,max,abs,PI,floor,clamp,lerp,smooth,ease,wrap,rnd,pick} from './core.js';
 import {ground,collide,los,route,inside,near,SPAWN,HOT,LAMPS,roadX,placeAt} from './world.js';
-import {burst,puff,U} from './look.js';import {makeBody} from './body.js';import {makeBeast,kit,dress,CHUNKS,chunkPool} from './mutants.js';import {TR,SEATS} from './truck.js';import {S} from './sound.js';import {rumble} from './input.js';
+import {burst,puff,U} from './look.js';import {makeBody} from './body.js';import {makeBeast,kit,dress,CHUNKS,chunkPool} from './mutants.js';import {ENG,TR,SEATS} from './truck.js';import {S} from './sound.js';import {rumble} from './input.js';
 import {P,live,startGrab,hurt,knock,seatP} from './players.js';import {smash} from './breaks.js';import {RA,hurtRaider} from './raiders.js';import * as Cars from './cars.js';import {truckHit} from './chase.js';
 export const M=G.M;const v1=new V.Vector3(),v2=new V.Vector3(),hA=new V.Vector3(),hB=new V.Vector3();
 export const TY={runner:{hp:110,v:5,r:.3,ph:2.3,n:7},crawler:{hp:80,v:3.7,r:.36,ph:4.8,n:3},watcher:{hp:420,v:6.2,r:.3,ph:2.1,n:1},brute:{hp:1150,v:4.3,r:.62,ph:2.4,n:1},
@@ -103,7 +103,7 @@ const crowd=(m,p)=>{let n=0,k=0;for(const o of M)if(o!==m&&o.b&&o.s==='hunt'&&!H
 function orbit(m,p,d,r,v){m.od??=rnd()<.5?1:-1;const a=atan2(m.x-p.x,m.z-p.z)+m.od*.75;m.goal={x:p.x+sin(a)*r,z:p.z+cos(a)*r};m.gt=6;const w=hypot(m.x-p.x,m.z-p.z)<r-1.2?v*1.15:v;if(moveTo(m,m.goal,w,d)<.4||m.stuck>.7)m.od*=-1}
 // thick air hides people from them too: 1 on a clear night, about a quarter in heavy fog
 const haze=()=>clamp((G.vis||44)/40,.24,1);
-const canSee=(m,p,r)=>{r*=haze();const tr=hub(p),e=hypot(p.x-m.x,p.z-m.z);return e<min((G.vis||60)*.75,tr?(TR.on||TR.lights?r*1.2:r*.6):p.lamp?r:max(2.4,p.cr?r*.3:r*.5))&&los(p.x,p.z,m.x,m.z)};
+const canSee=(m,p,r)=>{r*=haze();const tr=hub(p),e=hypot(p.x-m.x,p.z-m.z);return e<min((G.vis||60)*.75,tr?(TR.on||TR.lights?r*(TR.on?.85+.35*ENG[TR.eng].loud:1):r*.6):p.lamp?r:max(2.4,p.cr?r*.3:r*.5))&&los(p.x,p.z,m.x,m.z)};
 const KIND={
  // ---- strays: circle, one goes in, the rest close the ring
  stray(m,d,p,nd){m.brave=(m.brave||0)-d;m.snapT=(m.snapT||0)-d;m.jaw=max(.12,m.jaw-d*2);const pack=M.filter(o=>o.t==='stray'&&o.b&&o.s!=='dead'&&o.s!=='off');

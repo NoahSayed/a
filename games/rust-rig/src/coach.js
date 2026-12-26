@@ -86,7 +86,7 @@ const VERT=s=>s.replace('#include <common>',`#include <common>
 attribute vec4 aC,aM;attribute vec2 aT;attribute vec3 aO;uniform float uEm[${NG}];varying vec4 vC,vK;varying vec3 vO,vQ;varying vec2 vT;varying float vG;`).replace('#include <begin_vertex>',`#include <begin_vertex>
 vC=vec4(pow(aC.rgb,vec3(2.2)),aC.a);vK=vec4(aM.x,aM.y/255.,aM.z/255.,aM.w);vO=aO;vQ=normal;vT=aT;{int i=int(aM.w+.5);vG=aM.x>1.5&&aM.x<2.5?0.:uEm[i];if(i>0&&vG<-.5)transformed=vec3(0.);}`);
 const HEAD=`#include <common>
-varying vec4 vC,vK;varying vec3 vO,vQ;varying vec2 vT;varying float vG;uniform sampler2D tN,uAt;uniform vec3 uDC,uSeed;uniform float uDA,uSn,uWet,uRust,uChar,uDirt;uniform vec4 uDash,uEye;float cH,cR,cM,cA;vec3 cE;
+varying vec4 vC,vK;varying vec3 vO,vQ;varying vec2 vT;varying float vG;uniform sampler2D tN,uAt;uniform vec3 uDC,uSeed;uniform float uDA,uSn,uWet,uRust,uChar,uDirt;uniform vec4 uDash,uEye,uPw;uniform vec2 uSt;float cH,cR,cM,cA;vec3 cE;
 vec3 bmp(vec3 p,vec3 n,float h,float f){vec3 sx=dFdx(p),sy=dFdy(p),r1=cross(sy,n),r2=cross(n,sx);float d=dot(sx,r1)*f;vec3 g=sign(d)*(dFdx(h)*r1+dFdy(h)*r2);return normalize(abs(d)*n-g);}`;
 // uEye: whoever sits inside looks through a clear window. Bars and engines in front of the eye are left out, but only for them
 const BODY=`if(uEye.w!=0.){vec3 q=vO-uEye.xyz;if(q.z<-.2){vec2 d=q.xy/-q.z;d.x*=uEye.w;if(d.y>-.2&&d.y<.5&&d.x>-.72&&d.x<1.5)discard;}}
@@ -96,7 +96,16 @@ const BODY=`if(uEye.w!=0.){vec3 q=vO-uEye.xyz;if(q.z<-.2){vec2 d=q.xy/-q.z;d.x*=
 vec4 n0=TN(.47),n1=TN(2.6),n2=TN(12.);float ty=floor(vK.x+.5),e=vC.a,ao=vK.z,up=clamp(vQ.y,0.,1.),side=1.-an.y,low=smoothstep(1.25,.45,vO.y);vec3 col=vC.rgb;float ro=vK.y,me=0.,h=0.;cE=vec3(0.);cA=ao;
 vec3 rst=mix(vec3(.045,.017,.009),vec3(.23,.082,.028),clamp(n2.g*.75+n1.r*.7-.35,0.,1.));rst=mix(rst,vec3(.3,.15,.06),smoothstep(.6,.8,n1.b)*.5);
 float w=e*.62+low*.17*ao+uRust+(n0.r-.5)*.85+(n1.g-.5)*.62+(n2.r-.5)*.3;
-if(ty<.5){float d1=vT.x;vec4 tx=vec4(0.);if(d1>=0.){tx=texture2D(uAt,vT);col=mix(col,tx.rgb,tx.a*smoothstep(.95,.6,n1.g+n2.a*.3));}
+if(ty<.5){
+ // a new coat of paint over the green, and stripes that follow the shape of the body
+ if(uPw.w>.5)col=mix(col,uPw.rgb*(.92+.16*n0.b),step(distance(col,vec3(.009,.16,.1165)),.07));
+ {float fr=step(vO.z,-1.25),bk=step(4.02,vO.z),t=fr*uSt.x+bk*uSt.y;if(t>.5){float top=step(.45,vQ.y),sd=step(.6,an.x)*(1.-top),a=sd>.5?vO.z:vO.x,b=top>.5?vO.z*.9:vO.y,m=0.;vec3 s1=vec3(.62,.58,.47),s2=s1;
+  if(t<1.5)m=sd>.5?step(abs(b-1.24),.05):step(abs(abs(a)-.2),.085);
+  else if(t<2.5){m=sd+step(.6,an.z)>.5?step(abs(b-(fr>.5?1.02:1.2)),.075):0.;s1=vec3(.8,.8,.78);s2=vec3(.55,.02,.015);if(fract(a*2.2)<.5)s1=s2;}
+  else if(t<3.5){m=1.-.0*sd;s1=fract((b+abs(a)*.8)*2.4)<.5?vec3(.62,.36,.03):vec3(.012);m=fr>.5?step(vO.z,-2.7):1.;}
+  else{float z=vO.z+3.05,tr=abs(fract(a*3.4)-.5)*2.;m=step(vO.z,-2.7);s1=z+.0<-.34+.5*tr?vec3(.7,.68,.6):vec3(.3,.012,.01);if(top<.5)s1=vO.y>1.02+.12*tr?vec3(.7,.68,.6):vec3(.3,.012,.01);}
+  col=mix(col,s1,m*(sd>.5&&fr>.5&&t>2.5?step(vO.z,-2.7):1.));if(t>1.5&&t<2.5)cE+=s1*m*.05;}}
+ float d1=vT.x;vec4 tx=vec4(0.);if(d1>=0.){tx=texture2D(uAt,vT);col=mix(col,tx.rgb,tx.a*smoothstep(.95,.6,n1.g+n2.a*.3));}
  float fade=n0.g*.6+n1.r*.4;col*=.72+.5*fade;col=mix(col,vec3(dot(col,vec3(.33)))*1.35+.02,.26*up+.12*n0.b);
  float scr=smoothstep(.016,.004,abs(TA(.55,7.).r-.5))*smoothstep(.55,.7,n0.b+e*.3);col=mix(col,col*1.7+.03,scr*.5);
  float run=smoothstep(.56,.8,TA(4.6,.33).g+(n0.r-.5)*.5)*side;col=mix(col,vec3(.11,.045,.018),run*.42);
@@ -118,7 +127,7 @@ const FRAG=s=>s.replace('#include <common>',HEAD).replace('#include <map_fragmen
  .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=cA*.95+.05;reflectedLight.indirectSpecular*=min(1.,cA*cA*1.25);reflectedLight.directDiffuse*=.45+.55*cA;reflectedLight.directSpecular=min(reflectedLight.directSpecular*(.3+.7*cA),vec3(mix(.07,.55,smoothstep(1.2,4.,length(vViewPosition)))));');
 let mats=[];
 // one material per vehicle, one program for all of them
-export function coachMat(o={}){const u={uEm:{value:new Float32Array(NG)},tN:U.tN,uAt:{value:o.atlas||BLANK()},uDC:DIRT.c,uDA:DIRT.a,uSn:DIRT.snow,uWet:U.wet||{value:0},uSeed:{value:v3(...(o.seed||[0,0,0]))},uRust:{value:o.rust||0},uChar:{value:0},uDirt:{value:o.dirt??1},uDash:{value:new V.Vector4(0,1.4,-.5,0)},uEye:{value:new V.Vector4(0,0,0,0)}},m=new V.MeshStandardMaterial({color:'#fff',roughness:1,metalness:0,envMap:envMap()});m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader=VERT(s.vertexShader);s.fragmentShader=FRAG(s.fragmentShader)};m.customProgramCacheKey=()=>'coach';m.u=u;mats.push(m);return m}
+export function coachMat(o={}){const u={uEm:{value:new Float32Array(NG)},tN:U.tN,uAt:{value:o.atlas||BLANK()},uDC:DIRT.c,uDA:DIRT.a,uSn:DIRT.snow,uWet:U.wet||{value:0},uSeed:{value:v3(...(o.seed||[0,0,0]))},uRust:{value:o.rust||0},uChar:{value:0},uDirt:{value:o.dirt??1},uDash:{value:new V.Vector4(0,1.4,-.5,0)},uEye:{value:new V.Vector4(0,0,0,0)},uPw:{value:new V.Vector4(0,0,0,0)},uSt:{value:new V.Vector2(0,0)}},m=new V.MeshStandardMaterial({color:'#fff',roughness:1,metalness:0,envMap:envMap()});m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader=VERT(s.vertexShader);s.fragmentShader=FRAG(s.fragmentShader)};m.customProgramCacheKey=()=>'coach';m.u=u;mats.push(m);return m}
 let blank;const BLANK=()=>blank||=(()=>{const t=new V.DataTexture(new Uint8Array(4),1,1);t.needsUpdate=true;return t})();
 // dirty glass. Outside it reflects, from the seats only the dirt shows. Slots work as in the body (below 0 = broken out)
 export function glassMat(em,o={}){const u={uEm:em,tN:U.tN,uAt:{value:BLANK()},uDC:DIRT.c,uDA:DIRT.a,uSn:DIRT.snow,uSeed:{value:v3(...(o.seed||[3,1,0]))},uChar:{value:0},uRn:{value:v3(0,0,0)}},m=new V.MeshStandardMaterial({color:'#fff',roughness:.05,metalness:0,transparent:true,depthWrite:false,side:V.DoubleSide,envMap:envMap()});m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader=VERT(s.vertexShader);s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>

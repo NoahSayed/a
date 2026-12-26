@@ -8,7 +8,7 @@ import {litres} from './cargo.js';import {P,ID4,live,items,resetPlayer,seatFree,
 const v=new V.Vector3();export const NAMES=['Desert','Forest','Snow','City'],LAST=CHECK.length-1;
 export function loadStage(k,fresh){resetChase();const s=CHECK[k];if(fresh)Object.assign(G,{t:0,shots:0,kills:0,rkills:0,cans:0});const fuel=fresh?[World.START!==undefined?44:17,60,58,60][k]:max(TR.fuel,45);clearM();clearRaiders();resetCars();G.fires.length=0;Object.assign(G,{stage:k,heat:0,spawnT:26,shake:0,horn:0,gcd:0,second:false,bolt:9,cue:{},over:0,raidT:70+rnd()*50,deal0:null,brute:false,gen:0,power:false,gateK:0,fuse:k>1,logDone:k>1,calm0:8});
  resetTruck(s+6,{fuel,fuse:k>1});gate.g.position.x=gate.x;gate.c.off=false;if(k>2){G.power=true;G.gateK=1;gate.c.off=true;gate.g.position.x=gate.x-9.6}for(const l of genLamp)l.on=k>2;for(const l of LAMPS)if(l.trail!==undefined)l.on=true;restore(s);regrow();
- for(const i of items){if(i.temp){i.gone=true;i.g.visible=false;continue}if(i.s>s-40){i.gone=false;i.by=null;i.x=i.home.x;i.z=i.home.z;i.y=i.home.y;i.g.visible=true;i.vy=undefined;if(i.L0!==undefined)i.L=i.L0}}
+ for(const i of items){if(i.temp){i.gone=true;i.g.visible=false;continue}if(i.s>s-40){i.gone=false;i.by=null;i.x=i.home.x;i.z=i.home.z;i.y=i.home.y;i.g.visible=true;i.vy=undefined;if(i.L0!==undefined)i.L=i.L0;if(i.e0)i.e=i.e0}}
  let n=0;for(const p of P)if(p.on)resetPlayer(p,n++);stageM(s-10,END+50);stageRaiders(s-10);resetUse(s);
  say(['The convoy leaves from the city bridge at dawn. Drive north','The forest road. Use your scanner to see what is near','The mountain pass. Snow and ice ahead','The city. Raiders hold the bridge'][k],6);G.cue.start=G.t}
 export const say=G.say=(t,k=5)=>{G.msg=t;G.msgT=k};
