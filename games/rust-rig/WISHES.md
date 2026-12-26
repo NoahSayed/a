@@ -18,6 +18,9 @@ Newest first inside each part. If two lines disagree, the newer one wins.
 - NEW: realistic but cartoonish, a unique look with its own world, in the spirit of One Piece's world: bold chunky shapes, exaggerated proportions, strong silhouettes, rich colours, every place and thing with its own character. Original designs only, no names or characters from it.
 - NEW: real geometry with separate modelled parts for each thing, not boxes with a texture.
 - NEW: horror characters stay properly good and scary.
+- NEW: raiders and cars like in Mad Max, looked at in depth and written down. It is in `RAIDERS_AND_CARS.md`. High detail models with shapes, lights, all of it.
+- NEW: the guns so far are poor. They need many more parts, more shape and more detail.
+- NEW: write down how Fallout's monsters look and use it. It is in `MONSTERS.md`.
 - NEW: take reference from Mad Max, Dying Light, Phasmophobia, Fallout's monsters and mutants, and more like them, so it is really good. Learn what makes them work, then make our own designs (no copied names, models or characters).
 - NEW: proper, realistic light. The flashlights and the headlights of the truck and cars look messy now: clean, believable beams, soft edges, real falloff, no blotchy patches.
 - NEW: everyone sees less: players, monsters and raiders. Dark beyond the lamps.

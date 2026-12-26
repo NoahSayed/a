@@ -16,7 +16,7 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
 - Hallucinations only after a bite, antidotes cure them
 
 ## Steps
-- [ ] A. World: longer road, dead city, dense forest, garages, raider camps, 60+ things to use (`unfinished/world/places.js` has the building kit and many parts)
+- [x] A. World: road -420 to 1660, dead city, 21 buildings, 4 garages, 4 camps, 183 things to use (`places.js`)
 - [x] B. Driving: tyres, gears, weight, chunky truck, four raider cars (`drive.js`, `carbody.js`, `cars.js`)
 - [x] C. Characters: limbs kept apart, hands on wheel and guns, four player builds, scarier infected
   - [x] Driver sees their own hands on the wheel
@@ -32,8 +32,10 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
   - Dying Light: night is far more dangerous than dusk, fast climbers that chase over roofs, one that screams and calls others, safe lit places, noise draws them
   - Phasmophobia: hunts with warning signs (lights flicker, breath, meter), clues that tell you what is near, long quiet stretches, lights and doors that act on their own
   - Fallout: irradiated places with a kind of mutant each, big mutants with weapons, glowing ones that leak radiation, bloated animals, notes and small stories in places, junk crafting
-  - Planned kinds: screamer (calls others), climber (roofs and trees), glowing one (radiation, bright green-white veins), armoured big mutant with a road sign shield, pack of mutant dogs, burrower in the sand
+  - The six new kinds are described in `MONSTERS.md`: Lantern, Caller, Roofer, Hauler, Strays, Digger
 - [ ] J. Movement: jump, slide, vault, climb, kick, pick up and throw loose things. Loose things as real bodies that never overlap (`objects.js`)
 - [ ] K. Light: clean flashlight and headlight beams, darker night, everyone sees less
 - [ ] L. Paper map of the road in the bag menu, all wording proofread
 - [ ] M. Fixing cars, not only the truck
+- [ ] N. Guns again: many more parts and shape, moving parts, visible upgrades (`RAIDERS_AND_CARS.md`)
+- [ ] O. Three raider gangs with their own people and cars, bosses, better road fights (`RAIDERS_AND_CARS.md`)
