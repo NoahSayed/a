@@ -251,7 +251,7 @@ const upM={};export const STAT={};
  headL=spot('#ffe3b8',95,.8,1);headL.fk=.019;headL.reach=34;headL.position.set(0,1.22,-4.75);headL.target.position.set(0,.05,-25);headL.shadow.camera.near=.4;g.add(headL,headL.target);headL.decay=1.4;
  beams=lampX.map(x=>{const b=beam(15,3,.055);b.position.set(x,1.3,-3.2);b.rotation.x=-.05;g.add(b);return b});
  searchL=spot('#e8f0ff',110,.3,.6);searchL.position.set(0,.17,-.3);searchL.target.position.set(0,.17,-12);sBeam=beam(22,3.2,.06,'#d5e2ff');sBeam.position.set(0,.17,-.1);searchL.decay=1.6;searchL.fk=.15;searchL.reach=30;searchG.add(searchL,searchL.target,sBeam);g.add(searchG);spots.push(headL,searchL);
- dashL=new V.PointLight('#e8b070',0,2.6,1.6);dashL.position.set(.05,1.78,-.62);g.add(dashL)}
+ dashL=new V.PointLight('#e8b070',0,2.6,1.6);dashL.position.set(.05,1.72,-.4);g.add(dashL)}
 // ---- upgrades: k = armor engine tyres tank ram mount lights ----
 export function setUp(k,level=1){if(!(k in UP))return;const l=UP[k]=clamp(level|0,0,UPMAX[k]),on=(n,v)=>{for(const m of upM[n]||[])m.visible=v};wake();
  if(k==='armor'){on('armor1',l>0);on('armor2',l>1)}else if(k==='engine'){on('engine1',l===1);on('engine2',l>1)}else if(k==='tyres'){for(const w of wheels)w.s.geometry=wheelM[l];for(const o of looseG)o.children[0].geometry=wheelM[l]}
