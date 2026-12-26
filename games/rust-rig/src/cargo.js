@@ -21,7 +21,7 @@ export function putIn(i,o){if(o.k==='can'||o.k==='engine'){o.by=null;o.gone=true
 /** out of the truck and into the hands: gives back the thing to carry */
 export function takeOut(i,p){const c=cargo[i];cargo[i]=null;S.thud(TR.p.x,TR.p.z,.4);if(c.k==='can'||c.k==='engine'){const it=items.find(o=>o.k===c.k&&o.gone&&o.temp&&!o.by&&(c.k==='can'||o.e0===c.e))||addItem(c.k,p.x,p.z,{temp:true,e:c.e});it.gone=false;it.L=c.L;it.e=c.e;it.by=p;it.g.visible=false;return it}live(c);lift(c.ob,p);return{ob:c.ob}}
 function live(c){if(!c.ob||LOOSE[c.ob.id]!==c.ob){if(!KIND[c.o])return false;c.ob=addLoose(c.o,TR.p.x,TR.p.y,TR.p.z);c.ob.by=HOLD}return true}
-export const nameOf=c=>c.k==='can'?'the fuel can. '+(c.L<.5?'Empty':Math.round(c.L)+' of '+CAN+' L'):c.k==='engine'?ENG[c.e].n:KIND[c.o].n;
+export const nameOf=c=>c.k==='can'?'the fuel can, '+(c.L<.5?'empty':Math.round(c.L)+' of '+CAN+' L'):c.k==='engine'?ENG[c.e].n:KIND[c.o].n;
 export const kept=()=>cargo.map(c=>c&&(c.k==='can'?{k:'can',L:Math.round(c.L*10)/10}:c.k==='engine'?{k:'engine',e:c.e}:{k:'ob',o:c.o}));
 export function restore(a){a??=[{k:'can',L:12},{k:'can',L:0}];for(let i=0;i<8;i++){const c=a[i];cargo[i]=c&&(c.k==='can'||c.k==='engine'&&ENG[c.e]||KIND[c.o])?{...c}:null}}
 /** draw: everything rides with the truck */

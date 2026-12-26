@@ -32,11 +32,11 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
   - [x] W2. Cans are real: each can holds its own litres; carry, pour, siphon into it, stow it in the truck, see it on the rack, take it out. No painted-on cans
   - [x] W3. Other things (loot, wheels, bottles, junk) can be stowed in the truck and taken out, and stay where they are left, saved with the trip
   - [ ] W4. (arc and same buttons done; left: test with a real controller) Pick up, drop, throw: same simple buttons on a controller and keys, with a clear prompt and a throw arc
-  - [ ] W5. Words: go through every menu and prompt
+  - [ ] W5. (done: own font built in, key and controller buttons drawn as buttons, clearer prompts, health bar, big ammo count, tidy garage menus) Words: one more read of everything at the end
   - [x] W6. (done: tyre tracks, gear nod and sound, view into bends, wider view with speed, rumble per ground) Driving: weight, steering, camera, sound, rumble; test on a pad mapping
   - [x] W7. AI: infected spread out, climb after you and pull you down (dogs and diggers cannot reach you up there); raiders search corners, throw fire at people who sit still, flank, break and run; bosses carry the heavy machine gun after the desert
   - [ ] W8. Graphics: go on with real surfaces, light. (Done: real fir branches, snow firs, ferns, rounder glow, jet of fire). Next: far trees, bushes, grass, desert plants, close look at sand and road
-  - [ ] W9. (done: crossbow, flare gun, heavy machine gun, flamethrower; one at each garage) Left: upgrades for raider cars you take, at the garages. (Done: three trucks, Hauler, Sand Runner and Breaker, picked in the menu or swapped with ones parked at s 176, about 625, 1218)
+  - [ ] W9. (done: crossbow, flare gun, heavy machine gun, flamethrower; one at each garage) Also done: a car parked in a garage can get a front plough, side plates, tuning, wide tyres and paint; some wrecks hold an engine. (Done: three trucks, Hauler, Sand Runner and Breaker, picked in the menu or swapped with ones parked at s 176, about 625, 1218)
   - [ ] W10. Done: engines lie in the four garages (van, bus diesel, V8), are carried, stored in the truck and fitted at the nose; paint (sand and black hide from raiders, red passes for a raider until you shoot, white halves roadblock prices), front and back stripes, teeth. Left: engines in wrecks by chance, more bumpers and racks, the same for raider cars
 - [ ] FIRST: bug hunt by eye before anything new. Take pictures as a player and look at every one, fix what looks wrong, then picture it again:
   - every seat of the truck and of a gang car, looking ahead, down, left, right and back

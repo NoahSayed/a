@@ -260,7 +260,7 @@ const upM={};export const STAT={};
  dashL=new V.PointLight('#e8b070',0,2.6,1.6);dashL.position.set(.05,1.72,-.4);g.add(dashL)}
 TR.setEngine=k=>{TR.eng=ENG[k]?k:'old';setUp('engine',UP.engine)};
 /** paint 0 green 1 sand 2 black 3 raider red 4 rescue white. front, back: 0 none 1 twin stripes 2 reflective bars 3 chevrons 4 teeth */
-const PNT=['#1e6f60','#8f7a4c','#141516','#6a1d14','#b9bdb8'];TR.setLook=o=>{Object.assign(TR.look,o);coat(paintwork,TR.rig,TR.look)};
+export const PNT=['#1e6f60','#8f7a4c','#141516','#6a1d14','#b9bdb8'];TR.setLook=o=>{Object.assign(TR.look,o);coat(paintwork,TR.rig,TR.look)};
 function coat(m,rig,l){const q=l.paint?PNT[l.paint]:RIG[rig].col,c=new V.Color(q||PNT[0]);m.u.uPw.value.set(c.r,c.g,c.b,q?1:0);m.u.uSt.value.set(l.front||0,l.back||0)}
 /** change which truck this is. The other two exist as body kits on the same frame */
 TR.setRig=k=>{TR.rig=RIG[k]?k:'hauler';for(const n of['runner','breaker'])for(const m of upM[n])m.visible=n===TR.rig;setUp('tank',UP.tank);TR.setLook({});for(const n in deb)for(const q of deb[n].g.children)q.visible=q.of.visible};

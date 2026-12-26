@@ -4,7 +4,7 @@ import {V,G,sin,cos,atan2,hypot,min,max,abs,PI,sqrt,sign,clamp,lerp,ease,smooth,
 import * as WD from './world.js';import {ground,normal,surf,near,roadX} from './world.js';
 import {scene,beam,puff,burst,DUST} from './look.js';import {coachMat,dentGeo,dentable,bake} from './coach.js';
 import {TR,ATLAS,flatBox,knock,IY} from './truck.js';import {T} from './core.js';
-import {tyre,box,gears,steerLimit,steady,WHEEL,GRAV} from './drive.js';import {carModel,GANG} from './carbody.js';import {gunMesh} from './props.js';
+import {tyre,box,gears,steerLimit,steady,WHEEL,GRAV} from './drive.js';import {carModel,carKit,GANG} from './carbody.js';import {gunMesh} from './props.js';
 const v3=(x=0,y=0,z=0)=>new V.Vector3(x,y,z),S0=WD.START??0,S1=WD.END??1010;
 export const CARS=[];CARS.ev={crash(){},boom(){},hitBreakable(){},sound(){},ranOver(){}};const ev=CARS.ev;
 // seats: pelvis x,y,z, eye, where you get out, which side
@@ -30,7 +30,7 @@ class Car{
   this.skin=lod(M.body,F.body,this.g)[1];this.sw=new V.Group();this.sw.position.set(...M.sw);this.sw.rotation.x=M.swr;this.swm=mk(M.steer,this.sw,false);this.g.add(this.sw);
   this.wh=K.wh.flatMap(([x,z,R],i)=>[-1,1].map(s=>{const o=new V.Group(),m=lod(M.wheel[i],F.wheel[i],o)[0];m.scale.x=s;this.g.add(o);const w=Object.assign(WHEEL(),{x:x*s,z,R,R0:R,f:i<1,hp:100,o,m3:m,off:false,fl:null,m:R*R*150});w.y=R+.42-(i?.09:-.02);w.free=w.y-R+K.sh[i]/K.k;return w}));
   this.bm=beam(12,2.4,.05);this.bm.position.set(0,M.lampY,K.z0+.1);this.bm.rotation.x=-.05;this.g.add(this.bm);scene.add(this.g)}
- init(x,z,yaw,o){const K=this.K;Object.assign(this,{yaw,spd:0,gas:0,steer:0,hand:true,on:false,lights:!!o.raider,fuel:o.fuel??6+rnd()*22,hp:K.hp,hp0:K.hp,fire:0,dead:false,looted:false,bail:false,ai:null,raider:!!o.raider,st:0,tip:0,bt:0,gb:box(K.gb),asleep:false,zz:0,swap:0,acc:0,mud:0,smk:0,dst:0});this.who.length=0;this.v.set(0,0,0);this.w.set(0,0,0);this.mt.u.uChar.value=0;this.mt.u.uEm.value.fill(0);
+ init(x,z,yaw,o){const K=this.K;Object.assign(this,{yaw,spd:0,gas:0,steer:0,hand:true,on:false,lights:!!o.raider,fuel:o.fuel??6+rnd()*22,hp:K.hp,hp0:K.hp,fire:0,dead:false,looted:false,bail:false,ai:null,raider:!!o.raider,st:0,tip:0,bt:0,gb:box(K.gb),asleep:false,zz:0,swap:0,acc:0,mud:0,smk:0,dst:0});this.up={};this.look={paint:0};for(const n in this.kit)this.kit[n].visible=false;for(const w of this.wh)w.m3.scale.set(sign(w.x),1,1);this.mt.u.uPw.value.w=0;this.who.length=0;this.v.set(0,0,0);this.w.set(0,0,0);this.mt.u.uChar.value=0;this.mt.u.uEm.value.fill(0);
   if(this.dm){this.skin.geometry.dispose();this.skin.geometry=carModel(this.type,this.gang).body;this.dm=null}
   for(const w of this.wh){w.hp=100;w.off=false;w.fl=null;w.R=w.R0;w.sp=w.a=w.n=w.ln=0;w.L=w.free-.05;if(w.o.parent!==this.g)this.g.add(w.o);w.o.visible=true}
   const f=(k)=>ground(x-sin(yaw)*k,z-cos(yaw)*k),a=f(1.5),b=f(-1.5),r=ground(x+cos(yaw),z-sin(yaw)),l=ground(x-cos(yaw),z+sin(yaw));this.q.setFromEuler(new V.Euler(atan2(a-b,3),yaw,atan2(r-l,2),'YXZ'));this.p.set(x,(a+b)/2+.03,z).add(t1.copy(K.C).applyQuaternion(this.q));this.g.visible=true;place(this);return this}
@@ -40,9 +40,12 @@ class Car{
  /** n = damage, at = world point (or nothing) */
  hurt(n,at){if(!(n>0))return;wake(this);if(at){this.toLocal(at,t2);for(const w of this.wh)if(!w.off&&abs(t2.z-w.z)<w.R0+.12&&t2.x*w.x>0&&abs(t2.x)>.45&&t2.y<w.R0*2.1)this.tyreHurt(w,n*1.6);this.dent(at,min(.3,.03+n*.006))}
   if(this.dead)return;const h0=this.hp;this.hp=max(0,h0-n);if(this.hp<22&&h0>=22)this.fire=max(this.fire,.15);if(this.hp<=0){this.fire=max(this.fire,.7);this.on=false;if(!this.bt)this.bt=1.4+rnd()*1.8}if(at&&n>9)ev.sound('glass',this.p.x,this.p.z,.5)}
- tyreHurt(w,n){if(w.off)return;const h=w.hp;w.hp=max(0,h-n);if(h>=30&&w.hp<30)ev.sound('flat',this.p.x,this.p.z,.6);if(w.hp<=0)this.loseWheel(w)}
+ tyreHurt(w,n){if(w.off)return;if(this.up?.tyres)n*=.45;const h=w.hp;w.hp=max(0,h-n);if(h>=30&&w.hp<30)ev.sound('flat',this.p.x,this.p.z,.6);if(w.hp<=0)this.loseWheel(w)}
  // fixing: a wheel goes back on its hub, a repair gives back a third of the car's strength and beats out the dents when it is nearly whole
  fixWheel(w){scene.remove(w.o);this.g.add(w.o);Object.assign(w,{off:false,fl:null,hp:100,R:w.R0,sp:0,a:0,n:0,L:w.free-.05});w.o.visible=true;w.o.rotation.set(0,0,0);wake(this);ev.sound('metal',this.p.x,this.p.z,.6)}
+ /** bolted on at a garage: ram, armor, engine, tyres. They stay on this car */
+ fit(k){this.up[k]=1;const g=carKit(this.type)[k];if(g){const m=(this.kit??={})[k]??=(()=>{const m=new V.Mesh(g,this.mt);m.castShadow=m.receiveShadow=true;this.g.add(m);return m})();m.visible=true}if(k==='armor'){this.hp0=this.K.hp*1.6;this.hp=min(this.hp0,this.hp+this.K.hp*.6)}if(k==='engine')this.gb=box({...this.K.gb,top:this.K.v.map(v=>v*1.16),F:this.K.F*1.3});if(k==='tyres')for(const w of this.wh){w.m3.scale.set(sign(w.x)*1.24,1.05,1.05);w.hp=100}wake(this);ev.sound('metal',this.p.x,this.p.z,.6)}
+ paint(n,c){this.look.paint=n;const a=new V.Color((GANG[this.gang]||GANG.scrap).a);this.mt.u.uKey.value.set(a.r,a.g,a.b);const q=new V.Color(c||'#fff');this.mt.u.uPw.value.set(q.r,q.g,q.b,n?1:0)}
  fixBody(){this.hp=min(this.hp0,this.hp+this.hp0*.34);this.fire=0;for(const w of this.wh)if(!w.off)w.hp=max(w.hp,70);if(this.hp>this.hp0*.85&&this.dm){this.skin.geometry.dispose();this.skin.geometry=carModel(this.type,this.gang).body;this.dm=null}wake(this);ev.sound('metal',this.p.x,this.p.z,.5)}
  loseWheel(w,k=1){if(w.off)return;w.off=true;w.n=0;w.o.getWorldPosition(t3);scene.add(w.o);w.o.position.copy(t3);const s=sign(w.x);w.fl={v:v3(this.v.x+cos(this.yaw)*s*2.4*k,2.6*k,this.v.z-sin(this.yaw)*s*2.4*k),lay:0,h:this.yaw,t:0};burst(12,t3.x,t3.y,t3.z,3.5,{glow:5,r:1,gn:.6,b:.2,s:.03,g:0,l:.6,gr:7});ev.sound('metal',t3.x,t3.z,.8)}
  dent(at,k){if(!this.dm){this.skin.geometry=this.skin.geometry.clone();this.skin.geometry.userData.D=carModel(this.type,this.gang).body.userData.D;this.dm=dentable(this.skin)}this.toLocal(at,t2);t2.y=clamp(t2.y,.45,this.K.top);t3.set(t2.x*.2,.7,clamp(t2.z,-1,1));dentGeo(this.dm,t2.clone(),t3.clone(),k,{r:.3,cap:.28})}
@@ -61,10 +64,11 @@ function hitB(a,b){let best=1e9,bx=0,bz=0;ou(a,(a.x0+a.x1)/2,(a.z0+a.z1)/2);cons
  con.nx=bx;con.nz=bz;con.pen=best;con.x=n?sx/n:mx;con.z=n?sz/n:mz;return true}
 // a knock in the plane. o = null (something fixed), 'truck', or another car
 function meet(c,o){const{nx,nz}=con,rx=con.x-c.p.x,rz=con.z-c.p.z,Kc=c.K;let vx=c.v.x+c.w.y*rz,vz=c.v.z-c.w.y*rx,k=1/Kc.m+(rz*nx-rx*nz)**2/Kc.I.y,lx=0,lz=0,sh=1;
- if(o){const B=o===TR?TR:o,m=o===TR?T.mass:o.K.m,I=o===TR?IY:o.K.I.y;lx=con.x-B.p.x;lz=con.z-B.p.z;vx-=B.v.x+B.w.y*lz;vz-=B.v.z-B.w.y*lx;k+=1/m+(lz*nx-lx*nz)**2/I;sh=m/(m+Kc.m)}
+ const plough=q=>{if(!q?.up?.ram||q===TR)return false;const dx=con.x-q.p.x,dz=con.z-q.p.z;return-dx*sin(q.yaw)-dz*cos(q.yaw)>q.K.x*1.2};if(o){const B=o===TR?TR:o,m=o===TR?T.mass:o.K.m,I=o===TR?IY:o.K.I.y;lx=con.x-B.p.x;lz=con.z-B.p.z;vx-=B.v.x+B.w.y*lz;vz-=B.v.z-B.w.y*lx;k+=1/m+(lz*nx-lx*nz)**2/I;sh=m/(m+Kc.m)}
  const u=vx*nx+vz*nz;if(u<0){const j=-u*1.18/k,tx=-nz,tz=nx,jt=-clamp((vx*tx+vz*tz)*.6/k,-.3*j,.3*j),jx=nx*j+tx*jt,jz=nz*j+tz*jt,s=-u;basis(c);imp(c,ra.set(rx,-.12,rz),J.set(jx,0,jz));const y=ground(con.x,con.z)+.7;
   if(o===TR){knock(con.x,con.z,-jx,-jz,s*(1-sh)*1.5);if(TR.up.ram){flatBox(TB);lo(TB,con.x,con.z);if(loc.z<-2.9)sh*=1.8}}else if(o){wake(o);basis(o);imp(o,ra.set(lx,-.12,lz),J.set(-jx,0,-jz))}
-  if(s>2.6){const at=v3(con.x,y,con.z),e=s-2.6;burst(min(20,s*2|0),at.x,at.y,at.z,3+s*.3,{glow:4,r:1,gn:.55,b:.15,s:.03,g:0,l:.6,gr:7});c.hurt((e*e*.3+e*1.4)*sh,at);if(o&&o!==TR)o.hurt((e*e*.3+e*1.4)*(1-sh),at);if(!(c.ct>time)){c.ct=time+.15;ev.crash(c,s*(o?sh:1),at)}}else if(s>.8&&!(c.ct>time)){c.ct=time+.2;ev.sound('bump',con.x,con.z,s*.3)}
+  let my=1,his=1;if(plough(c)){my=.35;his=1.7}else if(o&&o!==TR&&plough(o)){my=1.7;his=.35}
+  if(s>2.6){const at=v3(con.x,y,con.z),e=s-2.6;burst(min(20,s*2|0),at.x,at.y,at.z,3+s*.3,{glow:4,r:1,gn:.55,b:.15,s:.03,g:0,l:.6,gr:7});c.hurt((e*e*.3+e*1.4)*sh*my,at);if(o&&o!==TR)o.hurt((e*e*.3+e*1.4)*(1-sh)*his,at);if(!(c.ct>time)){c.ct=time+.15;ev.crash(c,s*(o?sh:1),at)}}else if(s>.8&&!(c.ct>time)){c.ct=time+.2;ev.sound('bump',con.x,con.z,s*.3)}
   wake(c);basis(c)}
  const q=max(0,con.pen-.01)*.5;if(o&&o!==TR){c.p.x+=nx*q*sh;c.p.z+=nz*q*sh;o.p.x-=nx*q*(1-sh);o.p.z-=nz*q*(1-sh)}else{c.p.x+=nx*q;c.p.z+=nz*q}}
 const TB={},LOSS={tree:.12,sign:.03,crate:.06,barrel:.09,boom:.1,fence:.05,fuel:.2,pane:.02},solid=[],WB={ox:0,oz:0,cy:1,sy:0,x0:0,x1:0,z0:0,z1:0};let gz=0;const gather=q=>{solid.push(q)};
@@ -78,7 +82,7 @@ function sub(c,h){const K=c.K,v=c.v,w=c.w,cp=c.p;v.y-=GRAV*h;basis(c);const sp=-
   if(un>.3){const sf=q.sf=surf(mx,mz);q.s=sf.n;const rg=(sf.n==='road'||sf.n==='wood'?.01:sf.n==='ice'?.005:.034)*(vn(mx*1.1+200,mz*1.1+4000)-.5)*2;L=(my-ground(mx,mz)-rg)*nn.y/un-q.R}
   if(L>=q.free){q.n=0;q.L=lerp(q.L,q.free,.15);q.sp+=c.drv*(q.f?1-K.rwd:K.rwd)*.2*h/q.m;const b=(c.brk*.25+(c.hand&&!q.f?6000:0)+40)*h/q.m;q.sp-=clamp(q.sp,-b,b);q.slip=0;continue}
   const sf=q.sf,cm=min(.4,q.free-L);q.L=max(L,q.free-.34);ra.addScaledVector(ey,-(L+q.R));velAt(c,ra,vc);const rt=vc.dot(nn);let N=K.k*cm-(rt<0?.8:1.15)*K.dmp*rt;if(cm>.2)N+=K.k*5*(cm-.2)-K.dmp*.6*min(0,rt);N=clamp(N,0,K.m*30);q.n=N;touch++;if(!N)continue;if(q.f)c.mu=sf.mu;
-  const a=q.f?c.st+pull*min(1,sp/3):0;fw.copy(ez).multiplyScalar(-cos(a)).addScaledVector(ex,sin(a));fw.addScaledVector(nn,-nn.dot(fw)).normalize();sd.crossVectors(fw,nn);const vl=vc.dot(fw),vs=vc.dot(sd),cap=sf.mu*(sf.n==='road'?1:K.k>0&&c.type==='buggy'?1.25:1.08)*N*clamp(1.06-.06*N/(me*GRAV),.75,1.05)*(flat?.6:1)*(!q.f&&!c.hand?1.1:1);
+  const a=q.f?c.st+pull*min(1,sp/3):0;fw.copy(ez).multiplyScalar(-cos(a)).addScaledVector(ex,sin(a));fw.addScaledVector(nn,-nn.dot(fw)).normalize();sd.crossVectors(fw,nn);const vl=vc.dot(fw),vs=vc.dot(sd),cap=sf.mu*(sf.n==='road'?1:c.up.tyres?1.38:K.k>0&&c.type==='buggy'?1.25:1.08)*N*clamp(1.06-.06*N/(me*GRAV),.75,1.05)*(flat?.6:1)*(!q.f&&!c.hand?1.1:1);
   let Fb=c.brk*(q.f?.32:.18);if(hold)Fb=min(Fb,lerp(Fb,cap*.8,hold));if(c.hand&&!q.f)Fb+=me*16;Fb+=gb.brake*(q.f?1-K.rwd:K.rwd)/2;const ns=q.f?n0:n1,Fd=c.drv*(q.f?1-rw:rw)*(ns>40&&q.ln?clamp(q.ln/ns,.12,.88):.5);
   tyre(q,vl,vs,cap,me,h,Fd,Fb);const rr=N*(sf.roll*.8+(flat?.07:0));let Fx=q.Fx;Fx-=clamp((vl+Fx*h/me)*me/h*.7,-rr,rr);
   imp(c,ra,J.copy(nn).multiplyScalar(N*h));const e=-ra.dot(ey);imp(c,t2.copy(ra).addScaledVector(ey,e*(1-arm)),J.copy(sd).multiplyScalar(q.Fy*h));imp(c,ra,J.copy(fw).multiplyScalar(Fx*h))}
