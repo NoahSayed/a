@@ -426,7 +426,7 @@ function city(){const sl=(x0,s0,x1,s1)=>{const k=chunkAt((s0+s1)/2);k.quad(X.sla
  roadblock('market',1130,{city:1});
  const hot=(s,x,r)=>HOT.push({x,z:-s,r});hot(1450,8,8);
  for(const[s,x,t]of[[1078,9,'runner'],[1168,-9,'crawler'],[1205,8,'runner'],[1288,20,'runner'],[1372,-8.6,'crawler'],[1402,-20,'runner'],[1405,-18,'runner'],[1446,9,'brute'],[1470,-8.4,'runner'],[1486,8,'runner']])SPAWN.push({t,x,z:-s,yaw:R()*6});
- for(const[s,x,kk]of[[1085,30,'can'],[1175,-30,'scrap'],[1290,29,'ammo'],[1400,30,'can'],[1455,10.5,'antidote'],[1488,-9,'ammo']])ITEMS.push({k:kk,x:x>0?min(x,31.5):max(x,-31.5),z:-s-4.6*(abs(x)>20?1:0)});
+ for(const[s,x,kk]of[[1085,30,'can'],[1175,-30,'scrap'],[1290,29,'ammo'],[1400,30,'can'],[1455,10.5,'scrap'],[1488,-9,'ammo']])ITEMS.push({k:kk,x:x>0?min(x,31.5):max(x,-31.5),z:-s-4.6*(abs(x)>20?1:0)});
 }
 // ---- the bridge: raider fort, steel arches, and the convoy that waits ----
 function bridge(){const[s0,s1]=BRIDGE,B=(s,x=0)=>new At(x,15,-s);
