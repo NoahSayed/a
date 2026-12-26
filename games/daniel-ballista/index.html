@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Daniel is the ammo</title>
+<meta name="claude:search" content="A one-thumb castle siege game for phones, based on the Daniel ballista meme. Pull back a giant medieval crossbow, launch Daniel at the enemy castle and tap in mid-air to make him charge. Another Daniel always walks up, so ammo never runs out; fewer Daniels means a better result. Coins buy ropes, a helmet and a cape. Bright cartoon battlefield, similar to Angry Birds.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@800&family=Nunito:wght@700;900&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+body{background:#ffc94d;color:#2e1537;font:700 16px/1.35 Nunito,system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+h1,h2,.big{font-family:"Grenze Gotisch",Georgia,serif;font-weight:800;line-height:1;margin:0}
+#hud{position:fixed;inset:12px 16px auto;pointer-events:none}
+#hud>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+#lvl{font-size:34px}
+#bar{height:14px;border-radius:7px;background:#2e153733;overflow:hidden;margin:6px 0}
+#fill{height:100%;width:100%;background:#d3264a;border-radius:7px}
+#say{position:fixed;left:132px;right:16px;bottom:52px;max-width:380px;background:#fff;border-radius:18px 18px 18px 4px;padding:10px 14px;pointer-events:none}
+#say b{display:block;font-size:14px;color:#a5173a}
+.panel{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%);width:min(370px,calc(100% - 32px));max-height:calc(100% - 24px);overflow:auto;background:#fff;border-radius:24px;padding:20px;box-shadow:0 8px 0 #2e1537}
+[hidden]{display:none!important}
+h1{font-size:44px;text-align:center}h2{font-size:38px}p{margin:8px 0 14px}#text p{text-align:center;font-size:18px}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+button{font:900 16px/1.2 Nunito,system-ui,sans-serif;color:#2e1537;background:#ffc94d;border:0;border-radius:14px;min-height:52px;padding:8px;cursor:pointer;touch-action:manipulation}
+button:active{transform:translateY(2px)}button:focus-visible{outline:3px solid #0a5cff;outline-offset:2px}
+button:disabled{background:#ece6ee;color:#66566d}
+.go{background:#d3264a;color:#fff}#next{width:100%;margin-top:10px;font-size:18px}small{font-size:13px;display:block}
+@media(max-height:520px){.panel{top:50%}h1,h2{font-size:30px}#say{bottom:12px}}
+</style></head><body>
+<canvas id="c" aria-label="Siege game. Pull back and release to launch Daniel. On a keyboard, use up and down to aim and space to fire or charge."></canvas>
+<div id="hud"><div><span id="lvl" class="big"></span><span id="coins"></span></div><div id="bar"><div id="fill"></div></div><div><span>Castle walls</span><span id="used"></span></div></div>
+<div id="say" role="status"><b id="who"></b><span id="line"></span></div>
+<section class="panel" id="text"><h1>Load the ballista</h1><p id="ask">Daniel is here. Do we have any normal ammo?</p>
+<div class="row"><button id="yes">Yes</button><button id="no">No</button><button id="dan" class="go">Daniel</button></div></section>
+<section class="panel" id="end" hidden><h2 id="res"></h2><p id="sum"></p><div class="row" id="shop"></div><button id="next" class="go">Next castle</button></section>
+<script>
+{
+const $=i=>document.getElementById(i),c=$('c'),g=c.getContext('2d'),KEY='daniel-ballista-1',VW=570,B=36,CX=340,BX=108,BY=62,GR=500;
+let W,H,S,gy,ox,dpr,state='text',last=0,drag=null,shake=0,asks=0,walk=0,used=0,total=1,blocks=[],bits=[],fallen=[],p=null,ang=.75,wait=0;
+let save={coins:0,level:1,ropes:0,helmet:0,cape:0,fired:0};
+try{const s=JSON.parse(localStorage.getItem(KEY));for(const k in save)if(Number.isFinite(s?.[k]))save[k]=s[k]}catch{}
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch{}};
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,pick=a=>a[Math.floor(Math.random()*a.length)];
+const L={load:[['King','Load the ballista!'],['King','Next Daniel!'],['Daniel','Me again?'],['Daniel','I only came to ask for directions.'],['Soldier','Sire, we found another Daniel.'],['Daniel','Is there a different job I could do?'],['King','How many Daniels do we have? Good.'],['Soldier','This one is also called Daniel.']],
+fly:[['Daniel','WHY AM I THE AMMO?'],['Daniel','I HAVE A DENTIST APPOINTMENT!'],['King','Beautiful form, Daniel.'],['Soldier','He is really going for it.'],['Daniel','TELL MY MUM I WAS BRAVE!']],
+hit:[['King','Direct Daniel!'],['Soldier','The wall has a Daniel in it now.'],['Enemy','They are throwing PEOPLE?'],['Enemy','Was that Daniel?']],
+miss:[['King','You missed. Fetch another Daniel.'],['Soldier','He landed. Sort of.'],['Daniel','I am fine. Nobody asked, but I am fine.']]};
+const say=k=>{const m=pick(L[k]);$('who').textContent=m[0];$('line').textContent=m[1]};
+let snd;function beep(f,d=.12,type='square'){try{snd??=new AudioContext();const o=snd.createOscillator(),v=snd.createGain();o.type=type;o.frequency.setValueAtTime(f,snd.currentTime);o.frequency.exponentialRampToValueAtTime(f*.4,snd.currentTime+d);v.gain.setValueAtTime(.05,snd.currentTime);v.gain.linearRampToValueAtTime(0,snd.currentTime+d);o.connect(v).connect(snd.destination);o.start();o.stop(snd.currentTime+d)}catch{}}
+function size(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;c.width=W*dpr;c.height=H*dpr;const fg=H<520?90:190;S=Math.min(W/VW,(H-fg-80)/330,1.7);gy=H-fg;ox=(W-VW*S)/2}
+// the castle falls once 60% of its walls are gone
+const left=()=>Math.max(0,1-(total-blocks.length)/(total*.6));
+function hud(){$('lvl').textContent='Castle '+save.level;$('coins').textContent=save.coins+' coins';$('fill').style.width=left()*100+'%';$('used').textContent='Daniels used: '+used}
+function build(){const n=save.level,h=Math.min(3+Math.floor(n/3),6),t=h+2,shape=pick([[t,h,h,h,h,t],[h,t,h,h,t,h],[h,h,t+1,t,h,h],[t,h,t,h,t,h]]),hp=1+Math.min(n-1,14)*.16;
+ blocks=[];shape.forEach((k,x)=>{for(let y=0;y<k;y++){const m=y===0||Math.random()<.12+n*.02?2:Math.random()<.3?0:1;const v=hp*[.7,1,1.6][m];blocks.push({c:x,y:y*B,vy:0,m,hp:v,max:v})}});
+ total=blocks.length;used=0;fallen=[];bits=[];ready();hud()}
+function ready(){p=null;walk=1;state='aim';say('load')}
+function fire(dx,dy,pow){const l=Math.hypot(dx,dy)||1,v=(300+save.ropes*14)+pow*270;p={x:BX,y:BY,vx:Math.max(.12,dx/l)*v,vy:Math.max(-.1,dy/l)*v,a:-Math.PI/2,b:1+save.cape,t:0,hits:0};state='fly';used++;save.fired++;store();say('fly');beep(600,.35,'sawtooth');hud()}
+function charge(){if(!p||p.b<1)return;p.b--;const v=Math.hypot(p.vx,p.vy)||1,k=(v+260)/v;p.vx*=k;p.vy*=k;puff(p.x,p.y,'#fff',8);beep(900)}
+function puff(x,y,col,n){for(let i=0;i<(calm?2:n);i++)bits.push({x,y,vx:(Math.random()-.5)*280,vy:Math.random()*240,l:.7,s:3+Math.random()*6,col})}
+const COL=[['#b8692f','#8d4a1d'],['#a493c9','#7d6ba8'],['#73629c','#524379']];
+function hurt(b,d){b.hp-=d;if(b.hp>0||b.gone)return;b.gone=1;save.coins+=1+b.m;puff(CX+b.c*B+18,b.y+18,COL[b.m][0],9)}
+function fall(d){for(const b of blocks){const under=blocks.reduce((m,o)=>o!==b&&o.c===b.c&&o.y<b.y?Math.max(m,o.y+B):m,0);if(b.y>under+.1){b.vy+=700*d;b.y-=b.vy*d;if(b.y<=under){b.y=under;b.vy=0}}else{b.y=under;b.vy=0}}}
+function land(){fallen.push({x:p.x,y:0,a:p.a%6.3});if(fallen.length>14)fallen.shift();if(!p.hits)say('miss');p=null;if(left()<=0)return win();state='wait';wait=.55}
+function win(){state='done';const bonus=Math.max(5,40-used*4);for(const b of blocks)puff(CX+b.c*B+18,b.y+18,COL[b.m][0],3);$('who').textContent='Enemy';$('line').textContent='We surrender! Please stop sending Daniels!';
+ $('res').textContent='Castle '+save.level+' has fallen';$('sum').textContent=`It took ${used} ${used===1?'Daniel':'Daniels'}. You earned a ${bonus} coin bonus. Daniels launched so far: ${save.fired}.`;
+ save.coins+=bonus;save.level++;store();drawShop();$('coins').textContent=save.coins+' coins';$('fill').style.width=0;[400,500,700].forEach((f,i)=>setTimeout(()=>beep(f,.25),i*130));setTimeout(()=>$('end').hidden=false,900)}
+function step(d){
+ p.t+=d;p.vy-=GR*d;p.x+=p.vx*d;p.y+=p.vy*d;const sp=Math.hypot(p.vx,p.vy);
+ if(sp>60)p.a=-Math.PI/2+(p.hits?p.a+Math.PI/2+p.vx*d*.05:Math.atan2(-p.vy,p.vx));
+ for(const b of blocks){const x=CX+b.c*B,nx=Math.max(x,Math.min(p.x,x+B)),ny=Math.max(b.y,Math.min(p.y,b.y+B)),dx=p.x-nx,dy=p.y-ny,q=Math.hypot(dx,dy);if(q>=15||b.gone)continue;
+  if(sp>90){const dmg=sp/480*(1+save.helmet*.12);hurt(b,dmg);for(const o of blocks)if(o!==b&&!o.gone&&Math.abs(o.c-b.c)<2&&Math.abs(o.y-b.y)<B*1.2)hurt(o,dmg*.22);
+   if(!p.hits)say('hit');p.hits++;shake=calm?0:7;beep(150,.2)}
+  if(b.gone){p.vx*=.72;p.vy*=.72}
+  else{const cx=p.x-(x+18),cy=p.y-(b.y+18);if(Math.abs(cx)>Math.abs(cy)){p.x=cx<0?x-15:x+B+15;p.vx=Math.sign(cx||-1)*Math.abs(p.vx)*.35}else{p.y=cy<0?b.y-15:b.y+B+15;p.vy=Math.sign(cy||1)*Math.abs(p.vy)*.35;p.vx*=.8}}
+  break}
+ blocks=blocks.filter(b=>!b.gone);
+ if(p.y<13){p.y=13;if(p.vy<-70)beep(110,.12);p.vy*=-.35;p.vx*=.6}
+ hud();if(p.t>6||p.x>VW+90||p.x<-60||(p.t>.4&&Math.hypot(p.vx,p.vy)<28&&(p.y<16||p.t>2.2)))land()}
+const R=(x,y,w,h,r,f)=>{g.fillStyle=f;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()},O=(x,y,r,f,s=1)=>{g.fillStyle=f;g.beginPath();g.ellipse(x,y,r,r*s,0,0,7);g.fill()},
+P=(f,...a)=>{g.fillStyle=f;g.beginPath();a.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.fill()},N=(col,w,...a)=>{g.strokeStyle=col;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.beginPath();a.forEach((q,i)=>i?g.lineTo(...q):g.moveTo(...q));g.stroke()};
+// origin is Daniel's middle, feet 28 below
+function daniel(x,y,a,s,mood,step=0){g.save();g.translate(x,y);g.rotate(a);g.scale(s,s);const f=mood==='fly';
+ if(save.cape)P('#d3264a',[-7,-5],[-24,20+step],[-4,24],[7,-5]);
+ N('#27407d',8,[-5,13],[-6-step,27]);N('#27407d',8,[5,13],[6+step,27]);
+ N('#f0b48c',7,[-10,-2],[-21,f?-18:9]);N('#f0b48c',7,[10,-2],[21,f?-18:9]);
+ R(-12,-7,24,24,8,'#fff');R(-12,-1,24,5,0,'#d3264a');R(-12,8,24,5,0,'#d3264a');O(0,-20,16,'#f0b48c');
+ g.fillStyle=save.helmet?'#8f9bb3':'#7c4028';g.beginPath();g.arc(0,-23,17,3.05,6.4);g.fill();if(save.helmet)R(-18,-26,36,5,2,'#69758f');
+ if(mood==='out')for(const e of[-5,7]){N('#2e1537',2,[e-3,-21],[e+3,-15]);N('#2e1537',2,[e+3,-21],[e-3,-15])}else for(const e of[-5,7]){O(e,-18,4.5,'#fff');O(e+1,-18,2,'#2e1537')}
+ O(1,-9,f?4:2.5,'#2e1537',f?1.2:.6);g.restore()}
+function flag(x,y,col){N('#5a3423',4,[x,y],[x,y-44]);const w=calm?0:Math.sin(performance.now()/250)*4;P(col,[x+2,y-44],[x+30,y-38+w],[x+2,y-24])}
+function draw(n){
+ g.setTransform(dpr,0,0,dpr,0,0);const sky=g.createLinearGradient(0,0,0,gy);sky.addColorStop(0,'#ffc94d');sky.addColorStop(1,'#ffe9b8');g.fillStyle=sky;g.fillRect(0,0,W,H);
+ if(shake>0){g.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);shake-=.5}
+ O(W*.72,gy-300*S,56*S+14,'#fff6d8');
+ for(let i=0;i<5;i++){const x=(i*230+n/90)%(W+240)-120,y=130+(i*83%Math.max(60,gy*.35));O(x,y,26,'#fff8e6',.6);O(x+28,y-7,30,'#fff8e6',.7);O(x+58,y,25,'#fff8e6',.55)}
+ g.fillStyle='#f7a35a';g.beginPath();g.moveTo(-20,gy);for(let x=-20;x<=W+20;x+=10)g.lineTo(x,gy-70*S-40*S*Math.sin(x/95+1)-20*S);g.lineTo(W+20,gy);g.fill();
+ g.fillStyle='#e2793f';g.beginPath();g.moveTo(-20,gy);for(let x=-20;x<=W+20;x+=10)g.lineTo(x,gy-34*S-20*S*Math.sin(x/60));g.lineTo(W+20,gy);g.fill();
+ g.fillStyle='#3f9a58';g.fillRect(-20,gy,W+40,H-gy+20);g.fillStyle='#62b86b';g.fillRect(-20,gy,W+40,12);
+ g.fillStyle='#2f7f4b';g.beginPath();g.moveTo(-20,H+20);for(let x=-20;x<=W+20;x+=10)g.lineTo(x,H-62-10*Math.sin(x/70));g.lineTo(W+20,H+20);g.fill();
+ g.save();g.translate(ox,gy);g.scale(S,S);
+ // castle
+ const top={};for(const b of blocks){const x=CX+b.c*B,y=-b.y-B,[a,k]=COL[b.m];R(x,y,B,B,3,k);R(x+1,y+1,B-4,B-5,3,a);if(b.m===0){R(x+1,y+16,B-4,3,0,k)}else{R(x+17,y+2,2,14,0,k);R(x+2,y+16,B-6,2,0,k);R(x+9,y+18,2,13,0,k)}
+  if(b.hp<b.max*.99)N('#2e1537',2,[x+8,y+4],[x+17,y+14],[x+12,y+22],[x+22,y+31]);if(!top[b.c]||b.y>top[b.c].y)top[b.c]=b}
+ const over=state==='done';let hi=null;for(const k in top)if(!hi||top[k].y>hi.y)hi=top[k];
+ for(const k in top){const b=top[k],x=CX+b.c*B,y=-b.y-B;for(const i of[0,13,26])R(x+i,y-9,9,11,2,COL[b.m][1]);
+  if(b===hi)flag(x+18,y-6,over?'#fff':'#5b2a86');else if(b.c%2){O(x+18,y-15,10,'#f0b48c');g.fillStyle='#5b2a86';g.beginPath();g.arc(x+18,y-17,11,3.05,6.4);g.fill();O(x+14,y-14,1.8,'#2e1537');O(x+20,y-14,1.8,'#2e1537');if(!over)N('#5a3423',3,[x+30,y],[x+30,y-34])}}
+ for(const f of fallen)daniel(f.x,-12,1.45,.85,'out');
+ // queue
+ for(let i=0;i<3;i++)daniel(48-i*34-walk*34,-24+(calm||!walk?0:-Math.abs(Math.sin(n/70+i))*4),0,.85,'idle',walk&&!calm?Math.sin(n/70)*4:0);
+ // ballista
+ const pull=drag?Math.min(1,Math.hypot(drag.dx,drag.dy)/150):0,an=drag&&pull>.1?Math.max(-.1,Math.min(1.4,Math.atan2(drag.dy,-drag.dx))):ang;
+ O(BX,3,50,'#2e153733',.14);N('#7c4028',9,[BX-26,-12],[BX,-50],[BX+26,-12]);R(BX-36,-24,72,11,4,'#a8623a');
+ g.save();g.translate(BX,-BY+6);g.rotate(-an);R(-46,-3,92,12,5,'#a8623a');R(-46,5,92,4,2,'#7c4028');const loaded=state==='aim'||state==='text',st=loaded?-24-pull*14:18;
+ N('#5a3423',8,[14,-44],[30,-22],[34,3],[30,28],[14,50]);N('#fff8e6',3,[14,-44],[st,2],[14,50]);
+ if(loaded&&walk<.3)daniel(st+26,-8,Math.PI/2,.9,pull?'fly':'idle');g.restore();
+ if(drag&&pull>.1){const v=300+save.ropes*14+pull*270;for(let i=1;i<9;i++){const t=i*.085;O(BX+Math.cos(an)*v*t,-(BY+Math.sin(an)*v*t-GR*t*t/2),6-i*.4,'#d3264a')}}
+ if(p)daniel(p.x,-p.y,p.a+Math.PI,.95,'fly',calm?0:Math.sin(n/50)*4);
+ for(const b of bits)R(b.x-b.s/2,-b.y-b.s/2,b.s,b.s,2,b.col);
+ g.restore();
+ // our king, up front
+ const k=H<520?.6:1;g.save();g.translate(66,H-18);g.scale(k,k);P('#a5173a',[-52,30],[-34,-54],[34,-54],[52,30]);P('#d3264a',[-52,30],[-34,-54],[14,-54],[20,30]);R(-36,-62,72,18,9,'#fff');for(const x of[-24,-4,16])O(x,-53,3,'#2e1537');
+ O(0,-86,29,'#e3a077');P('#fff',[-27,-84],[27,-84],[20,-58],[0,-42],[-20,-58]);O(0,-70,7,'#8d2f3c',.7);O(-9,-92,5,'#fff');O(11,-92,5,'#fff');O(-7,-92,2.4,'#2e1537');O(13,-92,2.4,'#2e1537');P('#ffc94d',[-28,-104],[-32,-134],[-14,-118],[0,-140],[14,-118],[32,-134],[28,-104]);R(-28,-109,56,8,3,'#e39a1b');O(0,-117,4,'#d3264a');g.restore();
+}
+c.onpointerdown=e=>{if(state==='fly')charge();else if(state==='aim'&&walk<.3){drag={x:e.clientX,y:e.clientY,dx:0,dy:0};c.setPointerCapture(e.pointerId)}};
+c.onpointermove=e=>{if(drag){drag.dx=e.clientX-drag.x;drag.dy=e.clientY-drag.y}};
+c.onpointerup=()=>{if(!drag)return;const l=Math.hypot(drag.dx,drag.dy),d=drag;drag=null;if(l>25){ang=Math.max(-.1,Math.min(1.4,Math.atan2(d.dy,-d.dx)));fire(Math.cos(ang),Math.sin(ang),Math.min(1,l/150))}};
+c.onpointercancel=()=>drag=null;
+addEventListener('keydown',e=>{if(state!=='aim'&&state!=='fly')return;if(e.code==='ArrowUp')ang=Math.min(1.4,ang+.05);else if(e.code==='ArrowDown')ang=Math.max(-.1,ang-.05);else if(e.code==='Space'){if(!e.repeat)state==='fly'?charge():walk<.3&&fire(Math.cos(ang),Math.sin(ang),.8)}else return;e.preventDefault()});
+const shop=[['ropes','Ropes','Faster shots'],['helmet','Helmet','Hits harder'],['cape','Cape','Extra charge']],cost=k=>30+save[k]*30;
+function drawShop(){$('shop').innerHTML=shop.map(([k,n,w])=>`<button id="buy-${k}" ${save[k]>=8||save.coins<cost(k)?'disabled':''}>${n} ${save[k]+1}<small>${w}</small><small>${save[k]>=8?'Maxed':cost(k)+' coins'}</small></button>`).join('');for(const[k]of shop)$('buy-'+k).onclick=()=>{if(save[k]>=8||save.coins<cost(k))return;save.coins-=cost(k);save[k]++;store();drawShop();$('coins').textContent=save.coins+' coins';beep(800)}}
+const replies={yes:['Great, where? This is just Daniel.','That is a Daniel holding a rock.'],no:['Correct. Any other ideas?','Then why is Daniel looking at us?']};
+for(const k of['yes','no'])$(k).onclick=()=>{$('ask').textContent=asks?'There is a third option, and he is standing right there.':pick(replies[k]);if(asks++)$('yes').disabled=$('no').disabled=true;beep(300)};
+$('dan').onclick=()=>{$('text').hidden=true;ready();$('who').textContent='King';$('line').textContent='Pull back anywhere and let go. Tap while he flies to charge!'};
+$('next').onclick=()=>{$('end').hidden=true;build()};
+function loop(n){const d=Math.min(.033,(n-last)/1000||0);last=n;walk=Math.max(0,walk-d*2.2);for(let i=0;i<3&&state==='fly';i++)step(d/3);fall(d);if(state==='wait'&&(wait-=d)<=0)ready();
+ for(const b of bits){b.x+=b.vx*d;b.y=Math.max(2,b.y+b.vy*d);b.vy-=600*d;b.l-=d}bits=bits.filter(b=>b.l>0);draw(n);requestAnimationFrame(loop)}
+addEventListener('resize',size);size();build();state='text';$('who').textContent='Soldier';$('line').textContent='Sire, we are out of ammo. But Daniel is here.';requestAnimationFrame(loop);
+}
+</script></body></html>
