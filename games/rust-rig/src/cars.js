@@ -2,18 +2,18 @@
 // Same model space as the truck: ground at y 0, nose towards -z. c.p is the centre of mass, c.g.position the model origin.
 import {V,G,sin,cos,atan2,hypot,min,max,abs,PI,sqrt,sign,clamp,lerp,ease,smooth,vn,rnd} from './core.js';
 import * as WD from './world.js';import {ground,normal,surf,near,roadX} from './world.js';
-import {scene,beam,puff,burst,DUST} from './look.js';import {coachMat,glassMat,dentGeo,dentable,bake} from './coach.js';
+import {scene,beam,puff,burst,DUST} from './look.js';import {coachMat,dentGeo,dentable,bake} from './coach.js';
 import {TR,ATLAS,flatBox,knock,IY} from './truck.js';import {T} from './core.js';
-import {tyre,box,gears,steerLimit,steady,WHEEL,GRAV} from './drive.js';import {carModel} from './carbody.js';
+import {tyre,box,gears,steerLimit,steady,WHEEL,GRAV} from './drive.js';import {carModel,GANG} from './carbody.js';
 const v3=(x=0,y=0,z=0)=>new V.Vector3(x,y,z),S0=WD.START??0,S1=WD.END??1010;
 export const CARS=[];CARS.ev={crash(){},boom(){},hitBreakable(){},sound(){},ranOver(){}};const ev=CARS.ev;
 // seats: pelvis x,y,z, eye, where you get out, which side
 const seat=(x,y,z,out,stand)=>({x,y,z,eye:[x,y+.73,z-.1],out:[sign(x)*out[0],out[1]],side:sign(x),stand:!!stand});
 export const CAR={
  buggy:{m:780,com:[.56,.12],in:[.95,1.05,.35],x:1.0,z0:-1.95,z1:1.75,top:1.84,wh:[[.86,-1.32,.42],[.84,1.18,.54]],hz:1.75,F:6600,v:[7.5,14,22],rwd:1,lock:.6,hp:85,seats:[seat(-.36,.66,.1,[1.6,-.1]),seat(.36,.66,.1,[1.6,-.1])]},
- pickup:{m:1550,com:[.68,-.1],in:[1.05,1.1,.42],x:1.06,z0:-2.62,z1:2.6,top:1.98,wh:[[.88,-1.62,.48],[.88,1.55,.48]],hz:1.6,F:11200,v:[6.5,12,18,24],rwd:.7,lock:.56,hp:100,seats:[seat(-.42,.98,-.12,[1.7,-.3]),seat(.42,.98,-.12,[1.7,-.3]),seat(-.45,1.84,1.25,[1.7,1.3],1),seat(.45,1.84,1.7,[1.7,1.8],1)]},
- sedan:{m:1350,com:[.56,-.1],in:[1,1.1,.4],x:1.02,z0:-2.6,z1:2.55,top:1.7,wh:[[.85,-1.52,.4],[.85,1.45,.4]],hz:1.55,F:9200,v:[8,14,20,26],rwd:1,lock:.56,hp:85,seats:[seat(-.4,.72,-.05,[1.65,-.2]),seat(.4,.72,-.05,[1.65,-.2]),seat(-.4,.74,.85,[1.65,.8]),seat(.4,.74,.85,[1.65,.8])]},
- van:{m:2000,com:[.78,.1],in:[1,1.05,.5],x:1.1,z0:-2.45,z1:2.75,top:2.5,wh:[[.9,-1.6,.43],[.9,1.7,.43]],hz:1.4,F:12000,v:[6,11,16.5,21.5],rwd:1,lock:.6,hp:130,seats:[seat(-.48,1.12,-1.02,[1.75,-1.1]),seat(.48,1.12,-1.02,[1.75,-1.1]),seat(-.5,1.0,.6,[1.75,.4]),seat(.5,1.0,.6,[1.75,.4])]}};
+ pickup:{m:1550,com:[.68,-.1],in:[1.05,1.1,.42],x:1.06,z0:-2.62,z1:2.6,top:1.98,wh:[[.88,-1.62,.48],[.92,1.55,.58]],hz:1.6,F:11200,v:[6.5,12,18,24],rwd:.7,lock:.56,hp:100,seats:[seat(-.42,.98,-.12,[1.7,-.3]),seat(.42,.98,-.12,[1.7,-.3]),seat(-.45,1.84,1.25,[1.7,1.3],1),seat(.45,1.84,1.7,[1.7,1.8],1)]},
+ sedan:{m:1350,com:[.56,-.1],in:[1,1.1,.4],x:1.02,z0:-2.6,z1:2.55,top:1.7,wh:[[.85,-1.52,.4],[.9,1.45,.5]],hz:1.55,F:9200,v:[8,14,20,26],rwd:1,lock:.56,hp:85,seats:[seat(-.4,.72,-.05,[1.65,-.2]),seat(.4,.72,-.05,[1.65,-.2]),seat(-.4,.74,.85,[1.65,.8]),seat(.4,.74,.85,[1.65,.8])]},
+ van:{m:2000,com:[.78,.1],in:[1,1.05,.5],x:1.1,z0:-2.45,z1:2.75,top:2.5,wh:[[.9,-1.6,.43],[.95,1.7,.52]],hz:1.4,F:12000,v:[6,11,16.5,21.5],rwd:1,lock:.6,hp:130,seats:[seat(-.48,1.12,-1.02,[1.75,-1.1]),seat(.48,1.12,-1.02,[1.75,-1.1]),seat(-.5,1.0,.6,[1.75,.4]),seat(.5,1.0,.6,[1.75,.4])]}};
 for(const k in CAR){const q=CAR[k],L=q.z1-q.z0,w=q.x*2,W1=q.wh;q.k=q.m/4*(6.283*q.hz)**2;q.dmp=.85*sqrt(q.k*q.m/4);q.C=v3(0,q.com[0],q.com[1]);q.I=v3(q.m*(L*L+q.top*q.top)/12*q.in[0],q.m*(L*L+w*w)/12*q.in[1],q.m*(w*w+q.top*q.top)/12*q.in[2]*2.2);q.L=W1[1][1]-W1[0][1];
  const f=(W1[1][1]-q.com[1])/q.L;q.sh=[f*q.m*GRAV/2,(1-f)*q.m*GRAV/2];q.gb={top:q.v,F:q.F,back:[6.5,q.F*.75]};
  q.hull=[];for(const s of[-1,1]){for(const z of[q.z0+.12,0,q.z1-.12])q.hull.push([s*q.x*.92,.42,z,.45]);for(const z of k==='van'?[-1.5,q.z1-.2]:k==='pickup'?[-.6,.55]:k==='buggy'?[-.3,.8]:[-.4,.95])q.hull.push([s*q.x*.72,q.top,z,.45])}for(const s of[-1,1])q.hull.push([s*.6,q.top*.62,q.z0+.4,.45],[s*.7,q.top*(k==='van'?.9:.6),q.z1-.2,.45])}
@@ -25,13 +25,13 @@ const imp=(c,r,j)=>{c.v.addScaledVector(j,1/c.K.m);c.w.add(iinv(c.K.I,t1.crossVe
 const velAt=(c,r,o)=>o.crossVectors(c.w,r).add(c.v),effm=(c,r,n)=>{t1.crossVectors(r,n);iinv(c.K.I,t1);t1.cross(r);return 1/(1/c.K.m+t1.dot(n))};
 const wake=c=>{c.zz=0;c.asleep=false};
 class Car{
- constructor(type){const K=CAR[type],M=carModel(type);this.type=type;this.K=K;this.g=new V.Group();this.p=v3();this.q=new V.Quaternion();this.v=v3();this.w=v3();this.mat=this.g.matrixWorld;this.seats=K.seats;this.who=[];this.box={ox:0,oz:0,cy:1,sy:0,x0:-K.x,x1:K.x,z0:K.z0,z1:K.z1};
-  const s=[rnd()*9,rnd()*9,rnd()*9],mt=this.mt=coachMat({atlas:ATLAS,seed:s,rust:.06+rnd()*.1}),gl=this.gm=glassMat(mt.u.uEm,{seed:s}),mk=(geo,p,m=mt,cast=true)=>{const o=new V.Mesh(geo,m);o.castShadow=cast;o.receiveShadow=m===mt;p.add(o);return o};
-  this.skin=mk(M.body,this.g);this.glass=M.glass&&mk(M.glass,this.g,gl,false);if(this.glass)this.glass.renderOrder=4;this.sw=new V.Group();this.sw.position.set(...M.sw);this.sw.rotation.x=M.swr;this.swm=mk(M.steer,this.sw,mt,false);this.g.add(this.sw);
-  this.wh=K.wh.flatMap(([x,z,R],i)=>[-1,1].map(s=>{const o=new V.Group(),m=mk(M.wheel[i],o);m.scale.x=s;this.g.add(o);const w=Object.assign(WHEEL(),{x:x*s,z,R,R0:R,f:i<1,hp:100,o,m3:m,off:false,fl:null,m:R*R*150});w.y=R+.42;w.free=w.y-R+K.sh[i]/K.k;return w}));
+ constructor(type,gang){const K=CAR[type],M=carModel(type,gang),F=carModel(type,gang,true);this.type=type;this.gang=gang;this.K=K;this.g=new V.Group();this.p=v3();this.q=new V.Quaternion();this.v=v3();this.w=v3();this.mat=this.g.matrixWorld;this.seats=K.seats;this.who=[];this.box={ox:0,oz:0,cy:1,sy:0,x0:-K.x,x1:K.x,z0:K.z0,z1:K.z1};
+  const s=[rnd()*9,rnd()*9,rnd()*9],mt=this.mt=coachMat({atlas:ATLAS,seed:s,rust:.1+rnd()*.14}),mk=(geo,p,cast=true)=>{const o=new V.Mesh(geo,mt);o.castShadow=cast;o.receiveShadow=true;p.add(o);return o},lod=(a,b,p)=>{const L=new V.LOD(),n=mk(a,L);L.addLevel(n,0);L.addLevel(mk(b,L,false),30,.08);p.add(L);return[L,n]};
+  this.skin=lod(M.body,F.body,this.g)[1];this.sw=new V.Group();this.sw.position.set(...M.sw);this.sw.rotation.x=M.swr;this.swm=mk(M.steer,this.sw,false);this.g.add(this.sw);
+  this.wh=K.wh.flatMap(([x,z,R],i)=>[-1,1].map(s=>{const o=new V.Group(),m=lod(M.wheel[i],F.wheel[i],o)[0];m.scale.x=s;this.g.add(o);const w=Object.assign(WHEEL(),{x:x*s,z,R,R0:R,f:i<1,hp:100,o,m3:m,off:false,fl:null,m:R*R*150});w.y=R+.42-(i?.09:-.02);w.free=w.y-R+K.sh[i]/K.k;return w}));
   this.bm=beam(12,2.4,.05);this.bm.position.set(0,M.lampY,K.z0+.1);this.bm.rotation.x=-.05;this.g.add(this.bm);scene.add(this.g)}
- init(x,z,yaw,o){const K=this.K;Object.assign(this,{yaw,spd:0,gas:0,steer:0,hand:true,on:false,lights:!!o.raider,fuel:o.fuel??6+rnd()*22,hp:K.hp,hp0:K.hp,fire:0,dead:false,looted:false,bail:false,ai:null,raider:!!o.raider,st:0,tip:0,bt:0,gb:box(K.gb),asleep:false,zz:0,swap:0,acc:0,mud:0,smk:0,dst:0});this.who.length=0;this.v.set(0,0,0);this.w.set(0,0,0);this.mt.u.uChar.value=this.gm.u.uChar.value=0;this.mt.u.uEm.value.fill(0);
-  if(this.dm){this.skin.geometry.dispose();this.skin.geometry=carModel(this.type).body;this.dm=null}
+ init(x,z,yaw,o){const K=this.K;Object.assign(this,{yaw,spd:0,gas:0,steer:0,hand:true,on:false,lights:!!o.raider,fuel:o.fuel??6+rnd()*22,hp:K.hp,hp0:K.hp,fire:0,dead:false,looted:false,bail:false,ai:null,raider:!!o.raider,st:0,tip:0,bt:0,gb:box(K.gb),asleep:false,zz:0,swap:0,acc:0,mud:0,smk:0,dst:0});this.who.length=0;this.v.set(0,0,0);this.w.set(0,0,0);this.mt.u.uChar.value=0;this.mt.u.uEm.value.fill(0);
+  if(this.dm){this.skin.geometry.dispose();this.skin.geometry=carModel(this.type,this.gang).body;this.dm=null}
   for(const w of this.wh){w.hp=100;w.off=false;w.fl=null;w.R=w.R0;w.sp=w.a=w.n=w.ln=0;w.L=w.free-.05;if(w.o.parent!==this.g)this.g.add(w.o);w.o.visible=true}
   const f=(k)=>ground(x-sin(yaw)*k,z-cos(yaw)*k),a=f(1.5),b=f(-1.5),r=ground(x+cos(yaw),z-sin(yaw)),l=ground(x-cos(yaw),z+sin(yaw));this.q.setFromEuler(new V.Euler(atan2(a-b,3),yaw,atan2(r-l,2),'YXZ'));this.p.set(x,(a+b)/2+.03,z).add(t1.copy(K.C).applyQuaternion(this.q));this.g.visible=true;place(this);return this}
  toWorld(a,o){return o.copy(a).sub(this.K.C).applyQuaternion(this.q).add(this.p)}
@@ -42,8 +42,8 @@ class Car{
   if(this.dead)return;const h0=this.hp;this.hp=max(0,h0-n);if(this.hp<22&&h0>=22)this.fire=max(this.fire,.15);if(this.hp<=0){this.fire=max(this.fire,.7);this.on=false;if(!this.bt)this.bt=1.4+rnd()*1.8}if(at&&n>9)ev.sound('glass',this.p.x,this.p.z,.5)}
  tyreHurt(w,n){if(w.off)return;const h=w.hp;w.hp=max(0,h-n);if(h>=30&&w.hp<30)ev.sound('flat',this.p.x,this.p.z,.6);if(w.hp<=0)this.loseWheel(w)}
  loseWheel(w,k=1){if(w.off)return;w.off=true;w.n=0;w.o.getWorldPosition(t3);scene.add(w.o);w.o.position.copy(t3);const s=sign(w.x);w.fl={v:v3(this.v.x+cos(this.yaw)*s*2.4*k,2.6*k,this.v.z-sin(this.yaw)*s*2.4*k),lay:0,h:this.yaw,t:0};burst(12,t3.x,t3.y,t3.z,3.5,{glow:5,r:1,gn:.6,b:.2,s:.03,g:0,l:.6,gr:7});ev.sound('metal',t3.x,t3.z,.8)}
- dent(at,k){if(!this.dm){this.skin.geometry=this.skin.geometry.clone();this.skin.geometry.userData.D=carModel(this.type).body.userData.D;this.dm=dentable(this.skin)}this.toLocal(at,t2);t2.y=clamp(t2.y,.45,this.K.top);t3.set(t2.x*.2,.7,clamp(t2.z,-1,1));dentGeo(this.dm,t2.clone(),t3.clone(),k,{r:.3,cap:.28})}
- blow(){if(this.dead)return;this.dead=true;this.on=false;this.hp=0;this.fire=1;this.bt=0;for(const w of this.wh)if(rnd()<.45)this.loseWheel(w,1.6);wake(this);this.v.y+=4.2;this.w.x+=(rnd()-.5)*3;this.w.z+=(rnd()-.5)*4;this.mt.u.uChar.value=1;this.gm.u.uChar.value=1;this.mt.u.uEm.value.fill(-1,1,6);ev.boom(this.p.x,this.p.y+.3,this.p.z,1)}}
+ dent(at,k){if(!this.dm){this.skin.geometry=this.skin.geometry.clone();this.skin.geometry.userData.D=carModel(this.type,this.gang).body.userData.D;this.dm=dentable(this.skin)}this.toLocal(at,t2);t2.y=clamp(t2.y,.45,this.K.top);t3.set(t2.x*.2,.7,clamp(t2.z,-1,1));dentGeo(this.dm,t2.clone(),t3.clone(),k,{r:.3,cap:.28})}
+ blow(){if(this.dead)return;this.dead=true;this.on=false;this.hp=0;this.fire=1;this.bt=0;for(const w of this.wh)if(rnd()<.45)this.loseWheel(w,1.6);wake(this);this.v.y+=4.2;this.w.x+=(rnd()-.5)*3;this.w.z+=(rnd()-.5)*4;this.mt.u.uChar.value=1;this.mt.u.uEm.value.fill(-1,1,6);ev.boom(this.p.x,this.p.y+.3,this.p.z,1)}}
 const place=c=>{const b=c.box;c.g.quaternion.copy(c.q);c.g.position.copy(c.K.C).applyQuaternion(c.q).negate().add(c.p);c.g.updateMatrix();c.g.matrixWorld.copy(c.g.matrix);frame(c)};
 const frame=c=>{const b=c.box;fw.set(0,0,-1).applyQuaternion(c.q);if(hypot(fw.x,fw.z)>.05)c.yaw=atan2(-fw.x,-fw.z);b.cy=cos(c.yaw);b.sy=sin(c.yaw);t1.copy(c.K.C).applyQuaternion(c.q);b.ox=c.p.x-t1.x;b.oz=c.p.z-t1.z};
 // ---- flat boxes and circles touching. The normal points at box a ----
@@ -112,12 +112,12 @@ export function drawCars(n,d){for(const c of CARS){const K=c.K,E=c.mt.u.uEm.valu
   if((c.dst-=d)<0){c.dst=.07;for(const w of c.wh){if(w.off||!w.n)continue;const k=abs(c.spd)*.04+w.slip*.16;if(rnd()>k)continue;const q=DUST[w.s]||DUST.road;c.toWorld(t2.set(w.x,.08,w.z+.3),t2);puff(t2.x,t2.y,t2.z,{vx:vx*.2+(rnd()-.5),vz:vz*.2+(rnd()-.5),vy:.5+rnd()*.5+w.slip*.08,s:.36,g:1.4,l:1.3,a:min(.3,.07+k*.25)*(w.s==='road'?.45:1),r:q[0],gn:q[1],b:q[2]})}if(c.rub>1.5&&rnd()<.7){ev.sound('scrape',e.x,e.z,min(1,c.rub*.1));burst(3,e.x,ground(e.x,e.z)+.1,e.z,3,{glow:5,r:1,gn:.6,b:.2,s:.03,g:0,l:.4,gr:6})}c.rub=0;if(abs(c.spd)>5&&c.wh.some(w=>w.slip>3)&&rnd()<.5)ev.sound('skid',e.x,e.z,1)}}}
 // ---- getting one ----
 const pool={};
-export function addCar(type='sedan',x=0,z=0,yaw=0,o={}){if(!CAR[type])type='sedan';const c=(pool[type]||=[]).pop()||new Car(type);c.init(x,z,yaw,o);CARS.push(c);return c}
-export function dropCar(c){const i=CARS.indexOf(c);if(i<0)return;CARS.splice(i,1);c.g.visible=false;for(const w of c.wh)w.o.visible=false;(pool[c.type]||=[]).push(c)}
+export function addCar(type='sedan',x=0,z=0,yaw=0,o={}){if(!CAR[type])type='sedan';const g=GANG[o.gang]?o.gang:'scrap',c=(pool[type+g]||=[]).pop()||new Car(type,g);c.init(x,z,yaw,o);CARS.push(c);return c}
+export function dropCar(c){const i=CARS.indexOf(c);if(i<0)return;CARS.splice(i,1);c.g.visible=false;for(const w of c.wh)w.o.visible=false;(pool[c.type+c.gang]||=[]).push(c)}
 export function resetCars(){for(const c of[...CARS])dropCar(c)}
 /** the nearest car whose side is within r of a spot */
 export function carNear(x,z,r=1.5){let b=null,bd=r;for(const c of CARS){lo(c.box,x,z);const e=hypot(max(0,c.box.x0-loc.x,loc.x-c.box.x1),max(0,c.box.z0-loc.z,loc.z-c.box.z1));if(e<bd){bd=e;b=c}}return b}
 const sv={x:0,z:0,car:null};
 export function pushOutCars(o,r){for(const c of CARS){if(abs(o.x-c.p.x)>4.5||abs(o.z-c.p.z)>4.5||!hitC(c.box,o.x,o.z,r))continue;o.x-=con.nx*con.pen;o.z-=con.nz*con.pen;sv.x=c.v.x+c.w.y*(o.z-c.p.z);sv.z=c.v.z-c.w.y*(o.x-c.p.x);sv.car=c;return sv}return null}
 /** build all four models while loading, so the first chase does not stutter */
-export function warmCars(){for(const k in CAR)carModel(k)}
+export function warmCars(){for(const k in CAR)for(const g in GANG){carModel(k,g);carModel(k,g,true)}}

@@ -2,12 +2,12 @@
 // They warn before they shoot, they need to see you, and some of them would rather live than win.
 import {V,G,sin,cos,atan2,hypot,min,max,abs,PI,floor,clamp,lerp,smooth,ease,wrap,rnd,pick} from './core.js';
 import * as World from './world.js';import * as Look from './look.js';import * as Props from './props.js';import * as Cars from './cars.js';
-import {makeBody} from './body.js';import {TR,SEATS} from './truck.js';import {S} from './sound.js';import {rumble} from './input.js';
+import {makeBody,warmGangs} from './body.js';import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';import {TR,SEATS} from './truck.js';import {S} from './sound.js';import {rumble} from './input.js';
 import {live,hurt,startGrab} from './players.js';import {hurtM,M,noise} from './monsters.js';import {smash} from './breaks.js';
 const {ground,collide,los,route,near,segHit,roadX,inside}=World;
 // ---- tuning: everything that decides how hard they are ----
 export const RT={hp:100,walk:1.5,run:4.5,r:.3,
- see:1,seeDark:.5,seeTruck:1.35,cone:1.25,hearEngine:26,       // how far they notice, times G.vis
+ see:.85,seeDark:.36,seeTruck:1.35,cone:1.25,hearEngine:26,       // how far they notice, times G.vis
  warn:1.25,settle:.42,aimStart:3.2,aimBest:1,aimTime:2.6,       // seconds of aiming before the first shot, spread multipliers
  spreadMove:.55,shooters:[0,1,2,2,3],missBy:.75,dmg:[0,.95,.9,.95,1], // people allowed to shoot to hit at once, by number of players
  count:[0,.5,.75,.9,1],                                         // share of a camp's posts that is filled, by number of players
@@ -23,25 +23,29 @@ const GUNS=['rifle','shotgun','pistol','smg','revolver','rifle','sawn','smg'];
 export const RA=[];Object.assign(RA,{deal:null,auto:true,light:null,camps:[],chase:null,pay,refuse});
 const v1=new V.Vector3(),v2=new V.Vector3(),v3=new V.Vector3(),v4=new V.Vector3(),hA=new V.Vector3(),hB=new V.Vector3(),q1=new V.Quaternion(),MU=new V.Vector3(),DR=new V.Vector3(),AO={},DROP=new V.Euler(0,0,0,'YXZ');
 const nP=()=>clamp(live().length||1,1,4),vis=()=>min(75,G.vis??60),carsOf=()=>Cars.CARS||[],say=(t,k=2.6)=>G.say?.(t,k);
+/** which gang holds this stretch of road */
+export const GANGS={salt:'Saltbacks',timber:'Timber Kings',toll:'The Toll'};
+export const gangAt=s=>{const n=World.placeAt?.(s)||'';return/city|market|car park|police|flyover|old town|river|bridge|border gate|mountain inn/i.test(n)?'toll':/forest|cabin|logging|mud road|hollow|tree line|snow|ice|pass|mountain/i.test(n)?'timber':'salt'};
+const HP={normal:100,heavy:175,boss:230,thrower:90};
 const shout=r=>{(S.shout||((x,z)=>S.growl(x,z,.35)))(r.x,r.z)};
 // ---- bodies and guns are kept and reused ----
 const bodies=[],guns={};let spotL=null,beamL=null;
 function fallbackGun(id){const g=new V.Group(),L=RW[id]?.long,m=Look.M.steel,w=Look.M.wood,b=(sx,sy,sz,x,y,z,mt,rx=0)=>{const q=new V.Mesh(new V.BoxGeometry(sx,sy,sz),mt);q.position.set(x,y,z);q.rotation.x=rx;g.add(q)};if(L){b(.04,.065,.26,0,.055,-.08,m);b(.022,.022,.44,0,.07,-.4,m);b(.045,.045,.22,0,.04,-.33,w);b(.04,.085,.27,0,.02,.2,w,-.12);b(.033,.1,.045,0,0,0,w,.25);g.userData={muzzle:new V.Vector3(0,.07,-.63),hand2:new V.Vector3(0,.03,-.33)}}else{b(.028,.034,.2,0,.07,-.06,m);b(.03,.11,.04,0,0,.01,w,.18);g.userData={muzzle:new V.Vector3(0,.07,-.17),hand2:null}}return g}
 function gunOf(id){const a=guns[id]??=[];let g=a.find(q=>!q.by);if(!g){const mk=Props.gunMesh?.(id)||fallbackGun(id);g=new V.Group();g.add(mk);g.u=mk.userData?.muzzle?mk.userData:{muzzle:new V.Vector3(0,.07,-.5),hand2:null};g.traverse(o=>{if(o.isMesh)o.castShadow=false});Look.scene.add(g);a.push(g)}g.visible=true;return g}
-const newBody=i=>{const b=makeBody('raider',{tint:i%4});b.show(false);b.look=i%4;bodies.push(b);return b};
-export function poolRaiders(n=8){for(let i=bodies.length;i<n;i++){const b=newBody(i);b.far(true);b.far(false)}for(const id in RW){const g=gunOf(id);g.visible=false}
+const newBody=(i,gang='salt',rank='normal')=>{const b=makeBody('raider',{tint:i%4,gang,rank});b.show(false);b.look=gang+rank+i%4;bodies.push(b);return b};
+export function poolRaiders(n=8){warmGangs();for(let i=bodies.length;i<n;i++){const b=newBody([0,1,3][i%3]);b.far(true);b.far(false)}for(const id in RW){const g=gunOf(id);g.visible=false}
  if(!spotL){spotL=new V.SpotLight('#ffe6b8',0,70,.16,.55,1.1);spotL.castShadow=false;Look.scene.add(spotL,spotL.target);if(Look.beam){beamL=Look.beam(26,2.1,.05);beamL.visible=false;Look.scene.add(beamL)}}}
 let serial=0;
-export function spawnRaider(x,z,o={}){const n=serial++,gun=o.gun||GUNS[(n*5+3)%GUNS.length],w=RW[gun]||RW.pistol,r={t:'raider',x,z,yaw:o.yaw||0,s:o.s||(o.car?(o.seat?'ride':'drive'):'idle'),hp:RT.hp,vx:0,vz:0,spd:0,ph:rnd()*6,b:null,gun,gm:null,looted:false,look:n%4,
-  post:o.post||null,home:{x,z,yaw:o.yaw||0},cs:o.cs||null,car:o.car||null,seat:o.seat??-1,tgt:null,tk:rnd()*.2,wait:0,at:0,age:0,mag:w.mag,burst:0,cd:0,rel:-1,rec:0,warm:0,seen:0,gt:0,goal:null,role:'hold',cov:null,pk:0,pkT:0,stuck:0,side:1,low:1,cr:0,kn:0,up:0,nerve:rnd(),voice:2+rnd()*4,bang:0,hits:0,rt:0,jaw:0,fuel:0,on:false,lx:0,lz:0,pt:0,hush:0,...o,w};
+export function spawnRaider(x,z,o={}){const n=serial++,gang=o.gang||gangAt(-z),rank=o.rank||'normal',gun=rank==='heavy'?'shotgun':rank==='boss'?'rifle':o.gun||GUNS[(n*5+3)%GUNS.length],w=RW[gun]||RW.pistol,r={t:'raider',x,z,yaw:o.yaw||0,s:o.s||(o.car?(o.seat?'ride':'drive'):'idle'),hp:HP[rank],thr:3+rnd()*5,vx:0,vz:0,spd:0,ph:rnd()*6,b:null,gun,gm:null,looted:false,look:rank==='heavy'?1:rank==='boss'?2:rank==='thrower'?3:[0,1,3][n%3],
+  post:o.post||null,home:{x,z,yaw:o.yaw||0},cs:o.cs||null,car:o.car||null,seat:o.seat??-1,tgt:null,tk:rnd()*.2,wait:0,at:0,age:0,mag:w.mag,burst:0,cd:0,rel:-1,rec:0,warm:0,seen:0,gt:0,goal:null,role:'hold',cov:null,pk:0,pkT:0,stuck:0,side:1,low:1,cr:0,kn:0,up:0,nerve:rnd(),voice:2+rnd()*4,bang:0,hits:0,rt:0,jaw:0,fuel:0,on:false,lx:0,lz:0,pt:0,hush:0,...o,w,gang,rank};
  if(r.car){r.car.who??=[];r.car.who[r.seat]=r;r.x=r.car.p.x;r.z=r.car.p.z}RA.push(r);return r}
-function bind(r){let b=bodies.find(q=>!q.by&&q.look===r.look)||bodies.find(q=>!q.by);if(!b){if(bodies.length>=RT.awake+4)return false;b=newBody(r.look)}b.by=r;r.b=b;b.show(true);b.far(false);r.gm=gunOf(r.gun);r.gm.by=r;r.gm.fall=0;b.anim({x:r.x,y:ground(r.x,r.z),z:r.z,yaw:r.yaw});return true}
+function bind(r){const key=r.gang+r.rank+r.look;let b=bodies.find(q=>!q.by&&q.look===key);if(!b){if(bodies.length>=RT.awake+6){const i=bodies.findIndex(q=>!q.by);if(i<0)return false;Look.scene.remove(bodies[i].mesh);bodies.splice(i,1)}b=newBody(r.look,r.gang,r.rank)}b.by=r;r.b=b;b.show(true);b.far(false);r.gm=gunOf(r.gun);r.gm.by=r;r.gm.fall=0;b.anim({x:r.x,y:ground(r.x,r.z),z:r.z,yaw:r.yaw});return true}
 function drop(r){if(r.b){r.b.pin(11,null);r.b.show(false);r.b.by=null;r.b=null}if(r.gm){r.gm.visible=false;r.gm.by=null;r.gm=null}}
-export function clearRaiders(){for(const r of RA)drop(r);RA.length=0;RA.deal=null;RA.camps.length=0;RA.chase=null;RA.light=null;quietT=0;sipT=RT.siphonEvery*.4;if(spotL)spotL.intensity=0;if(beamL)beamL.visible=false;for(const c of World.CAMPS||[])if(c.bar?.c){c.bar.c.off=false;c.bar.up=0;if(c.bar.g)c.bar.g.rotation.z=c.bar.rz??0}}
+export function clearRaiders(){for(const r of RA)drop(r);RA.length=0;RA.deal=null;RA.camps.length=0;RA.chase=null;RA.light=null;clearHazards();for(const t of torches)t.visible=false;quietT=0;sipT=RT.siphonEvery*.4;if(spotL)spotL.intensity=0;if(beamL)beamL.visible=false;for(const c of World.CAMPS||[])if(c.bar?.c){c.bar.c.off=false;c.bar.up=0;if(c.bar.g)c.bar.g.rotation.z=c.bar.rz??0}}
 /** fill every camp further on than s0 */
 export function stageRaiders(s0=-1e9){const n=nP();for(const c of World.CAMPS||[]){if(c.s<=s0||RA.camps.some(q=>q.camp===c))continue;const cs={camp:c,st:'calm',t:0,squad:[],want:null,told:0,near:0,lost:0};RA.camps.push(cs);
-  const k=clamp(Math.round(c.posts.length*RT.count[n]*(c.kind==='fort'?1:.9)),2,c.posts.length);for(let i=0;i<k;i++){const p=c.posts[i];cs.squad.push(spawnRaider(p.x,p.z,{yaw:p.yaw||0,post:p,cs,gun:c.kind==='block'?['shotgun','rifle','pistol','smg','revolver','rifle','sawn','smg'][i%8]:GUNS[(i*3+1)%8]}))}
-  if(Cars.addCar&&c.cars)for(const q of c.cars)Cars.addCar(q.type,q.x,q.z,q.yaw,{})}}
+  const gang=gangAt(c.s),k=clamp(Math.round(c.posts.length*RT.count[n]*(c.kind==='fort'?1:.9)),2,c.posts.length);for(let i=0;i<k;i++){const p=c.posts[i];cs.squad.push(spawnRaider(p.x,p.z,{yaw:p.yaw||0,post:p,cs,gang,rank:['normal','boss','thrower','heavy','normal','normal','thrower','normal'][i%8],gun:c.kind==='block'?['shotgun','rifle','pistol','smg','revolver','rifle','sawn','smg'][i%8]:GUNS[(i*3+1)%8]}))}
+  if(Cars.addCar&&c.cars)for(const q of c.cars)Cars.addCar(q.type,q.x,q.z,q.yaw,{gang})}}
 // ---- hurting them ----
 const blood=(r,n)=>{const p=r.b.p[1];Look.burst(n,p.x,p.y,p.z,1.6,{s:.13,g:.6,l:.5,a:.5,r:.085,gn:.008,b:.006,up:.6,gr:4})};
 export const downable=r=>r.b&&r.s!=='dead'&&r.s!=='off';
@@ -53,7 +57,7 @@ export function hurtRaider(r,n,ix=0,iz=0,heavy=false,up=1.4,at=-1){if(!r.b||r.s=
  if(r.car&&(r.s==='drive'||r.s==='ride')){r.b.flinch(ix,iz,.9,at);r.hush=1.2;return}
  if(held||heavy&&f>3.6&&rnd()<.7){knockR(r,ix*.7,up,iz*.7,1.5);return}
  r.b.flinch(ix,iz,heavy?1.1:.8,at<0?pick([1,1,0,4,7,10,13]):at);r.wait=max(r.wait,heavy?.7:.4);r.warm=min(r.warm,.3);r.burst=0;
- if(!r.on&&!r.morale&&r.hp<RT.hp*RT.hurtAt){r.morale=true;const left=r.cs?r.cs.squad.filter(q=>downable(q)&&q.s!=='flee'&&q.s!=='surrender').length:1;if(r.nerve<RT.surrender*(left<3?1:.45)&&nearest(r,16))give(r);else if(r.nerve<RT.surrender+RT.fleeChance*(left<3?1:.6)){r.s='flee';r.gt=20}else r.role='hold'}}
+ if(!r.on&&!r.morale&&r.hp<HP[r.rank]*RT.hurtAt&&r.rank!=='boss'){r.morale=true;const left=r.cs?r.cs.squad.filter(q=>downable(q)&&q.s!=='flee'&&q.s!=='surrender').length:1;if(r.nerve<RT.surrender*(left<3?1:.45)&&nearest(r,16))give(r);else if(r.nerve<RT.surrender+RT.fleeChance*(left<3?1:.6)){r.s='flee';r.gt=20}else r.role='hold'}}
 function die(r,ix,iz,up,at){leaveCar(r);const vx=r.on?TR.v.x:r.vx,vz=r.on?TR.v.z:r.vz,big=min(1,hypot(ix,iz)/5);r.on=false;if(r.s==='grab'&&r.tgt?.gr)r.tgt=null;r.s='dead';r.age=0;r.tgt=null;G.kills=(G.kills||0)+1;r.b.pin(11,null);r.b.ragStart(vx+ix*.55,up*.7+.3,vz+iz*.55,{i:at>=0?at:rnd()<.5?1:pick([3,6]),x:ix*(.6+big*.5),y:1,z:iz*(.6+big*.5)});fallGun(r);S.growl(r.x,r.z,.45);
  if(r.fuel>0){r.b.carryFuel=0}}
 /** knocked off their feet; used by the truck, cars and people pushing them off */
@@ -73,11 +77,12 @@ function alarm(r,shot){const cs=r.cs;if(cs&&cs.st!=='fight'){if(cs.st==='paid'&&
 function nearest(r,R){let b=null,e0=R;for(const p of live()){if(p.mode==='down')continue;const e=hypot(p.x-r.x,p.z-r.z);if(e<e0){e0=e;b=p}}return b}
 const inTruck=p=>p.mode==='seat'||p.mode==='move'&&p.seat>=0||p.mode==='grab'&&p.seat>=0;
 // how clearly can this raider see that person: 0 = not at all
-function sees(r,p,e){const tr=inTruck(p),R=vis()*(tr?TR.lights||TR.on?RT.seeTruck:.8:p.lamp||G.flash>.3?RT.see:RT.seeDark);if(e>R)return 0;const calm=r.s==='idle'&&(!r.cs||r.cs.st==='calm');if(calm){const a=abs(wrap(atan2(-(p.x-r.x),-(p.z-r.z))-r.yaw-(r.hy||0)));if(a>RT.cone&&!(tr&&TR.on&&e<min(RT.hearEngine,vis()))&&e>2.2)return 0}if(!los(r.x,r.z,p.x,p.z))return 0;return clamp(1.25-e/R,.15,1)}
+function sees(r,p,e){const tr=inTruck(p);let R=vis()*(tr?TR.lights||TR.on?RT.seeTruck:.8:p.lamp||G.flash>.3?RT.see:RT.seeDark)*(1-.4*(G.storm||0));if(r.torch&&e<17&&abs(wrap(atan2(-(p.x-r.x),-(p.z-r.z))-r.yaw-(r.hy||0)))<.24)R=max(R,18);if(e>R)return 0;const calm=r.s==='idle'&&(!r.cs||r.cs.st==='calm');if(calm){const a=abs(wrap(atan2(-(p.x-r.x),-(p.z-r.z))-r.yaw-(r.hy||0)));if(a>RT.cone&&!(tr&&TR.on&&e<min(RT.hearEngine,vis()))&&e>2.2)return 0}if(!los(r.x,r.z,p.x,p.z))return 0;return clamp(1.25-e/R,.15,1)}
 // pick somebody to deal with, now and then rather than every frame
 function think(r){let best=null,bs=0;for(const p of live()){if(p.mode==='down'||p.mode==='drag')continue;const e=hypot(p.x-r.x,p.z-r.z),k=sees(r,p,e);if(!k)continue;let sc=k*(1.6-min(1.4,e/50))+(p===r.tgt?.35:0)+(p.mode==='foot'?.15:0)+(p.seat>1?.12:0);if(sc>bs){bs=sc;best=p}}
  let inf=null,id=13;for(const m of M){if(!m.b||m.s==='dead'||m.s==='off'||m.s==='idle'&&m.t!=='runner')continue;const e=hypot(m.x-r.x,m.z-r.z);if(e<id&&los(r.x,r.z,m.x,m.z)){id=e;inf=m}}
  r.inf=inf;const calm=r.s==='idle'&&(!r.cs||r.cs.st==='calm');if(calm){r.seen=best?min(1.2,r.seen+bs*.5):max(0,r.seen-.06);if(r.seen<.45&&!(r.cs&&best&&inTruck(best)))best=null}
+ if(!best&&r.tgt&&!calm&&!r.car&&r.voice<3){r.voice=6+rnd()*5;shout(r);if(rnd()<.6)say(pick(['"Where did they go?"','"Spread out! Find them!"','"Check behind the wrecks!"','"I lost them!"']),2)}
  if(inf&&(!best||id<7||r.calmly)){r.foe=inf}else r.foe=null;if(best!==r.tgt){if(best&&best!==r.last)r.warm=min(r.warm,.5);r.tgt=best;if(best)r.last=best}if(best){r.lsT=G.t;r.gt=9;r.goal??={x:0,z:0};r.goal.x=best.x;r.goal.z=best.z}}
 // ---- cover ----
 const SP={x:0,z:0,sc:-1,px:0,pz:0,low:false};let cR=null,cT=null;
@@ -137,14 +142,15 @@ function step1(r,d){r.age+=d;r.wait-=d;r.at-=d;r.voice-=d;r.hush-=d;r.pt-=d;r.su
  if(!r.b){let e=1e9;for(const p of live())e=min(e,hypot(p.x-r.x,p.z-r.z));if(r.car){r.x=r.car.p.x;r.z=r.car.p.z}if(e<RT.bindAt-12)bind(r);else if(r.s==='flee')r.s='off';return}
  let nd=1e9;for(const p of live())nd=min(nd,hypot(p.x-r.x,p.z-r.z));if(nd>RT.bindAt&&!r.car&&r.s!=='grab'&&r.s!=='drag'){if(r.s==='flee'||r.s==='dead'||r.s==='rag')r.s='off';drop(r);return}
  r.nd=nd;stepGun(r.gm,d);const Y=ground(r.x,r.z);
- if(r.s==='dead'||r.s==='rag'){r.b.ragStep(d,push2);r.x=r.b.p[0].x;r.z=r.b.p[0].z;if(r.s==='dead')return;if(!r.gm.fall)holdLoose(r);if((r.rt-=d)<=0){if(r.b.p[0].y>ground(r.x,r.z)+.75)return;r.s=r.surr?'surrender':r.cs&&r.cs.st!=='fight'&&r.cs.st!=='calm'?'idle':'hunt';r.vx=r.vz=0;r.wait=.8;r.gt=max(r.gt,6);r.b.riseStart();collide(r,RT.r);if(r.hp<RT.hp*.3&&!r.morale){r.morale=true;r.s='flee';r.gt=20}}return}
+ if(r.s==='dead'||r.s==='rag'){r.b.ragStep(d,push2);r.x=r.b.p[0].x;r.z=r.b.p[0].z;if(r.s==='dead')return;if(!r.gm.fall)holdLoose(r);if((r.rt-=d)<=0){if(r.b.p[0].y>ground(r.x,r.z)+.75)return;r.s=r.surr?'surrender':r.cs&&r.cs.st!=='fight'&&r.cs.st!=='calm'?'idle':'hunt';r.vx=r.vz=0;r.wait=.8;r.gt=max(r.gt,6);r.b.riseStart();collide(r,RT.r);if(r.hp<HP[r.rank]*.3&&r.rank!=='boss'&&!r.morale){r.morale=true;r.s='flee';r.gt=20}}return}
  // hit by the truck or a car
  if(!r.on&&!r.car&&r.s!=='grab'&&r.s!=='drag'){let v=TR.pushOut(r,RT.r),mass=1;if(!v){v=Cars.pushOutCars?.(r,RT.r);mass=.8;if(v&&!('x'in v))v=null}if(v){const s=hypot(v.x,v.z);if(s>3.4){S.thud(r.x,r.z,1.6);G.shake=max(G.shake,.35);r.hp-=s*15*mass;blood(r,8);r.vx=v.x;r.vz=v.z;if(r.hp<=0){r.hp=1;hurtRaider(r,9,v.x*1.1,v.z*1.1,true,3)}else{alarm(r,true);knockR(r,v.x*1.15,2.6,v.z*1.15,2)}return}}}
  if(r.s==='grab'){poseGrab(r,d);return}if(r.s==='drag'){stepDrag(r,d);return}
  // infected bite raiders
  for(const m of M)if(m.b&&(m.s==='hunt'||m.s==='idle')&&!r.car&&!r.on){const e=hypot(m.x-r.x,m.z-r.z);if(e<11&&e<nd-1){if(m.s==='idle'){if(e<6)m.s='hunt';continue}m.goal??={x:0,z:0};m.goal.x=r.x;m.goal.z=r.z;m.gt=max(m.gt,2);if(e<1.35&&m.at<=0){m.at=1.2;m.reach=1;m.jaw=1;hurtRaider(r,m.t==='brute'?80:26,(r.x-m.x)*3,(r.z-m.z)*3,m.t==='brute',1.5);r.foe=m;if(!downable(r)||r.s==='rag')return}}}
  r.tk-=d;if(r.tk<=0&&r.s!=='surrender'&&r.s!=='flee'){r.tk=.16+rnd()*.1;think(r)}
- const f=ST[r.s]||ST.hunt;f(r,d,Y)}
+ const f=ST[r.s]||ST.hunt;f(r,d,Y);
+ if(r.rank==='thrower'&&(r.thr-=d)<0&&(r.tgt||G.t-r.lsT<4&&r.last)&&r.b&&(r.s==='cover'||r.s==='hunt'||r.s==='ride')){const t=r.tgt||r.last,e=hypot(t.x-r.x,t.z-r.z);if(e>5&&e<24&&!inside(t.x,t.z)){r.thr=(nP()>1?6:9)+rnd()*4;r.reach=1;lob(r,t,e);shout(r)}}}
 const push2=(p,r)=>{TR.pushPoint(p,r)};
 const holdLoose=r=>{const b=r.b,g=r.gm;g.position.copy(b.p[8]);v1.subVectors(b.p[8],b.p[7]).normalize();g.quaternion.setFromUnitVectors(v2.set(0,0,-1),v1)};
 const ST={
@@ -215,18 +221,19 @@ function rideStep(r,d){const c=r.car;if(!c){r.s='hunt';return}const s=c.seats?.[
  else if(aim||r.low<.9){aimPt(r,v4);AO.aim=v4;const sd=s.side||Math.sign(s.x)||1;if(!s.stand){/* out of the window */const o=1-r.low;AO.x=s.x+sd*.24*o;AO.y=s.y+.1*o;AO.headRoll=-sd*.12*o}}
  else{hA.set(s.x-.12,s.y+.22,s.z-.4);hB.set(s.x+.14,s.y+.18,s.z-.36);if(s.stand){hA.y=s.y+.05;hB.y=s.y+.05}AO.handL=hA;AO.handR=hB}
  r.b.anim(AO);AO.mat=null;AO.handL=AO.handR=AO.aim=null;placeGun(r)}
-function driveCar(c,d){const dr=c.who?.[0];if(!dr||dr.s!=='drive')return;const ch=RA.chase,k=c.ai??={t:0,side:rnd()<.5?-1:1,st:'chase',stuck:0,rev:0,ram:RT.ramEvery*(.5+rnd()*.5),by:0,want:0};k.t+=d;k.ram-=d;const v=hypot(c.v.x,c.v.z),fx=-sin(c.yaw),fz=-cos(c.yaw),sp=c.v.x*fx+c.v.z*fz;if(c.on===false&&c.fuel>0)c.on=true;
+function driveCar(c,d){const dr=c.who?.[0];if(!dr||dr.s!=='drive')return;const ch=RA.chase,k=c.ai??={t:0,job:c.job||'ram',drop:3,side:c.side||(rnd()<.5?-1:1),st:'chase',stuck:0,rev:0,ram:RT.ramEvery*(.5+rnd()*.5),by:0,want:0};k.t+=d;k.ram-=d;const v=hypot(c.v.x,c.v.z),fx=-sin(c.yaw),fz=-cos(c.yaw),sp=c.v.x*fx+c.v.z*fz;if(c.on===false&&c.fuel>0)c.on=true;
  const a=TR.toLocal(v1.set(c.p.x,TR.p.y,c.p.z),v1),lx=a.x,lz=a.z-1,ts=TR.v.length(),dist=hypot(c.p.x-TR.p.x,c.p.z-TR.p.z),s=-c.p.z;
- if(abs(lx)>1.6&&dist<16)k.side=lx<0?-1:1;let gx,gz,want;
+ const front=k.job==='drop'&&ch&&!ch.off;if(abs(lx)>1.6&&dist<16)k.side=lx<0?-1:1;let gx,gz,want;
  if(!ch||ch.off){// had enough: turn round and go
   gx=c.p.x+fx*20;const back=ch?.dir||-1;gz=c.p.z-back*24;gx=roadX(clamp(s+back*24,World.START??0,World.END));want=13}
  else if(ts<2.2&&dist<30){// the truck has stopped: park near it and get out
   want=dist>13?7:0;gx=TR.p.x+(c.p.x-TR.p.x)/dist*9;gz=TR.p.z+(c.p.z-TR.p.z)/dist*9;if(dist<19&&v<1.6){k.by+=d;if(k.by>.5)c.bail=true}}
- else{k.by=0;const ram=k.ram<0&&dist<9,off=ram?.6:3.7+(k.n||0)*.4,ah=ram?-1.5:(k.n?2.4:-.4);TR.toWorld(v2.set(k.side*off,0,1+ah),v2);const lead=clamp(dist*.045,.12,1.1);gx=v2.x+TR.v.x*lead;gz=v2.z+TR.v.z*lead;
-  if(dist>26){/* far off: use the road */const g=s+clamp(((-TR.p.z)-s),-1,1)*(14+v*.6);gx=roadX(g)+k.side*1.2;gz=-g}else{const rx=roadX(-gz);if(abs(gx-rx)>6.6){k.side=-k.side;gx=rx+clamp(gx-rx,-6.6,6.6)}}
-  const along=-(lz-ah);/* + = we are ahead of the wished place, truck space forward is -z */want=dist>26?19:clamp(ts-along*.75*1,2,20);if(along<-6)want=20;if(ram&&(abs(lx)<2.1||k.ram<-2.6)){k.ram=RT.ramEvery*(.8+rnd()*.7);if(dist<8){S.metal(c.p.x,c.p.z,.8)}}
+ else{k.by=0;const ram=!front&&k.ram<0&&dist<9,passed=front&&lz<-9,off=ram?.6:passed?.3:3.9+(k.n>1?.5:0),ah=front?-17:ram?-1.5:(k.n>1?5:-.4);TR.toWorld(v2.set(k.side*off,0,1+ah),v2);const lead=clamp(dist*.045,.12,1.1);gx=v2.x+TR.v.x*lead;gz=v2.z+TR.v.z*lead;
+  if(dist>26){/* far off: use the road */const g=s+(front&&lz<-7?1:clamp(((-TR.p.z)-s),-1,1))*(14+v*.6);gx=roadX(g)+k.side*1.2;gz=-g}else{const rx=roadX(-gz);if(abs(gx-rx)>6.6){k.side=-k.side;gx=rx+clamp(gx-rx,-6.6,6.6)}}
+  const along=-(lz-ah);/* + = we are ahead of the wished place, truck space forward is -z */want=dist>26?19:clamp(ts-along*.75*1,2,20);if(along<-6)want=20;if(ch.t<ch.warn&&dist<48&&!front)want=clamp(ts+(dist-40)*.3,0,18);if(front&&lz<-18)want=clamp(ts-(dist-18)*.2,3,18);
+  if(front&&ch.t>ch.warn&&lz<-7&&abs(lx)<5&&dist<40&&ts>3&&(k.drop-=d)<0){k.drop=[0,7,5.5,4.5,3.8][nP()]+rnd()*2;dropHazard(c,ch)}if(ram&&(abs(lx)<2.1||k.ram<-2.6)){k.ram=RT.ramEvery*(.8+rnd()*.7);if(dist<8){S.metal(c.p.x,c.p.z,.8)}}
   // send somebody across
-  if(ch&&!ram&&abs(lx)<4.7&&abs(lz+ah)<4.2&&abs(sp-TR.spd)<4){k.want+=d;if(k.want>RT.board*.35&&ts<15&&!RA.some(o=>o.s==='board'||o.s==='bed'||o.on)&&G.t>(ch.board||0)){let b=null;for(let i=c.who.length-1;i>0;i--)if(c.who[i]&&c.who[i].hp>40&&c.who[i].b){b=c.who[i];break}if(b){k.want=0;ch.board=G.t+RT.board;boardTruck(b)}}}else k.want=max(0,k.want-d)}
+  if(ch&&ch.t>ch.warn&&!ram&&!front&&abs(lx)<4.7&&abs(lz+ah)<4.2&&abs(sp-TR.spd)<4){k.want+=d;if(k.want>RT.board*.35&&ts<15&&!RA.some(o=>o.s==='board'||o.s==='bed'||o.on)&&G.t>(ch.board||0)){let b=null;for(let i=c.who.length-1;i>0;i--)if(c.who[i]&&c.who[i].rank!=='boss'&&c.who[i].hp>40&&c.who[i].b){b=c.who[i];break}if(b){k.want=0;ch.board=G.t+RT.board;boardTruck(b)}}}else k.want=max(0,k.want-d)}
  // something solid ahead: slide the aim round it
  const L=6+v*.75;let bend=0;segA=c.p.x;segB=c.p.z;segC=c.p.x+fx*L;segD=c.p.z+fz*L;segY=.6;segBest=1;segW=null;near(segB,segD,segCb);if(segW&&!segW.brk){const w=segW,cx=clamp(c.p.x+fx*L*segBest,w.x0??w.x-w.r,w.x1??w.x+w.r),cz=w.z,sd=(w.x-c.p.x)*fz-(w.z-c.p.z)*fx;/* + = it is on our left */bend=(sd>0?-1:1)*(1.15-segBest)*.95;want=min(want,6+segBest*12)}
  for(const o of carsOf())if(o!==c&&!o.dead){const x=o.p.x-c.p.x,z=o.p.z-c.p.z,e=hypot(x,z),f=x*fx+z*fz;if(e<7&&f>0){const sd=x*fz-z*fx;bend+=(sd>0?-1:1)*.35*(1-e/7);want=min(want,(o.spd||0)+2)}}
@@ -236,9 +243,12 @@ function driveCar(c,d){const dr=c.who?.[0];if(!dr||dr.s!=='drive')return;const c
  c.steer=clamp(-er*lerp(2.2,1.3,min(1,v/16)),-1,1);const dv=want-sp;c.gas=dv>0?clamp(dv*.4,.05,1):clamp(dv*.35,-1,0);if(abs(er)>1.2&&v>7)c.gas=min(c.gas,-.3);c.hand=want===0&&v<4}
 /** n cars full of raiders. They come from behind, or from ahead if there is not enough road behind */
 export function raidCars(n=1,o={}){if(!Cars.addCar){/* no cars yet: they come on foot */const s=-TR.p.z,k=clamp(n*2,2,5),a=[];for(let i=0;i<k;i++){const x=TR.p.x+(i%2?1:-1)*(16+rnd()*8),z=TR.p.z-(30+rnd()*12)*(o.behind?-1:1);a.push(spawnRaider(x,z,{s:'hunt',gt:25,goal:{x:TR.p.x,z:TR.p.z},role:i?'push':'hold'}))}return a.length}
- const s=-TR.p.z,lo=World.START??0,behind=o.behind??s-lo>90,dir=behind?1:-1,cars=RA.chase&&!RA.chase.off?RA.chase.cars:[],types=['buggy','pickup','sedan','pickup','van','buggy'];n=min(n,4);for(let i=0;i<n;i++){const S_=clamp(s-dir*(62+i*13),lo+4,World.END-4),x=roadX(S_)+(i%2?1.8:-1.8),z=-S_,yaw=World.roadYaw(S_)+(dir<0?PI:0),c=Cars.addCar(o.types?.[i]||types[(i+floor(rnd()*3))%6],x,z,yaw,{raider:true});if(!c)continue;c.on=true;c.fuel=max(c.fuel||0,18);c.ai=null;c.who??=[];const crew=min(c.seats?.length||2,1+(nP()>1?2:1)+(nP()>3?1:0));for(let q=0;q<crew;q++)spawnRaider(x,z,{car:c,seat:q,gun:q?pick(['smg','shotgun','rifle','pistol']):'pistol'});cars.push(c)}
- RA.chase={cars,t:0,dir,off:false,board:G.t+RT.board*1.2,away:0};say(behind?'Cars behind us. Raiders!':'Cars ahead. Raiders!',3);return cars.length}
-function stepChase(d){const ch=RA.chase;if(!ch)return;ch.t+=d;let any=0,nr=1e9,i=0;for(const c of ch.cars){const w=c.who||[];if(!c.dead&&w[0]?.s==='drive'){any++;nr=min(nr,hypot(c.p.x-TR.p.x,c.p.z-TR.p.z));if(c.ai)c.ai.n=i++}else if(!c.dead&&!c.bail){/* driver shot: somebody slides over, or they all get out */const o=w.find((q,j)=>j&&q&&q.b&&q.s==='ride');if(o){c.swap=(c.swap||0)+d;c.gas=0;if(c.swap>1.6){w[o.seat]=undefined;w[0]=o;o.seat=0;o.s='drive';c.swap=0}}}}
+ const s=-TR.p.z,lo=World.START??0,behind=o.behind??s-lo>90,dir=behind?1:-1,cars=RA.chase&&!RA.chase.off?RA.chase.cars:[],types=['buggy','sedan','pickup','buggy'],gang=o.gang||gangAt(s);if(!cars.length)n=max(n,nP()>2?3:2);n=clamp(n+(nP()>3?1:0),1,4-cars.length);const had=cars.length;for(let i=0;i<n;i++){const ahead=behind&&(had+i===2||had+i===1&&n+had===2),S_=clamp(ahead?s+78:s-dir*(62+i*13),lo+4,World.END-4),x=roadX(S_)+(i%2?1.8:-1.8),z=-S_,yaw=World.roadYaw(S_)+(dir<0?PI:0),lead=!had&&!i,c=Cars.addCar(o.types?.[i]||(lead?gang==='toll'?'van':'pickup':types[(i+floor(rnd()*3))%4]),x,z,yaw,{raider:true,gang});if(!c)continue;const at=had+i;c.job=at===0?'ram':at===2||at===1&&n+had===2?'drop':'board';c.side=at%2?1:-1;c.on=true;c.fuel=max(c.fuel||0,18);c.ai=null;c.v.set(-sin(yaw),0,-cos(yaw)).multiplyScalar(behind?13:5);c.who??=[];const crew=min(c.seats?.length||2,1+(nP()>1?2:1)+(nP()>3?1:0));for(let q=0;q<crew;q++)spawnRaider(x,z,{car:c,seat:q,gun:q?pick(['smg','shotgun','rifle','pistol']):'pistol',gang,rank:!q?'normal':lead&&q===1?'boss':q===1&&at===2?'thrower':q===2?'heavy':'normal'});cars.push(c)}
+ if(had){return cars.length}RA.chase={cars,gang,t:0,dir,off:false,warn:6,beat:0,board:G.t+RT.board*1.2,away:0,boss:RA.find(r=>r.rank==='boss'&&r.car===cars[0])};say((behind?'Dust and headlights behind us. ':'Headlights ahead. ')+GANGS[gang]+'!',4);return cars.length}
+// their horn and the drumming on the doors, before they reach you and now and then after
+function racket(ch,d){if((ch.beat-=d)>0||ch.off)return;const c=ch.cars.find(c=>!c.dead);if(!c)return;const n=ch.n=(ch.n|0)+1,loud=S.at(c.p.x,c.p.z)[0]*(ch.t<ch.warn+2?1:.45);ch.beat=n%4===3?.22:.4;S.noise(.16,n%2?110:170,.55*max(.15,loud),0,'lowpass');if(n%12===1)S.tone(ch.gang==='toll'?330:ch.gang==='timber'?98:147,ch.gang==='toll'?440:92,.9,.3*max(.2,loud),0,'sawtooth',900)}
+function stepChase(d){const ch=RA.chase;if(!ch)return;ch.t+=d;racket(ch,d);
+ const lead=ch.cars[0],boss=ch.boss;if(!ch.off&&lead&&(lead.dead||boss?.s==='dead')){ch.off=true;say('Their boss is finished. The others are turning away',3.5)}let any=0,nr=1e9,i=0;for(const c of ch.cars){const w=c.who||[];if(!c.dead&&w[0]?.s==='drive'){any++;nr=min(nr,hypot(c.p.x-TR.p.x,c.p.z-TR.p.z));if(c.ai)c.ai.n=i++}else if(!c.dead&&!c.bail){/* driver shot: somebody slides over, or they all get out */const o=w.find((q,j)=>j&&q&&q.b&&q.s==='ride');if(o){c.swap=(c.swap||0)+d;c.gas=0;if(c.swap>1.6){w[o.seat]=undefined;w[0]=o;o.seat=0;o.s='drive';c.swap=0}}}}
  ch.away=nr>RT.loseAt*.55?ch.away+d:0;if(!ch.off&&(any&&ch.away>9||ch.t>150)){ch.off=true;say('They are falling back',3)}if(!any||ch.off&&nr>90){RA.chase=null;for(const c of ch.cars)for(const r of c.who||[])if(r&&r.nd>80){drop(r);r.s='off'}}}
 // ---- stealing petrol ----
 /** one raider creeps up to the parked truck with a hose and a can */
@@ -285,8 +295,34 @@ function pose(r,d,y,lean=0){const b=r.b,sp=r.spd;r.skip=(r.skip||0)+1;const far_
  if(r.up>0){AO.up=r.up;AO.aim=null}else if(r.hold){AO.handL=hA;AO.handR=hB}else if(!r.gm.fall&&!AO.reach){aimPt(r,v4);AO.aim=v4;AO.long=r.w.long;AO.hand2=r.gm.u.hand2;AO.low=r.low;AO.rec=r.rec;AO.reload=r.rel;if(r.low>.6)AO.headYaw=r.hy||0}
  b.anim(AO);AO.d=undefined;AO.up=0;placeGun(r)}
 const eyeD=r=>{let e=1e9;for(const p of live()){const c=p.cam.position;e=min(e,hypot(c.x-r.x,c.z-r.z))}return e};
+// ---- what they drop and throw: spike strips, burning drums, fire bottles ----
+const HZ=[],hzPool={spike:[],drum:[],bottle:[],fire:[]};let hzGeo=null;
+function hzMake(kind){if(!hzGeo){const parts=[],add=(g,x,y,z,rx=0,rz=0)=>{g.rotateX(rx);g.rotateZ(rz);g.translate(x,y,z);parts.push(g.index?g.toNonIndexed():g)};for(const z of[-.16,.16])add(new V.BoxGeometry(2.6,.035,.06),0,.03,z);for(let i=0;i<14;i++){add(new V.ConeGeometry(.04,.17,4),-1.23+i*.19,.11,i%2?.16:-.16);if(i%3===0)add(new V.BoxGeometry(.05,.03,.36),-1.23+i*.19,.03,0)}const sp=mergeGeometries(parts);parts.length=0;add(new V.CylinderGeometry(.29,.29,.86,14),0,0,0,0,PI/2);for(const x of[-.43,-.15,.15,.43])add(new V.TorusGeometry(.295,.018,5,14).rotateY(PI/2),x,0,0);const dr=mergeGeometries(parts);parts.length=0;add(new V.CylinderGeometry(.045,.055,.2,8),0,0,0);add(new V.CylinderGeometry(.018,.022,.09,6),0,.14,0);hzGeo={spike:sp,drum:dr,bottle:mergeGeometries(parts)}}
+ const g=kind==='fire'?new V.Group():new V.Mesh(hzGeo[kind],Look.M.steel);Look.scene.add(g);return g}
+function addHz(kind,o){if(HZ.length>9)endHz(0);const m=hzPool[kind].pop()||hzMake(kind);m.visible=true;const h={kind,m,t:0,fx:0,hit:{},vx:0,vy:0,vz:0,...o};m.position.set(h.x,h.y??ground(h.x,h.z),h.z);m.rotation.set(0,h.yaw||0,0);HZ.push(h);return h}
+const endHz=i=>{const h=HZ[i];h.m.visible=false;hzPool[h.kind].push(h.m);HZ.splice(i,1)};
+const clearHazards=()=>{while(HZ.length)endHz(0)};
+function dropHazard(c,ch){const n=ch.drops=(ch.drops|0)+1,x=c.p.x-sin(c.yaw)*-2.9,z=c.p.z-cos(c.yaw)*-2.9;if(n%2){addHz('spike',{x,z,yaw:TR.yaw});say('Spikes on the road!',2)}else{addHz('drum',{x,z,y:ground(x,z)+1,vx:c.v.x*.25,vz:c.v.z*.25,vy:1,yaw:TR.yaw});say('A burning drum! Steer round it!',2)}S.metal(x,z,.8)}
+function lob(r,t,e){const T=.6+e/22,x=r.x,z=r.z,y=(r.car?r.car.p.y+.9:ground(x,z)+1.6),tx=t.x+(inTruck(t)?TR.v.x:t.vx||0)*T*.8+(rnd()-.5)*2,tz=t.z+(inTruck(t)?TR.v.z:t.vz||0)*T*.8+(rnd()-.5)*2;addHz('bottle',{x,y,z,vx:(tx-x)/T,vz:(tz-z)/T,vy:(ground(tx,tz)+.6-y)/T+4.9*T});if(G.msgT<=0)say('Fire bottle!',1.5)}
+const flames=(x,y,z,w,k)=>Look.puff(x+(rnd()-.5)*w,y,z+(rnd()-.5)*w,{vy:1.2+rnd()*1.4,s:.1+.14*rnd()*k,g:-.1,l:.45,glow:1.7,r:1,gn:.36,b:.05});
+const scorch=(x,z,R,n,car)=>{for(const p of live())if(p.mode!=='down'&&p.mode!=='dead'&&(!inTruck(p)||p.seat>1)&&hypot(p.x-x,p.z-z)<R)hurt(p,n);if(car&&TR.near(x,z,R*.5)){TR.hurt(TR.toLocal(v3.set(x,TR.p.y,z),v3).z<-1?'bonnet':'engine',car);rumble(live()[0],100,.4)}};
+function stepHazards(d){for(let i=HZ.length-1;i>=0;i--){const h=HZ[i],m=h.m.position;h.t+=d;
+  if(h.kind==='spike'){const cy=cos(h.yaw),sy=sin(h.yaw),on=(x,z)=>abs((x-h.x)*cy-(z-h.z)*sy)<1.35&&abs((x-h.x)*sy+(z-h.z)*cy)<.55;
+   for(const k in WH){const w=TR.toWorld(v3.set(WH[k][0],0,WH[k][2]),v3);if(!h.hit[k]&&on(w.x,w.z)){h.hit[k]=1;TR.hurt(k,75,v4.set(w.x,ground(w.x,w.z)+.4,w.z));S.metal(w.x,w.z,1)}}
+   for(const c of carsOf())if(!c.raider)for(const w of c.wh){if(w.off||h.hit[c.type+w.x+w.z])continue;w.o.getWorldPosition(v3);if(on(v3.x,v3.z)){h.hit[c.type+w.x+w.z]=1;c.tyreHurt(w,80)}}
+   if(h.t>30)endHz(i);continue}
+  if(h.kind==='drum'){h.vy-=9.8*d;h.x+=h.vx*d;h.z+=h.vz*d;h.y+=h.vy*d;const g=ground(h.x,h.z)+.3;if(h.y<g){h.y=g;h.vy=h.vy<-2?-h.vy*.3:0;h.vx*=1-d*1.1;h.vz*=1-d*1.1}m.set(h.x,h.y,h.z);h.m.rotation.x+=hypot(h.vx,h.vz)*d*3;if((h.fx-=d)<0){h.fx=.05;flames(h.x,h.y+.25,h.z,.7,1)}
+   if(h.t>.5&&TR.near(h.x,h.z,.35)){scorch(h.x,h.z,3.2,14,14);TR.hurt(TR.toLocal(v3.set(h.x,TR.p.y,h.z),v3).x<0?'fl':'fr',22);S.metal(h.x,h.z,1.6);for(let k=0;k<14;k++)flames(h.x,h.y,h.z,1.8,2);G.shake=max(G.shake,.4);endHz(i)}else if(h.t>12)endHz(i);continue}
+  if(h.kind==='bottle'){h.vy-=9.8*d;h.x+=h.vx*d;h.z+=h.vz*d;h.y+=h.vy*d;m.set(h.x,h.y,h.z);h.m.rotation.x+=9*d;if((h.fx-=d)<0){h.fx=.05;flames(h.x,h.y+.1,h.z,.05,.4)}
+   if(h.y<ground(h.x,h.z)+.1||h.t>.4&&TR.near(h.x,h.z,.1)&&h.y<TR.p.y+2){S.glass(h.x,h.z);const x=h.x,z=h.z;endHz(i);addHz('fire',{x,z})}else if(h.t>4)endHz(i);continue}
+  if((h.fx-=d)<0){h.fx=.04;flames(h.x,ground(h.x,h.z)+.1,h.z,1.8,1)}if((h.bite=(h.bite||0)-d)<0){h.bite=.6;scorch(h.x,h.z,1.3,5,3)}if(h.t>4)endHz(i)}}
+// ---- torches: a glowing lens and a beam on the gun when it is dark or thick. No real lights ----
+const torches=[];const tg=new V.SphereGeometry(.035,8,6),tm=new V.MeshBasicMaterial({color:new V.Color(9,7,4)});
+function stepTorches(){const dark=(G.vis??60)<=63||(G.storm||0)>.3;let n=0;for(const r of RA){r.torch=false;if(!dark||n>=5||!r.b||!r.gm||r.gm.fall||r.car||r.on||r.nd>60||!(r.s==='idle'||r.s==='hunt'||r.s==='cover')||r.look===3&&r.rank==='normal')continue;
+  let t=torches[n];if(!t){t=torches[n]=new V.Group();t.add(new V.Mesh(tg,tm));if(Look.beam)t.add(Look.beam(13,1.5,.06));Look.scene.add(t)}n++;r.torch=true;t.visible=true;const g=r.gm;v1.set(0,.03,-1).applyQuaternion(g.quaternion);t.position.copy(g.u.muzzle).applyQuaternion(g.quaternion).add(g.position);t.lookAt(v2.copy(t.position).sub(v1))}
+ for(let i=n;i<torches.length;i++)torches[i].visible=false}
 // ---- everybody ----
-export function stepRaiders(d){if(!RA.length&&!RA.camps.length){director(d);return}FR++;
+export function stepRaiders(d){stepHazards(d);if(!RA.length&&!RA.camps.length){director(d);return}FR++;
  // gunfire and the horn carry
  if(G.shots!==RA.shots0){if(G.shots>(RA.shots0||0))for(const p of live())if(p.kick>.7)hearRaiders(p.x,p.z,60);RA.shots0=G.shots}if(G.horn>1.2)hearRaiders(TR.p.x,TR.p.z,70);
  for(const cs of RA.camps)campStep(cs,d);stepChase(d);for(const c of carsOf())if(c.who?.[0]?.t==='raider')driveCar(c,d);
@@ -294,4 +330,4 @@ export function stepRaiders(d){if(!RA.length&&!RA.camps.length){director(d);retu
   // pushed off the truck: keep the truck's speed
   if(r.on&&r.s==='rag'){r.on=false;r.b.ragStart(TR.v.x,.4,TR.v.z)}if(r.s==='hunt'&&r.on)r.s='bed';if(r.s!=='drag')r.fell=undefined;
   if(r.b&&(FR+i)%12===0){const e=eyeD(r);r.b.far(r.isFar?e>21:e>25);r.isFar=e>(r.isFar?21:25)}}
- for(let i=RA.length-1;i>=0;i--)if(RA[i].s==='off'&&!RA[i].cs)RA.splice(i,1);light(d);director(d)}
+ for(let i=RA.length-1;i>=0;i--)if(RA[i].s==='off'&&!RA[i].cs)RA.splice(i,1);light(d);stepTorches();director(d)}

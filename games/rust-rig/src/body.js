@@ -178,7 +178,7 @@ function manParts(K,J,hs,hy,hf,low,out,add,ball,hp){const v=K.v,M4=new V.Matrix4
  if(v===1)for(const s of[-1,1])put_(new V.TorusGeometry(.027,.003,low?4:8,low?8:18),brs.map(q=>q*.5),MET,HEA,...at(s*3.6,.05,9.55),0,-s*.12);
  if(v===3){const g=new V.CylinderGeometry(.088,.088,.005,low?8:20,1,false,-1.15,2.3),P=g.attributes.position;for(let i=0;i<P.count;i++){const x=P.getX(i),z=P.getZ(i);P.setY(i,P.getY(i)-x*x*2.2);P.setZ(i,z*.95)}g.rotateY(PI);g.computeVertexNormals();put_(g,[.05,.022,.017],CAN,HEA,...at(0,3.1,6.6),-.16);if(!low)put_(rbx(.07,.04,.004,.002,3),[.2,.17,.12],CAN,HEA,...at(0,6.2,8.1),-.5)}}
 const GEO={};
-function buildKind(kind,low=0){const key=kind+(low?'~':'');if(GEO[key])return GEO[key];const t0=performance.now(),K=KD[kind],hum=!!K.hum,man=!!K.man,bareF=man&&K.v>1,gk=low?2.15:1,R=rng(kind.length*7+3);PR=[];const J=bodyShape(K,kind);faceShape(K,kind);
+function buildKind(kind,low=0){const key=kind+(low?'~':'');if(GEO[key])return GEO[key];const t0=performance.now(),K=KD[kind],hum=!!K.hum,man=!!K.man,bareF=man&&K.v>1,gk=low?2.15:man?1.34:1,mk=man&&!low?1.25:1,R=rng(kind.length*7+3);PR=[];const J=bodyShape(K,kind);faceShape(K,kind);
  const p=J,hs=K.hs*.01,ys=kind==='watcher'?1.22:1,[hy,hf]=K.hd,shy=K.sh[1],col={skin:lin(K.skin),top:lin(K.top),leg:lin(K.leg_),boot:lin(K.boot||'#222')},fc=FC[kind],jw=JW[hum?'human':kind],hingeY=-2.4,hingeF=.4;
  // garment edges: distance inside the cloth in metres, so the shader can cut a crisp torn hem
  const armT=(x,y,z)=>{const i=x<0?3:6,a=p[i],b=p[i+1],c=p[i+2];let t=((x-a.x)*(b.x-a.x)+(y-a.y)*(b.y-a.y)+(z-a.z)*(b.z-a.z))/(K.ua*K.ua);if(t<1)return t*K.ua;t=((x-b.x)*(c.x-b.x)+(y-b.y)*(c.y-b.y)+(z-b.z)*(c.z-b.z))/(K.fa*K.fa);return K.ua+max(0,t)*K.fa};
@@ -207,7 +207,7 @@ function buildKind(kind,low=0){const key=kind+(low?'~':'');if(GEO[key])return GE
  const out={n:0,p:[],nr:[],c:[],c2:[],mt:[],uv:[],w:[],b:[],i:[]},big=kind==='brute'?1.5:1,X1=p[8].x+.06*big+.03,Z0=-(max(K.toe[2]+.09,rz_(K)+.06)),Z1=hum?.36:rz_(K)+.1,wr=[p[5],p[8]],ad=[p[5].clone().sub(p[4]).normalize(),p[8].clone().sub(p[7]).normalize()],hd=(x,y,z,i)=>(x-wr[i].x)*ad[i].x+(y-wr[i].y)*ad[i].y+(z-wr[i].z)*ad[i].z;
  const cx=.024*big*gk,cy=.042*gk*(big>1?1.45:K.H/1.78),cz=.028*big*gk,xb=axis(-X1,X1,x=>gk*(abs(x)>K.sh[0]+.015?.0225*(big>1?1.2:1):(hum?.026:.03)*big)),yb=axis(-.02,kind==='brute'?hy+.14:hy-.02,y=>gk*(y<.12?.024:(y<K.hip[1]-.1?hum?.042:.048:hum?.032:.037)*(big>1?1.45:K.H/1.78)));
  net(xb,yb,axis(Z0,Z1,()=>.0275*big*gk),(x,y,z)=>{const i=x<0?0:1;return!(isHead(x,y-cy,z)&&isHead(x-cx,y-cy,z)&&isHead(x+cx,y-cy,z)&&isHead(x,y-cy,z-cz)&&isHead(x,y-cy,z+cz))&&!(abs(x)>K.sh[0]&&hd(x,y,z,i)>cy*.85)},out,paint,.011,.07);
- net(axis(-11*hs,11*hs,x=>(low?2.4:abs(x/hs)<5?.68:abs(x/hs)<6.4?1.15:hum?1.15:.62)*hs*(hum&&!bareF?1.15:1)),axis(hy-(hum?19:22)*hs*ys,hy+13.2*hs*ys,y=>{const Y=(y-hy)/hs/ys;return(Y<-11?1.7:Y<-4.8?.68:Y<-1.8?.95:Y<1.7?.54:Y<4?1.2:1.9)*(kind==='watcher'?1.15:1)*hs*ys*(hum&&!bareF?1.45:1)*(low?2.4:1)}),axis(-hf-14*hs,-hf+13*hs,z=>{const f=(-z-hf)/hs;return(low?2.4:f>5.5?.7:f>1?1.15:f>-3.4?1.25:2)*hs}),isHead,out,paint,.0055,.03);
+ net(axis(-11*hs,11*hs,x=>mk*(low?2.4:abs(x/hs)<5?.68:abs(x/hs)<6.4?1.15:hum?1.15:.62)*hs*(hum&&!bareF?1.15:1)),axis(hy-(hum?19:22)*hs*ys,hy+13.2*hs*ys,y=>{const Y=(y-hy)/hs/ys;return(Y<-11?1.7:Y<-4.8?.68:Y<-1.8?.95:Y<1.7?.54:Y<4?1.2:1.9)*(kind==='watcher'?1.15:1)*hs*ys*(hum&&!bareF?1.45:1)*(low?2.4:1)*mk}),axis(-hf-14*hs,-hf+13*hs,z=>{const f=(-z-hf)/hs;return mk*(low?2.4:f>5.5?.7:f>1?1.15:f>-3.4?1.25:2)*hs}),isHead,out,paint,.0055,.03);
  for(const i of[0,1]){const L=K.hand[0]*.215+.02,c=wr[i].clone().addScaledVector(ad[i],L*.45),h=.0104*(K.hand[0]*.35+.65)*(kind==='brute'?1.25:1)*(low?2:1),r=L*.5+.04;net(axis(c.x-r*.85,c.x+r*.85,()=>h),axis(c.y-r,c.y+r,()=>h),axis(c.z-r*.75,c.z+r*.75,()=>h),(x,y,z)=>hd(x,y,z,i)>-.004,out,paint,.006,.022)}
  // ---- hard details: eyes, teeth, hair, lenses
  const V0=v3(),add=(P,N,c,mt,uv,bone)=>{out.p.push(...P);out.nr.push(...N);out.c.push(...c);out.c2.push(...c,-.06);out.mt.push(...mt);out.uv.push(...uv);out.w.push(1,0,0,0);out.b.push(bone,0,0,0);return out.n++},hp=(X,Y,f)=>[X*hs,hy+Y*hs*ys,-(hf+f*hs)];
@@ -223,6 +223,63 @@ function buildKind(kind,low=0){const key=kind+(low?'~':'');if(GEO[key])return GE
  if(man)manParts(K,p,hs,hy,hf,low,out,add,ball,hp);
  const g=new V.BufferGeometry(),fa=(k,n,T=Float32Array)=>g.setAttribute(k[0],new V.BufferAttribute(new T(out[k[1]]),n));fa(['position','p'],3);fa(['normal','nr'],3);fa(['color','c'],3);fa(['aOver','c2'],4);fa(['aMt','mt'],4);fa(['uv','uv'],2);fa(['skinWeight','w'],4);fa(['skinIndex','b'],4,Uint8Array);g.setIndex(new V.BufferAttribute(new Uint16Array(out.i),1));DISP=null;
  g.boundingSphere=new V.Sphere(v3(0,K.pel,0),2.5);return GEO[key]={g,J,K,tris:out.i.length/3,ms:performance.now()-t0,rig:low?null:rig(J,K,kind)}}
+// ---- gang outfits: a raider body recoloured, filled out by rank, with the gang's gear welded on. Cached, so each look is built once
+export const OUTFIT={salt:{top:'#8a3a24',leg:'#b7ab90',chalk:.72},timber:{top:'#4a3320',leg:'#5c5f62',chalk:0},toll:{top:'#2e3338',leg:'#25272b',chalk:0}};
+const GGEO={};
+function gangGeo(v,gang,rank,low){const key=v+gang+rank+(low?'~':'');if(GGEO[key])return GGEO[key];const S=buildKind('raider'+v,low),K=S.K,J=S.J,B=S.g,O=OUTFIT[gang],A=n=>Array.from(B.attributes[n].array),P=A('position'),N=A('normal'),C=A('color'),C2=A('aOver'),MT=A('aMt'),UV=A('uv'),W=A('skinWeight'),BI=A('skinIndex'),I=Array.from(B.index.array);
+ const heavy=rank==='heavy',boss=rank==='boss',bulk=heavy?.024:boss?.015:0,top=lin(O.top),leg=lin(O.leg),ot=lin(K.top),n0=P.length/3;
+ for(let i=0;i<n0;i++){const j=i*3,y=P[j+1],cl=MT[i*4];if(cl>.5){const lum=clamp((C[j]+C[j+1]+C[j+2])/(ot[0]+ot[1]+ot[2]),.25,1.5),q=y>K.hem?top:leg;for(let a=0;a<3;a++){C[j+a]=lerp(C[j+a],q[a]*lum,.85);C2[i*4+a]=lerp(C2[i*4+a],q[a]*lum,.6)}}else if(O.chalk&&y>.5){const k=O.chalk*(.55+.45*n3(P[j]*38,y*38,P[j+2]*38)),dk=C[j]+C[j+1]+C[j+2]<.12?.25:1;for(let a=0;a<3;a++){C[j+a]=lerp(C[j+a],[.62,.59,.5][a],k*dk);C2[i*4+a]=lerp(C2[i*4+a],[.62,.59,.5][a],k*dk)}}
+  if(bulk&&y<K.sh[1]+.02){const k=bulk*(cl>.5?1:.55);P[j]+=N[j]*k;P[j+2]+=N[j+2]*k}}
+ const hs=K.hs*.01,[hy,hf]=K.hd,p=J,shy=K.sh[1],sx=K.sh[0],rz=K.rib[2]+K.che[1]+.02+bulk,seg=low?6:10;
+ const at=(x,y,f)=>[x*hs,hy+y*hs,hf+f*hs],M4=new V.Matrix4(),N3=new V.Matrix3(),Q=new V.Quaternion(),E=new V.Euler(),q=v3(),sc=v3(1,1,1),o=v3(),u=v3();
+ const put_=(g,c,met,bone,[x,y,f],rx=0,ry=0,rz_=0,s=null)=>{M4.compose(q.set(x,y,-f),Q.setFromEuler(E.set(rx,ry,rz_)),s?sc.set(...s):sc.set(1,1,1));N3.getNormalMatrix(M4);const gp=g.attributes.position,gn=g.attributes.normal,b0=P.length/3;for(let i=0;i<gp.count;i++){o.fromBufferAttribute(gp,i).applyMatrix4(M4);u.fromBufferAttribute(gn,i).applyMatrix3(N3).normalize();const k=.7+.55*n3(o.x*34,o.y*34,o.z*34);P.push(o.x,o.y,o.z);N.push(u.x,u.y,u.z);C.push(c[0]*k,c[1]*k,c[2]*k);C2.push(c[0]*k,c[1]*k,c[2]*k,-.06);MT.push(...(met===1?[-1,.55,0,0]:met===2?[.45,.5,0,0]:[1,.85,0,0]));UV.push(0,0);W.push(1,0,0,0);BI.push(bone,0,0,0)}const gi=g.index;if(gi)for(let i=0;i<gi.count;i++)I.push(b0+gi.getX(i));else for(let i=0;i<gp.count;i++)I.push(b0+i);g.dispose()};
+ const box=(w,h,d)=>new V.BoxGeometry(w,h,d),cyl=(a,b,h,n=seg,open=false)=>new V.CylinderGeometry(a,b,h,n,1,open),tor=(R,r,arc=PI*2)=>new V.TorusGeometry(R,r,low?3:5,low?8:14,arc),dome=(r,cut=.55)=>new V.SphereGeometry(r,seg+2,low?3:6,0,PI*2,0,PI*cut),cone=(r,h)=>new V.ConeGeometry(r,h,low?4:6);
+ const rod=(a,b,r0,r1,c,met,bone)=>{const d=v3(b[0]-a[0],b[1]-a[1],-(b[2]-a[2])),l=d.length();Q.setFromUnitVectors(u.set(0,1,0),d.normalize());const e=new V.Euler().setFromQuaternion(Q);put_(cyl(r1,r0,l,low?4:6),c,met,bone,[(a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2],e.x,e.y,e.z)};
+ const RED=[.3,.035,.02],WHITE=[.6,.57,.48],BONE=[.5,.44,.3],RUB=[.02,.019,.018],RUST=[.17,.07,.03],STEEL=[.2,.21,.22],DARK=[.012,.011,.01],ORANGE=[.75,.22,.015],BARK=[.07,.042,.022],HIDE=[.16,.09,.045],YEL=[.65,.4,.02],GREEN=[.03,.2,.07],AMB=[.75,.32,.01],LEA=[.07,.04,.022],GLASS=[.04,.13,.07];
+ // shoulder: s = -1 left, 1 right
+ const tyrePad=(s,big)=>{for(let i=0;i<(low?1:3);i++)put_(tor(.085*big,.02,PI),RUB,0,1,[s*(sx+.005),shy+.005,-.055+i*.045],0,0,s*-.35)};
+ const antler=(s,x,y,f,k)=>{const a=[x,y,f],b=[x+s*.11*k,y+.1*k,f-.02],c=[x+s*.16*k,y+.24*k,f-.04];rod(a,b,.017*k,.012*k,BONE,2,2);rod(b,c,.012*k,.003,BONE,2,2);rod(b,[x+s*.22*k,y+.13*k,f+.02],.009*k,.002,BONE,2,2);if(!low)rod([x+s*.06*k,y+.055*k,f-.01],[x+s*.03*k,y+.17*k,f+.02],.009*k,.002,BONE,2,2)};
+ const plate=(w,h,y,f,c,bone=1,tilt=0,x=0)=>{put_(box(w,h,.014),c,1,bone,[x,y,f],0,0,tilt);if(!low)for(const a of[-1,1])for(const b of[-1,1])put_(cyl(.008,.008,.01,6),STEEL,1,bone,[x+a*w*.4,y+b*h*.4,f+.01],PI/2)};
+ if(gang==='salt'){
+  // slit goggles of bone, rag scarf with hanging ends, tyre shoulders, salt-white rag wraps
+  put_(box(.14,.038,.018),BONE,2,2,at(0,.3,10.1));for(const s of[-1,1]){put_(box(.042,.006,.006),DARK,0,2,at(s*3.5,.3,11.1));if(!low)put_(box(.012,.03,.11),LEA,2,2,at(s*8.6,.3,4.5))}
+  put_(cyl(.085,.11,.085,seg+2,true),boss?RED:WHITE,0,1,[0,shy+.045,-.008],.1,0,0,[1,1,1.05]);put_(box(.075,.2,.012),boss?RED:WHITE,0,1,[.045,shy-.09,rz-.012],-.08,0,.12);put_(box(.055,.15,.01),WHITE,0,1,[-.06,shy-.07,rz-.01],-.06,0,-.2);
+  tyrePad(-1,boss||heavy?1.3:1);if(boss||heavy)tyrePad(1,1.3);
+  if(!low)for(const[a,b,bn]of[[4,5,5],[7,8,8]])for(let i=1;i<4;i++){const c=p[a].clone().lerp(p[b],i*.22),d=p[b].clone().sub(p[a]).normalize();Q.setFromUnitVectors(u.set(0,0,1),d);const e=new V.Euler().setFromQuaternion(Q);put_(tor(.039+bulk*.5,.008),i===2?RED:WHITE,0,bn,[c.x,c.y,-c.z],e.x,e.y,e.z)}}
+ if(gang==='timber'){
+  // orange hard hat with antlers, coat of bark slabs and hide, a saw
+  put_(dome(.11,.5),boss?RUST:ORANGE,2,2,at(0,4.6,-.6),-.12,0,0,[1,.95,1.12]);put_(cyl(.128,.128,.012,seg+4),boss?RUST:ORANGE,2,2,at(0,4.7,-.4),-.12,0,0,[1,1,1.14]);put_(box(.022,.02,.2),ORANGE,2,2,at(0,13.6,-.8),-.12);
+  for(const s of[-1,1])antler(s,s*.085,hy+9*hs,hf,boss?1.55:heavy?1:.75);
+  const n=low?6:11;for(let i=0;i<n;i++){const a=i/n*PI*2+.2,w=.2+bulk,d=rz-.015;put_(box(.085,.19+.04*sin(i*5),.022),i%3?BARK:HIDE,0,0,[sin(a)*w*.93,K.pel-.11,cos(a)*d*.92],0,a,0);if(cos(a)<.8)put_(box(.085,.2,.02),i%2?BARK:HIDE,0,1,[sin(a)*w*.95,shy-.2+.02*sin(i*7),cos(a)*d*.88],0,a,0)}
+  for(const s of[-1,1])put_(dome(.092,.45),HIDE,0,1,[s*(sx-.01),shy-.005,-.01],0,0,-s*.35,[1.15,.8,1.15]);
+  if(boss)put_(tor(.12,.05),[.3,.24,.15],0,1,[0,shy+.03,-.02],PI/2,0,0,[1.25,1,.7]);
+  // wide saw slung across the back
+  const R=boss?.21:heavy?.18:.13;put_(cyl(R,R,.008,seg+8),STEEL,1,1,[.05,shy-.2,-rz-.035],PI/2);for(let i=0;i<(low?0:18);i++){const a=i/18*PI*2;put_(cone(.016,.045),STEEL,1,1,[.05+sin(a)*(R+.016),shy-.2+cos(a)*(R+.016),-rz-.035],0,0,-a-.5,[1,1,.2])}put_(cyl(.04,.04,.02,8),RUST,1,1,[.05,shy-.2,-rz-.045],PI/2)}
+ if(gang==='toll'){
+  // number plate mask, traffic lamps on the chest, armour cut from road signs, riot shield for the big ones
+  put_(box(.145,.085,.012),WHITE,1,2,at(0,-4.6,11.3),.12);if(!low)for(let i=0;i<5;i++)put_(box(.012,.04,.004),DARK,0,2,at(-4.2+i*2.1,-4.6,12.1),.12,0,(i%2)*.3);put_(box(.15,.028,.016),DARK,0,2,at(0,.3,10.2));
+  put_(dome(.108,.48),DARK,2,2,at(0,4,-.6),-.1,0,0,[1,1,1.1]);
+  put_(box(.075,.2,.02),DARK,2,1,[.075,shy-.17,rz-.004]);[[RED,.062],[AMB,0],[GREEN,-.062]].forEach(([c,dy])=>put_(cyl(.026,.026,.014,seg),c,2,1,[.075,shy-.17+dy,rz+.01],PI/2));
+  put_(cyl(.092,.092,.012,seg+6),RED,1,1,[-.075,shy-.15,rz-.006],PI/2);put_(box(.11,.03,.008),WHITE,1,1,[-.075,shy-.15,rz+.004]);
+  plate(.26,.11,shy-.34,rz-.012,YEL);for(let i=-1;i<2;i++)put_(box(.026,.115,.006),DARK,1,1,[i*.075,shy-.34,rz-.002],0,0,.6);
+  plate(.3,.34,shy-.2,-rz-.004,[.04,.12,.35]);
+  for(const s of[-1,1])if(s<0||heavy||boss){put_(cyl(.11,.11,.012,3),s<0?YEL:RED,1,1,[s*(sx+.015),shy+.045,-.01],.0,0,-s*.45);put_(cyl(.07,.07,.008,3),WHITE,1,1,[s*(sx+.013),shy+.053,-.01],0,0,-s*.45)}
+  if(heavy||boss){const c=p[4].clone().lerp(p[5],.55),x=c.x-.075,y=c.y,f=-c.z+.02;put_(box(.025,.72,.44),[.09,.11,.13],2,5,[x,y,f]);put_(box(.008,.13,.3),[.35,.45,.5],2,5,[x-.016,y+.2,f]);for(const dy of[-.3,.02])put_(box(.012,.06,.45),YEL,1,5,[x-.016,y+dy,f])}}
+ if(heavy){// thick chest plate, belt of iron, knee plates
+  if(gang!=='toll'){plate(.27,.22,shy-.19,rz-.004,gang==='salt'?WHITE:RUST);plate(.2,.1,shy-.36,rz-.012,STEEL)}
+  put_(tor(.17+bulk,.022),DARK,1,0,[0,K.pel+.02,0],PI/2,0,0,[1.02,.86,1]);for(const s of[-1,1]){const k=p[s<0?10:13];put_(dome(.072,.5),STEEL,1,s<0?11:14,[k.x,k.y,-k.z+.035],PI/2)}}
+ if(boss){
+  // a tall banner on the back that nobody else has, spikes on the shoulders
+  const bz=-rz-.07,y1=hy+.62;rod([-.1,shy-.35,bz],[-.13,y1,bz-.08],.018,.014,gang==='toll'?STEEL:BARK,1,1);
+  for(const s of[-1,1])for(let i=0;i<3;i++)put_(cone(.022,.12),STEEL,1,1,[s*(sx-.03+i*.05),shy+.09-i*.015,-.02],0,0,-s*(.15+i*.3));
+  if(gang==='salt'){put_(box(.36,.24,.008),RED,0,1,[.06,y1-.14,bz-.08],0,0,-.06);put_(dome(.075,.62),BONE,2,1,[-.13,y1+.06,bz-.08]);for(const s of[-1,1])put_(box(.03,.028,.01),DARK,0,1,[-.13+s*.028,y1+.06,bz-.008]);for(let i=-3;i<=3;i++)put_(cone(.016,.11-abs(i)*.012),WHITE,2,2,at(sin(i*.45)*9,11.5-abs(i)*1.1,cos(i*.45)*4),0,0,-i*.2)}
+  if(gang==='timber'){rod([-.13,y1-.05,bz-.08],[.22,y1-.05,bz-.08],.014,.014,BARK,0,1);put_(box(.3,.34,.01),HIDE,0,1,[.05,y1-.24,bz-.08]);for(const s of[-1,1])antler(s,-.13+s*.02,y1,bz-.08,1.3)}
+  if(gang==='toll'){put_(cyl(.17,.17,.014,8),RED,1,1,[-.13,y1,bz-.07],PI/2,PI/8);put_(box(.19,.055,.01),WHITE,1,1,[-.13,y1,bz-.058]);put_(box(.11,.3,.09),DARK,2,1,[-.13,y1-.34,bz-.07]);[[RED,.09],[AMB,0],[GREEN,-.09]].forEach(([c,dy])=>put_(cyl(.033,.033,.02,seg),c,2,1,[-.13,y1-.34+dy,bz-.022],PI/2));put_(dome(.05,.5),AMB,2,2,at(0,13.5,-1))}}
+ if(rank==='thrower'){// bottles with rag wicks on a belt across the chest, and a can at the hip
+  rod([sx-.06,shy+.02,rz-.06],[-.14,K.pel+.04,rz-.04],.018,.018,LEA,2,1);for(let i=0;i<4;i++){const t=(i+.6)/4.6,x=lerp(sx-.06,-.14,t),y=lerp(shy+.02,K.pel+.04,t);put_(cyl(.028,.03,.11,low?5:8),GLASS,2,1,[x,y,rz+.01],0,0,.2);put_(cyl(.012,.016,.04,6),GLASS,2,1,[x-.015,y+.07,rz+.01],0,0,.2);put_(box(.022,.06,.012),WHITE,0,1,[x-.026,y+.11,rz+.01],0,0,.45)}put_(box(.13,.18,.075),RED,1,0,[.2,K.pel-.07,-.03])}
+ const g=new V.BufferGeometry(),fa=(k,a,n,T=Float32Array)=>g.setAttribute(k,new V.BufferAttribute(new T(a),n));fa('position',P,3);fa('normal',N,3);fa('color',C,3);fa('aOver',C2,4);fa('aMt',MT,4);fa('uv',UV,2);fa('skinWeight',W,4);fa('skinIndex',BI,4,Uint8Array);g.setIndex(new V.BufferAttribute(new Uint16Array(I),1));g.boundingSphere=B.boundingSphere;g.userData.tris=I.length/3;return GGEO[key]=g}
+/** build every gang look up front (call it while loading) */
+export const warmGangs=()=>{for(const g in OUTFIT)['normal','heavy','boss','thrower'].forEach((r,i)=>{gangGeo(i,g,r,0);gangGeo(i,g,r,1)})};
 const rz_=K=>max(K.rib[2]+K.che[1],K.belly[2]);
 // ---------------------------------------------------------------- skin and cloth shader
 const FOLD=`vec4 bS(vec3 p,float s){return textureLod(tN,vec2(p.x,p.y+p.z*.6)*s,4.)*bW.x+textureLod(tN,vec2(p.z,p.y+p.x*.6)*s+.37,4.)*bW.y;}
@@ -295,8 +352,8 @@ const CHN=[[2,-1,1],[4,3,1],[5,4,1],[7,6,1],[8,7,1],[10,9,0],[11,10,0],[13,12,0]
 function takePose(P,p,H){mid(t1,p[3],p[6]);t2.subVectors(t1,p[0]);for(let i=0;i<2;i++){t3.subVectors(i?p[6]:p[12],i?p[3]:p[9]);basis(m1,p[0],t2,t3);P.q[i].setFromRotationMatrix(m1)}P.o.copy(p[0]);for(let i=0;i<5;i++)P.t[i].subVectors(p[TOR[i]],p[0]).applyQuaternion(q1.copy(P.q[i<3?1:0]).invert());for(let i=0;i<11;i++){const c=CHN[i],d=P.d[i].subVectors(p[c[0]],c[1]<0?t1:p[c[1]]).applyQuaternion(q1.copy(P.q[c[2]]).invert()),n=P.n[i]=d.length()||1e-4;d.multiplyScalar(1/n)}for(let i=0;i<4;i++)P.h[i].copy(H[i]).applyQuaternion(q1.copy(P.q[i<2?1:0]).invert())}
 const vslerp=(o,a,b,k)=>{const c=clamp(a.dot(b),-1,1);if(c>.999)return o.lerpVectors(a,b,k).normalize();let an=Math.acos(c);if(c<-.995){t6.set(1,0,0).addScaledVector(a,-a.x).normalize();return o.copy(a).multiplyScalar(cos(PI*k)).addScaledVector(t6,sin(PI*k))}const s=1/sin(an);return o.copy(a).multiplyScalar(sin((1-k)*an)*s).addScaledVector(b,sin(k*an)*s)};
 function blendPose(A,B,k,p,H){p[0].lerpVectors(A.o,B.o,k);q3.copy(A.q[0]).slerp(B.q[0],k);q4.copy(A.q[1]).slerp(B.q[1],k);for(let i=0;i<5;i++)p[TOR[i]].lerpVectors(A.t[i],B.t[i],k).applyQuaternion(i<3?q4:q3).add(p[0]);mid(t1,p[3],p[6]);for(let i=0;i<11;i++){const c=CHN[i];vslerp(t2,A.d[i],B.d[i],k).multiplyScalar(lerp(A.n[i],B.n[i],k)).applyQuaternion(c[2]?q4:q3);p[c[0]].addVectors(c[1]<0?t1:p[c[1]],t2)}for(let i=0;i<4;i++)vslerp(H[i],A.h[i],B.h[i],k).applyQuaternion(i<2?q4:q3)}
-export function makeBody(kind='human',{tint=0}={}){const man=kind==='raider',key=man?'raider'+((tint|0)%4):kind==='human'?'human'+((tint|0)%4):kind;if(man)kind='human';const S=buildKind(key),K=S.K,A=MV[kind],J=S.J,R=S.rig,jw=JW[kind],hum=kind==='human',[UA,FA]=R.len[0],[TH,SHN]=R.len[2],LEG=TH+SHN,k0=K.H/1.78;
- const mesh=new V.SkinnedMesh(S.g,matFor(man?'raider':kind,(tint|0)%4)),bones=Array.from({length:NB},()=>{const b=new V.Bone();b.matrixAutoUpdate=b.matrixWorldAutoUpdate=false;return b});mesh.bindMode=V.DetachedBindMode;mesh.bind(new V.Skeleton(bones,R.inv),ID);mesh.frustumCulled=false;mesh.castShadow=mesh.receiveShadow=true;scene.add(mesh);
+export function makeBody(kind='human',{tint=0,gang=null,rank='normal'}={}){const man=kind==='raider',key=man?'raider'+((tint|0)%4):kind==='human'?'human'+((tint|0)%4):kind;if(man)kind='human';const S=buildKind(key),K=S.K,A=MV[kind],J=S.J,R=S.rig,jw=JW[kind],hum=kind==='human',[UA,FA]=R.len[0],[TH,SHN]=R.len[2],LEG=TH+SHN,k0=K.H/1.78;
+ const mesh=new V.SkinnedMesh(man&&OUTFIT[gang]?gangGeo((tint|0)%4,gang,rank,0):S.g,matFor(man?'raider':kind,(tint|0)%4)),bones=Array.from({length:NB},()=>{const b=new V.Bone();b.matrixAutoUpdate=b.matrixWorldAutoUpdate=false;return b});mesh.bindMode=V.DetachedBindMode;mesh.bind(new V.Skeleton(bones,R.inv),ID);mesh.frustumCulled=false;mesh.castShadow=mesh.receiveShadow=true;scene.add(mesh);
  const B=bones.map(b=>b.matrixWorld),p=J.map(q=>q.clone()),rel=J.map(()=>v3()),H=R.H.map(h=>h.clone()),HP=H.map(()=>v3()),o={hq:R.hq0.clone(),jy:R.o.jy,jz:R.o.jz,jr:0,jd:0,pr:[0,0],fx:[0,0],hk:[false,false],hY:[v3(),v3()],hZ:[v3(),v3()]};
  const hit=new Float64Array(6),gun={p:v3(),q:new V.Quaternion(),on:false},gD=v3(),gU=v3(),gG=v3(),gL=v3(),gQ=new V.Quaternion(),aT=v3();let aY=0,aP=0;
  const O=new Float64Array(51),VL=new Float64Array(51),good=new Float64Array(51),pins=Array(17).fill(null),gy=new Float64Array(17),snap=mkPose(),sq=new V.Quaternion();
@@ -411,7 +468,7 @@ export function makeBody(kind='human',{tint=0}={}){const man=kind==='raider',key
  const pin=(i,v)=>{if(!!pins[i]!==!!v)npin+=v?1:-1;pins[i]=v||null;if(v)sleep=0};
  const riseStart=()=>{takePose(snap,p,H);sq.copy(o.hq);rise=1;mode=0;VL.fill(0)};
  flush();
- let isFar=false;const far=f=>{f=!!f;if(f===isFar)return;isFar=f;mesh.geometry=(f?buildKind(key,1):S).g};
+ let isFar=false;const far=f=>{f=!!f;if(f===isFar)return;isFar=f;mesh.geometry=man&&OUTFIT[gang]?gangGeo((tint|0)%4,gang,rank,f?1:0):(f?buildKind(key,1):S).g};
  return{kind:man?'raider':kind,mesh,p,gun,far,lowTris:()=>buildKind(key,1).tris,anim,flinch,ragStart,ragStep,riseStart,pin,flush,height:K.H,eye:J[2].y,hip:J[0].y,tris:S.tris,buildMs:S.ms,show:b=>{mesh.visible=!!b},layer:n=>mesh.layers.set(n),
   /** radians of `ph` per metre walked that suits this speed */phRate:s=>lerp(A.rate[0],A.rate[1],smooth(.8,5,abs(s))),get asleep(){return mode===1&&sleep>.5}}}
 // build every skin up front (call it while loading)
