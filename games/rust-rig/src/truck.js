@@ -15,7 +15,9 @@ export const TR={g:new V.Group(),p:v3(),q:new V.Quaternion(),v:v3(),w:v3(),spd:0
 // engines that can be found, carried and fitted. pull, top speed, petrol used, how loud, weight, note of the sound
 export const ENG={old:{n:'the old engine',pull:1,top:1,fuel:1,loud:1,m:0,hz:1,d:'tired but steady'},van:{n:'the van engine',pull:.88,top:.97,fuel:.6,loud:.6,m:-60,hz:1.25,d:'weak and quiet, uses little petrol'},
  diesel:{n:'the bus diesel',pull:1.42,top:.86,fuel:.8,loud:1.35,m:130,hz:.72,d:'slow but strong, pulls through mud and snow'},v8:{n:'the V8',pull:1.38,top:1.2,fuel:1.5,loud:1.5,m:40,hz:1.1,d:'fast, loud and thirsty'}};
-TR.eng='old';TR.look={paint:0,front:0,back:0};
+// three trucks on the same frame. pull, top, how hard hits land, petrol used, tank, extra weight, how easily it sinks in mud
+export const RIG={hauler:{n:'the Hauler',d:'steady at everything',pull:1,top:1,hurt:1,fuel:1,tank:100,m:0,mud:1,ram:1,col:null},runner:{n:'the Sand Runner',d:'light and quick, breaks easily, small tank',pull:1.2,top:1.16,hurt:1.35,fuel:.85,tank:80,m:-140,mud:.6,ram:.8,col:'#a4501a'},breaker:{n:'the Breaker',d:'slow, heavy and very tough',pull:1.22,top:.88,hurt:.6,fuel:1.25,tank:140,m:420,mud:1.15,ram:1.6,col:'#27466b'}};
+TR.rig='hauler';TR.eng='old';TR.look={paint:0,front:0,back:0};
 export const MOUNT={x:0,y:2.88,z:1.62}; // where the gun sits when TR.up.mount is 1
 export const UPMAX={armor:2,engine:2,tyres:1,tank:1,ram:1,mount:1,lights:1};const UP=TR.up;
 export const ev={crash(){},broke(){},hitBreakable(){},sound(){}};
@@ -42,7 +44,7 @@ export function shove(at,x,y,z){wake();basis();imp(ra.copy(at).sub(TR.p),J.set(x
 // ---- damage ----
 const lampX=[-.68,.68];
 const soft=(k,f=1)=>{const a=UP.armor;return k==='engine'||k==='bonnet'||k[0]==='l'?(UP.ram&&f?.5:1)*(1-.2*a):k==='glass'?1-.38*a:1-.28*a};
-export function hurt(part,n,at){if(n>0&&part in P_&&!quiet)n*=soft(part);if(!(n>0)||P_[part]===undefined||P_[part]<=0||quiet)return;const was=P_[part];P_[part]=max(0,was-n);wake();
+export function hurt(part,n,at){if(n>0&&part in P_&&!quiet)n*=soft(part)*RIG[TR.rig].hurt;if(!(n>0)||P_[part]===undefined||P_[part]<=0||quiet)return;const was=P_[part];P_[part]=max(0,was-n);wake();
  if(part==='engine'&&was>=12&&P_.engine<12){TR.fire=max(TR.fire,.25);snd('ignite')}
  if(part==='glass'&&[70,40].some(k=>was>=k&&P_.glass<k))snd('crack');
  if(P_[part]>0)return;const i=KEYS.indexOf(part);
@@ -153,19 +155,19 @@ let safe=0;const LEND=WD.START===undefined?75:50;
 // ---- engine, fuel, battery, mud: once per frame ----
 function systems(d){const gas=clamp(TR.gas||0,-1,1),press=abs(gas)>.08,e=P_.engine;safe=-TR.p.z||safe;
  if(!TR.on){if(press&&e>0&&TR.fuel>0){if(crankT<=0)snd('crank');const weak=TR.batt<2?3.2:0;crankT+=d;TR.crank=crankT/(.9+(1-e/100)*1.6+weak);TR.batt=max(0,TR.batt-1.3*d);if(TR.crank>=1){TR.on=true;TR.crank=crankT=0;snd('start');wl(1.12,3,1.45,t2);burst(6,t2.x,t2.y,t2.z,.6,{s:.4,a:.4,r:.03,gn:.03,b:.03,l:1.6})}}else{if(press&&lastGas===0)snd('click');TR.crank=crankT=0}}
- else{TR.fuel=max(0,TR.fuel-(abs(TR.spd)*T.fuelPerMetre*(1+.1*UP.engine)+.035+.05*abs(gas))*ENG[TR.eng].fuel*d);TR.batt=min(100,TR.batt+1.6*d);if(TR.fuel<=0||e<=0){TR.on=false;snd('stall')}}
+ else{TR.fuel=max(0,TR.fuel-(abs(TR.spd)*T.fuelPerMetre*(1+.1*UP.engine)+.035+.05*abs(gas))*ENG[TR.eng].fuel*RIG[TR.rig].fuel*d);TR.batt=min(100,TR.batt+1.6*d);if(TR.fuel<=0||e<=0){TR.on=false;snd('stall')}}
  if(TR.lights&&!TR.on&&TR.batt>5)TR.batt=max(5,TR.batt-(.32+(TR.search.on?.25:0))*d); // the last 5 % is kept for starting
  if(miss>0)miss-=d;else if(TR.on&&e<30&&rnd()<d*(1.1+(30-e)*.07)){miss=.12+rnd()*.35;snd('miss')}
  if(TR.fire>0){TR.fire=min(1,TR.fire+d*.07);if(e>0)hurt('engine',d*(.5+TR.fire*.9));if(TR.fire>.6){hurt('bonnet',d*1.5);hurt('glass',d*1.2)}}
  const s=TR.spd,rev=gas*s<0&&abs(s)>.7;brk=0;acts=WH.reduce((a,w)=>a+(P_[w.k]>0),0);const wv=(WH[2].sp+WH[3].sp)/2*(acts>3?1:0);
- gears(GEAR,d,press&&!rev&&miss<=0?gas:0,s,wv,TR.on,(1+.24*UP.engine)*ENG[TR.eng].pull*(e<45?.72:1)*T.mass/(T.mass+LOAD.m),(1+.12*UP.engine)*ENG[TR.eng].top);drv=GEAR.out;TR.gear=GEAR.g;
+ gears(GEAR,d,press&&!rev&&miss<=0?gas:0,s,wv,TR.on,(1+.24*UP.engine)*ENG[TR.eng].pull*RIG[TR.rig].pull*(e<45?.72:1)*T.mass/(T.mass+LOAD.m),(1+.12*UP.engine)*ENG[TR.eng].top*RIG[TR.rig].top);drv=GEAR.out;TR.gear=GEAR.g;
  if(press&&rev)brk=BRAKE*abs(gas);else if(!press){const winching=W.st==='fixed'&&W.reeling>0&&!W.anchor?.log;if(!winching&&abs(s)<.9)brk=BRAKE}
  // people and cargo in the bed, plates and cans weigh something and sit where they sit
- {let m=0,x=0,z=0;const add=(k,a,b)=>{m+=k;x+=k*a;z+=k*b};for(const p of G.P)if(p.on&&p.mode==='seat'&&p.seat>=0){const q=SEATS[p.seat];add(85,q.x,q.z)}if(UP.armor)add(190*UP.armor,0,.3);if(UP.ram)add(150,0,-3.4);if(UP.mount)add(70,0,1.6);if(ENG[TR.eng].m>0)add(ENG[TR.eng].m,0,-2.2);if(TR.cargo)TR.cargo.forEach((c,i)=>{if(c)add(c.k==='can'?4+c.L*.75:c.k==='engine'?110:c.ob?.K.m||8,-.78+(i%4)*.52,i<4?4.12:4.86)});add(TR.fuel*.85,-.8,1.75);if(TR.load>0)add(TR.load,0,3.4);LOAD.m=m;if(m>0)LOAD.p.set(x/m,.82,z/m)}
+ {let m=0,x=0,z=0;const add=(k,a,b)=>{m+=k;x+=k*a;z+=k*b};for(const p of G.P)if(p.on&&p.mode==='seat'&&p.seat>=0){const q=SEATS[p.seat];add(85,q.x,q.z)}if(UP.armor)add(190*UP.armor,0,.3);if(UP.ram)add(150,0,-3.4);if(UP.mount)add(70,0,1.6);{const m=ENG[TR.eng].m+RIG[TR.rig].m;if(m>0)add(m,0,-.6)}if(TR.cargo)TR.cargo.forEach((c,i)=>{if(c)add(c.k==='can'?4+c.L*.75:c.k==='engine'?110:c.ob?.K.m||8,-.78+(i%4)*.52,i<4?4.12:4.86)});add(TR.fuel*.85,-.8,1.75);if(TR.load>0)add(TR.load,0,3.4);LOAD.m=m;if(m>0)LOAD.p.set(x/m,.82,z/m)}
  if(press&&sign(gas)!==lastGas&&lastGas&&TR.mudded>.05){TR.mudded=max(0,TR.mudded-.45);if(TR.mudded<.35)grace=8} // rocking back and forth works it loose, then there are a few seconds to drive out
  grace-=d;
  if(press)lastGas=sign(gas);else if(abs(s)<.05)lastGas=0;
- const m=mudIn/4;if(m>0){const slow=1-smooth(4,9,abs(s));if(drv)TR.mudded=min(1,TR.mudded+d*(UP.tyres?.12:.36)*m*slow*abs(gas)*(grace>0?.06:1));TR.mudded=max(0,TR.mudded-d*((W.tension>4000?.35:0)+(1-slow)*.5))}else TR.mudded=max(0,TR.mudded-d*.9);
+ const m=mudIn/4;if(m>0){const slow=1-smooth(4,9,abs(s));if(drv)TR.mudded=min(1,TR.mudded+d*(UP.tyres?.12:.36)*RIG[TR.rig].mud*m*slow*abs(gas)*(grace>0?.06:1));TR.mudded=max(0,TR.mudded-d*((W.tension>4000?.35:0)+(1-slow)*.5))}else TR.mudded=max(0,TR.mudded-d*.9);
  for(const w of WH)if(P_[w.k]>0&&P_[w.k]<22&&abs(s)>5)hurt(w.k,d*abs(s)*.28);
  TR.rpm+=((TR.on?clamp(GEAR.r,.14,1)*(miss>0?.4:1):TR.crank?.08:0)-TR.rpm)*ease(12,d);
  TR.heat+=((TR.on?.42+.2*abs(gas):.1)+(1-e/100)*.28+TR.fire*.3-TR.heat)*ease(.3,d);
@@ -181,7 +183,7 @@ export function stepTruck(d){d=min(d,.1);if(!(d>0))return;systems(d);const busy=
 const place=()=>{g.quaternion.copy(TR.q);g.position.copy(COM).applyQuaternion(TR.q).negate().add(TR.p);g.updateMatrix();g.updateMatrixWorld(false);if(TR.g.children.length)U.cab.value.copy(g.matrixWorld).invert()};
 export function resetTruck(s=0,o={}){if(o.up)for(const k in UP)setUp(k,o.up[k]||0);if(!o.keep){for(const k of PARTS)P_[k]=100;TR.fire=0;TR.fuel=o.fuel??30;TR.batt=o.batt??100;TR.lights=true;undent();for(const l of TR.loose)l.g.visible=false;TR.loose.length=0;for(const w of wheels)w.g.visible=true;for(const k in deb)deb[k].on=deb[k].g.visible=false;winchStow();W.fuse=o.fuse??s>LOG_S;if(log.g)resetLog();TR.search.on=false;TR.search.yaw=0;CHAR.value=0;const sn=s>=668&&s<1010;DIRT.snow.value=sn?.6:0;DIRT.a.value=.5}
  TR.on=false;TR.mudded=TR.crank=TR.rpm=crankT=miss=tip=grace=steerA=lastGas=0;TR.gas=TR.steer=0;TR.hand=false;TR.door[0]=TR.door[1]=TR.doorA[0]=TR.doorA[1]=0;TR.v.set(0,0,0);TR.w.set(0,0,0);TR.acc.set(0,0,0);TR.heat=.1;
- const x=roadX(WD.START===undefined?max(0,s):s),y=roadYaw(s),z=-s,f=(k,q)=>ground(x-sin(y)*k,z-cos(y)*k),a=f(2.3),b=f(-3.3);TR.q.setFromEuler(new V.Euler(atan2(a-b,5.6),y,0,'YXZ'));TR.p.set(x,lerp(a,b,.41)+.02,z).add(t1.copy(COM).applyQuaternion(TR.q));quiet=true;wake();GEAR.g=1;GEAR.r=.16;GEAR.t=0;for(const q of WH){q.L=FREE-.1;q.sp=q.a=q.ln=0;q.R=RAD}for(let i=0;i<50;i++)stepTruck(1/40);quiet=false;TR.asleep=true;TR.spd=0}
+ const x=o.at?o.at.x:roadX(WD.START===undefined?max(0,s):s),y=o.at?o.at.yaw:roadYaw(s),z=o.at?o.at.z:-s,f=(k,q)=>ground(x-sin(y)*k,z-cos(y)*k),a=f(2.3),b=f(-3.3);TR.q.setFromEuler(new V.Euler(atan2(a-b,5.6),y,0,'YXZ'));TR.p.set(x,lerp(a,b,.41)+.02,z).add(t1.copy(COM).applyQuaternion(TR.q));quiet=true;wake();GEAR.g=1;GEAR.r=.16;GEAR.t=0;for(const q of WH){q.L=FREE-.1;q.sp=q.a=q.ln=0;q.R=RAD}for(let i=0;i<50;i++)stepTruck(1/40);quiet=false;TR.asleep=true;TR.spd=0}
 // ---- winch ----
 const dw=v3(),hookOf=(a,o)=>{if(a.log){const c=cos(log.r),s=sin(log.r);return o.set(log.x+c*a.o,ground(log.x+c*a.o,log.z-s*a.o)+.45,log.z-s*a.o)}return o.set(a.x,a.y,a.z)};
 export function winchTake(p){W.st='carried';W.by=p;W.anchor=null;W.tension=0;toWorld(DRUM,W.end);W.len=.5;snd('hook')}
@@ -258,11 +260,26 @@ const upM={};export const STAT={};
  dashL=new V.PointLight('#e8b070',0,2.6,1.6);dashL.position.set(.05,1.72,-.4);g.add(dashL)}
 TR.setEngine=k=>{TR.eng=ENG[k]?k:'old';setUp('engine',UP.engine)};
 /** paint 0 green 1 sand 2 black 3 raider red 4 rescue white. front, back: 0 none 1 twin stripes 2 reflective bars 3 chevrons 4 teeth */
-const PNT=['#1e6f60','#8f7a4c','#141516','#6a1d14','#b9bdb8'];TR.setLook=o=>{Object.assign(TR.look,o);const c=new V.Color(PNT[TR.look.paint]||PNT[0]);paintwork.u.uPw.value.set(c.r,c.g,c.b,TR.look.paint?1:0);paintwork.u.uSt.value.set(TR.look.front,TR.look.back)};
+const PNT=['#1e6f60','#8f7a4c','#141516','#6a1d14','#b9bdb8'];TR.setLook=o=>{Object.assign(TR.look,o);coat(paintwork,TR.rig,TR.look)};
+function coat(m,rig,l){const q=l.paint?PNT[l.paint]:RIG[rig].col,c=new V.Color(q||PNT[0]);m.u.uPw.value.set(c.r,c.g,c.b,q?1:0);m.u.uSt.value.set(l.front||0,l.back||0)}
+/** change which truck this is. The other two exist as body kits on the same frame */
+TR.setRig=k=>{TR.rig=RIG[k]?k:'hauler';for(const n of['runner','breaker'])for(const m of upM[n])m.visible=n===TR.rig;setUp('tank',UP.tank);TR.setLook({});for(const n in deb)for(const q of deb[n].g.children)q.visible=q.of.visible};
+// ---- the trucks parked along the road, waiting for someone to take them ----
+export const PARKED=[];const idle={g:new V.Group(),kit:{},own:null,at:null};
+{const own=idle.own=coachMat({atlas:ATLAS,seed:[3.1,1.7,.4],rust:.1}),gl=glassMat(own.u.uEm),ups=new Set(Object.values(upM).flat()),cp=(src,par)=>{const o=new V.Group();o.position.copy(src.position);o.rotation.copy(src.rotation);o.scale.copy(src.scale);par.add(o);for(const m of src.children){if(m.isMesh&&!m.isInstancedMesh){let kit=null;for(const n of['runner','breaker'])if(upM[n].includes(m))kit=n;if(ups.has(m)&&!kit||m===crack||m.material!==paintwork&&m.material!==paintwork.glass)continue;let geo=m.geometry;if(dentable.includes(m)){const q=new V.BufferGeometry();for(const a in geo.attributes)q.setAttribute(a,a==='position'||a==='normal'?geo.attributes[a].clone():geo.attributes[a]);q.setIndex(geo.index);q.boundingSphere=geo.boundingSphere;geo=q}
+  const c=new V.Mesh(geo,m.material===paintwork?own:gl);c.position.copy(m.position);c.rotation.copy(m.rotation);c.scale.copy(m.scale);c.castShadow=m.castShadow;c.receiveShadow=true;c.renderOrder=m.renderOrder;o.add(c);if(kit){(idle.kit[kit]??=[]).push(c)}}else if(m.isGroup)cp(m,o)}return o};
+ for(const q of[bodyG,cabG,engG,glassG,bonG,...doorG,...axles])cp(q,idle.g);WH.forEach((w,i)=>{const o=cp(wheels[i].g,idle.g);o.position.set(w.x,RAD,w.z)});idle.g.visible=false;scene.add(idle.g)}
+const lie=(x,z,y,o)=>{const f=k=>ground(x-sin(y)*k,z-cos(y)*k),a=f(2.3),b=f(-3.3);o.q.setFromEuler(new V.Euler(atan2(a-b,5.6),y,0,'YXZ'));o.p.set(x,lerp(a,b,.41)+.02,z)};
+export function parkRig(k,x,z,yaw,look={paint:0,front:0,back:0}){const o={k,x,z,yaw,look,c:[]};for(const e of[-2.9,-1.3,.4,2.1,3.8,4.7])o.c.push(WD.circ(x+sin(yaw)*e,z+cos(yaw)*e,1.15,{tk:0}));PARKED.push(o);idle.at=null;return o}
+export function clearRigs(){for(const o of PARKED)for(const c of o.c)c.off=true;PARKED.length=0;idle.at=null}
+let idT=0;const E9={q:new V.Quaternion(),p:v3()};
+export function showRigs(d){if((idT-=d)>0&&idle.at)return;idT=.5;let b=null,bd=190;for(const o of PARKED){let e=1e9;for(const p of G.P)if(p.on)e=min(e,hypot(p.x-o.x,p.z-o.z));e=min(e,hypot(TR.p.x-o.x,TR.p.z-o.z));if(e<bd){bd=e;b=o}}idle.g.visible=!!b;if(!b||b===idle.at)return;idle.at=b;lie(b.x,b.z,b.yaw,E9);idle.g.position.copy(E9.p);idle.g.quaternion.copy(E9.q);for(const n in idle.kit)for(const m of idle.kit[n])m.visible=n===b.k;coat(idle.own,b.k,b.look)}
+/** take the parked truck and leave this one where it stands */
+export function swapRig(o){const at=wl(0,0,0,v3()),yaw=TR.yaw,k=TR.rig,look={...TR.look};if(W.st!=='stow')winchStow();for(const c of o.c)c.off=true;PARKED.splice(PARKED.indexOf(o),1);undent();TR.setRig(o.k);TR.setLook(o.look);resetTruck(0,{keep:true,at:o});for(const n of PARTS)TR.fix?.(n,85);TR.fire=0;TR.fuel=min(TR.fuel,TR.tank);parkRig(k,at.x,at.z,yaw,look)};
 // ---- upgrades: k = armor engine tyres tank ram mount lights ----
 export function setUp(k,level=1){if(!(k in UP))return;const l=UP[k]=clamp(level|0,0,UPMAX[k]),on=(n,v)=>{for(const m of upM[n]||[])m.visible=v};wake();
  if(k==='armor'){on('armor1',l>0);on('armor2',l>1)}else if(k==='engine'){on('engine1',l===1);on('engine2',l>1||TR.eng==='v8')}else if(k==='tyres'){for(const w of wheels)w.s.geometry=wheelM[l];for(const o of looseG)o.children[0].geometry=wheelM[l]}
- else if(k==='tank'){on('tank1',l>0);TR.tank=l?150:100;TR.fuel=min(TR.fuel,TR.tank)}else if(k==='ram'){on('ram1',l>0);TR.z0=l?-3.98:-3.62}else on(k+'1',l>0);
+ else if(k==='tank'){on('tank1',l>0);TR.tank=RIG[TR.rig].tank+(l?50:0);TR.fuel=min(TR.fuel,TR.tank)}else if(k==='ram'){on('ram1',l>0);TR.z0=l?-3.98:-3.62}else on(k+'1',l>0);
  for(const n in deb)for(const q of deb[n].g.children)q.visible=q.of.visible}
 const RS=22,RN=6;{const geo=new V.BufferGeometry(),I=[];ropeP=new Float32Array((RS+1)*RN*3);const N=new Float32Array(ropeP.length),uv=new Float32Array((RS+1)*RN*2);for(let i=0;i<=RS;i++)for(let j=0;j<RN;j++){const a=j/RN*PI*2;N.set([0,cos(a),sin(a)],(i*RN+j)*3);uv.set([j/RN,i*3],(i*RN+j)*2);if(i<RS){const b=i*RN+j,c=i*RN+(j+1)%RN;I.push(b,b+RN,c,c,b+RN,c+RN)}}geo.setAttribute('position',new V.BufferAttribute(ropeP,3));geo.setAttribute('normal',new V.BufferAttribute(N,3));geo.setAttribute('uv',new V.BufferAttribute(uv,2));geo.setIndex(I);ropeM=new V.Mesh(geo,new V.MeshStandardMaterial({color:'#8a7a5c',roughness:.8,side:V.DoubleSide}));ropeM.frustumCulled=false;ropeM.castShadow=true;ropeM.visible=false;scene.add(ropeM)}
 g.add(bodyG,cabG,engG,glassG,bonG);
