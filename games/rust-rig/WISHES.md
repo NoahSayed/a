@@ -1,0 +1,42 @@
+# What the owner wants (keep this up to date, every time)
+
+Newest first inside each part. If two lines disagree, the newer one wins.
+
+## How to work
+- Write down every wish here, every time.
+- Commit and push to GitHub after every step (branches `rust-rig` and the session branch). Nothing may exist only on the machine.
+- Stop at about 80% of the usage limit: stop agents, close what was started, push everything. Claude cannot see the meter, so the owner says when.
+- Make a plan first. Sonnet agents for ordinary parts, Opus agents for the main things.
+- Test what is made, and show it when it is done. Reply short and plain.
+- Web version first for testing, later a real app (Godot, .exe, Play Store). Keep parts portable.
+- Deterministic game code. AI in the game only if really needed.
+
+## Style
+- NEW: realistic but cartoonish, a unique look with its own world, in the spirit of One Piece's world: bold chunky shapes, exaggerated proportions, strong silhouettes, rich colours, every place and thing with its own character. Original designs only, no names or characters from it.
+- NEW: real geometry with separate modelled parts for each thing, not boxes with a texture.
+- NEW: horror characters stay properly good and scary.
+- NEW: proper lighting.
+- Weather: sandstorm, rain, snow, fog, lightning, wind. Bad weather cuts how far players, monsters and raiders see.
+- Big, good explosions. Fire, light, air, surfaces.
+- Grounded people: no silly "flesh parts".
+
+## Hallucinations
+- NEW: only after you have been bitten. Not bitten: you always see normally.
+- NEW: antidotes to find that cure it.
+- The radiation meter only reacts to real monsters and hot spots.
+
+## Physics and movement
+- NEW: real physics and real driving physics.
+- NEW: no overlapping: hands, arms and legs must not pass through things or each other.
+- Ragdolls, body jerk, breakable objects, breakable truck (like RV There Yet?), winch.
+- Animations for getting in and out, changing seats, being dragged out.
+
+## Game
+- 1 to 4 people on one split screen, controllers, easy aim. PC first.
+- Road trip: desert, dense forest, snow, cities. Petrol pumps, buildings, garages.
+- Scary monsters, jump scares that scare and need a button to escape, several kinds.
+- Raiders and mutants: roadblocks and checkpoints, chases, they try to raid you. Take, ride and loot their cars.
+- Loot, guns, more guns, petrol transfer, health, crafting, keeping things, upgrades at garages, repairs and tyres. Lots to interact with.
+- Clear, simple wording in the game.
+- Vibe: Mad Max, Dying Light, Phasmophobia, friend slop, Machine Party. Fun first, maybe sell later.
+- Did not like: boring minigames, copies of other games.
