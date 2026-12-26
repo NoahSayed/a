@@ -63,7 +63,7 @@ function plants(){
  const rk=new V.IcosahedronGeometry(1,2),q=rk.attributes.position;for(let i=0;i<q.count;i++){const x=q.getX(i),y=q.getY(i),z=q.getZ(i),k=.72+.55*fbm(x*1.7+9,y*1.7+z*1.3+4,3);q.setXYZ(i,x*k,y*k*.72,z*k)}rk.computeVertexNormals();const rock=projUV(rk);
  const tuft=[];for(let i=0;i<4;i++)tuft.push(new V.PlaneGeometry(.9,.62).translate(0,.28,0).rotateY(i*.8));const grass=cards(tuft);
  const A=[],B=[],D=[],K=[],GR=[],GD=[],GS=[];
- for(let i=0;i<1500;i++){const s=318+R()*730,x=roadX(s)+(R()-.5)*142;if(!clear(x,s,7.2))continue;if(s>700&&R()<.62)continue;if(s<345&&R()<.6)continue;const o={x,s,k:.65+R()*.65,r:R()*6.3,d:.2};if([...A,...B].slice(-200).some(e=>hypot(e.x-x,e.s-s)<2.1))continue;(s+R()*50>690?B:A).push(o);circ(x,-s,.26*o.k+.06)}
+ for(let i=0;i<2300;i++){const s=318+R()*730,x=roadX(s)+(R()-.5)*142;if(!clear(x,s,7.2))continue;if(s>700&&R()<.62)continue;if(s<345&&R()<.6)continue;const o={x,s,k:.65+R()*.65,r:R()*6.3,d:.2};if([...A,...B].slice(-400).some(e=>hypot(e.x-x,e.s-s)<2.1))continue;(s+R()*50>690?B:A).push(o);circ(x,-s,.26*o.k+.06)}
  for(let i=0;i<150;i++){const s=R()*700-20,x=roadX(max(0,s))+(R()-.5)*100;if(clear(x,s,7)&&s!==0){const o={x,s,k:.6+R()*.6,r:R()*6};D.push(o);o.c=circ(x,-s,.16,{tall:false,brk:{kind:'tree',hp:1,o,truck:true}})}}
  for(let i=0;i<560;i++){const s=R()*1080-50,x=roadX(max(0,s))+(R()-.5)*150;if(!clear(x,s,6.4))continue;const k=.2+R()*R()*2.1;K.push({x,s,k,r:R()*6,d:k*.25,rx:R()});if(k>.7)circ(x,-s,k*.75,{tall:k>1.7})}
  for(let i=0;i<5200;i++){const s=R()*1040-30,x=roadX(max(0,s))+(R()-.5)*(R()<.6?44:120);if(!clear(x,s,4.9))continue;const o={x,s,k:.55+R()*.9,r:R()*6};if(s+R()*30<345){if(R()<.4)GD.push(o)}else if(s+R()*40<690)GR.push(o);else if(R()<.25)GS.push(o)}

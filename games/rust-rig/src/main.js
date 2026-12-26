@@ -1,5 +1,5 @@
 import {V,G,T,sin,cos,hypot,min,max,abs,floor,clamp,lerp,ease,PI} from './core.js';
-import {buildWorld,root,FIRES,LAMPS,roadX,ground,BLD,HOT,log,gate,route,CHECK,items as _} from './world.js';
+import {buildWorld,root,FIRES,LAMPS,roadX,ground,BLD,HOT,log,gate,route,CHECK} from './world.js';
 import {scene,Q,ren,U,sizeLook,setQuality,drawViews,mood,useLamps,drawFires,flashL,moon,puff,burst,DUST} from './look.js';
 import {TR,W,stepTruck,drawTruck,stepLog} from './truck.js';
 import {P,makePlayer,stepPlayer,posePlayer,stepMeter,resetPlayer,itemsInit,items,live,inCab,hurt,knock,seated} from './players.js';
