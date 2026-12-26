@@ -9,6 +9,7 @@ Newest first inside each part. If two lines disagree, the newer one wins.
 - When the usage resets, start again by itself and keep building until 80%, over and over. Check the usage automatically if there is any way (a hook or similar).
 - Make a plan first. Sonnet agents for ordinary parts, Opus agents for the main things.
 - Test what is made, and show it when it is done. Reply short and plain.
+- Keep building without being asked again, and update the game link when a version is done and tested.
 - Web version first for testing, later a real app (Godot, .exe, Play Store). Keep parts portable.
 - Deterministic game code. AI in the game only if really needed.
 
