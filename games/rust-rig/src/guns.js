@@ -5,7 +5,7 @@
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {V,sin,cos,PI,max,min,abs,floor,hypot,clamp,lerp,smooth,rng,rnd} from './core.js';
 
-export const COL={STEEL:'#5b626b',DARK:'#2b2e34',BLUE:'#33425a',BRIGHT:'#a4aab0',BRASS:'#b58a35',RUST:'#7a4122',WOOD:'#74451f',WOOD2:'#4a2a12',RED:'#b02a1b',OLIVE:'#4b5429',TAPE:'#b9a77c',BLACK:'#17171a',CLOTH:'#d3c298',YEL:'#f0b41c',WHITE:'#e9e6da',GREEN:'#3f9b46',COPPER:'#9a5630'};
+export const COL={STEEL:'#5b626b',DARK:'#2b2e34',BLUE:'#373c45',BRIGHT:'#a4aab0',BRASS:'#b58a35',RUST:'#7a4122',WOOD:'#74451f',WOOD2:'#4a2a12',RED:'#b02a1b',OLIVE:'#4b5429',TAPE:'#b9a77c',BLACK:'#17171a',CLOTH:'#d3c298',YEL:'#f0b41c',WHITE:'#e9e6da',GREEN:'#3f9b46',COPPER:'#9a5630'};
 const {STEEL,DARK,BLUE,BRIGHT,BRASS,RUST,WOOD,WOOD2,RED,OLIVE,TAPE,BLACK,CLOTH,YEL,WHITE,COPPER}=COL;
 
 // ---- surface pictures: red light and dark, green gloss and wear, blue and alpha the slope ----

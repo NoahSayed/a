@@ -82,7 +82,7 @@ float rdX(float s){float x=clamp((s-rR.x)*rR.y,0.,rR.z-1.01);int i=int(x);return
 float band(float a,float b,float e,float s){return smoothstep(a-e,a+e,s)*(1.-smoothstep(b-e,b+e,s));}`)
  .replace('#include <map_fragment>',`float s=-vP.z,dist=length(vViewPosition);vec4 n0=texture2D(tN,vP.xz*.011),n1=texture2D(tN,vP.xz*.09),n2=texture2D(tN,vP.xz*.47),n3=texture2D(tN,vP.xz*1.9);
 float f=smoothstep(325.,365.,s+(n0.r-.5)*50.),w=smoothstep(650.,695.,s+(n0.g-.5)*60.)*(1.-smoothstep(985.,1030.,s+(n0.g-.5)*40.)),ct=smoothstep(990.,1030.,s+(n0.r-.5)*30.);f*=1.-ct;
-float ox=vP.x-rdX(s),ax=abs(ox),rd=ax+((n1.r-.5)*1.5+(n2.g-.5)*.5)*(1.-ct),road=1.-smoothstep(3.7,4.4,rd),edge=smoothstep(3.2,4.4,rd)*(1.-smoothstep(4.6,6.5,rd));road=mix(road,1.,ct*(1.-smoothstep(5.,6.,ax)));
+float ox=vP.x-rdX(s),ax=abs(ox),rd=ax+((n1.r-.5)*.55+(n2.g-.5)*.5+(n3.b-.5)*.3)*(1.-ct),road=1.-smoothstep(3.5,4.7,rd),edge=smoothstep(3.2,4.4,rd)*(1.-smoothstep(4.6,6.5,rd));road=mix(road,1.,ct*(1.-smoothstep(5.,6.,ax)));
 float steep=1.-smoothstep(.78,.93,normalize(vN).y+(n1.g-.5)*.12),rut=exp(-pow((ax-1.05)*2.6,2.));
 float mud=max(band(392.,408.,2.,s),band(556.,570.,2.,s)),ice=band(736.,784.,4.,s);
 // how much of each layer: sand gravel moss snow asphalt cracked
@@ -95,7 +95,7 @@ vec2 p=vP.xz*.42;p+=(n1.rg-.5)*.03;vec2 dx=dFdx(vP.xz)*.42,dy=dFdy(vP.xz)*.42;
 vec4 A=textureGrad(tA,vec3(p,float(a)),dx,dy),An=textureGrad(tB,vec3(p,float(a)),dx,dy);
 // further off a second, larger scale hides the repeat
 float far=smoothstep(7.,30.,dist);if(far>.02){vec2 q=vP.zx*.097;A=mix(A,textureGrad(tA,vec3(q,float(a)),dx.yx*.23,dy.yx*.23),far*.65);}
-if(wb>.03){vec4 B=textureGrad(tA,vec3(p,float(b)),dx,dy),Bn=textureGrad(tB,vec3(p,float(b)),dx,dy);float ka=wa+A.a*.7,kb=wb+B.a*.7,t=max(ka,kb)-.16,x=max(ka-t,0.),y=max(kb-t,0.);float k=y/(x+y);A=mix(A,B,k);An=mix(An,Bn,k);}
+if(wb>.03){vec4 B=textureGrad(tA,vec3(p,float(b)),dx,dy),Bn=textureGrad(tB,vec3(p,float(b)),dx,dy);float ka=wa+A.a*.7,kb=wb+B.a*.7,t=max(ka,kb)-mix(.16,.42,edge),x=max(ka-t,0.),y=max(kb-t,0.);float k=y/(x+y);A=mix(A,B,k);An=mix(An,Bn,k);}
 vec3 c=A.rgb;float h=A.a;vec2 g=An.xy*2.-1.;g*=mix(.62,.3,smoothstep(3.,16.,dist))/(1.+1.9*length(g));gR=An.z;c*=.72+.56*n0.r*.5+.28*n1.r;c=mix(c,c*vec3(1.08,.97,.86),n0.a*.5);
 // wind ripples on open sand and drifted snow, long and soft
 float rk=(1.-road)*(1.-steep)*(W[0]>.4||W[3]>.4?1.:0.)*smoothstep(55.,12.,dist),ra=(vP.x*.5+vP.z*1.2)*mix(4.6,2.1,w)+n0.r*34.+n1.r*8.,rs=sin(ra+.6*sin(ra));g-=normalize(vec2(.5,1.2))*cos(ra+.6*sin(ra))*mix(.2,.14,w)*rk*(1.-ct)*(1.-f*(1.-w));c*=1.+rs*.07*rk;
