@@ -62,3 +62,10 @@ Newest first inside each part. If two lines disagree, the newer one wins.
 - Did not like: boring minigames, copies of other games.
 - 26 Dec, again: keep going until 80% usage, then push everything.
 - 26 Dec: after the usage reset keep going until 80% again, then push. Same after every reset.
+
+## From playing it, 26 Dec (real PC, first pictures)
+- Glowing rings with red and blue dots in front of every light (headlights, flashlight): "wtf is this, fix it". "All lights are that."
+- The driver's arms on the steering wheel are crossed in an X, lumpy like meat, torn off at the elbow: "wtf is this".
+- The lighting is messed up, hard to see: the flashlight barely lights the road, dark blotches on the sand.
+- Slid, then sat in the truck looking at the inside of a head with goggles: "I slide, now I'm out of character, wtf, fix this".
+- Use better materials: asked to look at https://www.fab.com/category/material (check each licence, the game may be sold later).

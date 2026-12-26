@@ -47,7 +47,7 @@ if(vL.x>6.5){if(tx.r<.5)discard;tx.gba=vec3(.5);}else{gc*=.36+tx.r*1.28;wr=smoot
 diffuseColor.rgb=gc;`)
   .replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(vS.y+(tx.g-.5)*.42-wr*.16+(1.-gao)*.25,.12,1.);').replace('#include <metalnessmap_fragment>','float metalnessFactor=clamp(vS.x*(.35+.65*gao),0.,1.);')
   .replace('#include <normal_fragment_maps>',`{vec3 q0=dFdx(-vViewPosition),q1=dFdy(-vViewPosition);vec2 s0=dFdx(vGu),s1=dFdy(vGu);vec3 c1=cross(q1,normal),c0=cross(normal,q0),T=c1*s0.x+c0*s1.x,B=c1*s0.y+c0*s1.y;float dt=max(dot(T,T),dot(B,B));if(dt>0.){float k=inversesqrt(dt);vec2 b=(tx.ba-.50196)*2.;normal=normalize(normal+(T*b.x+B*b.y)*k);}}`)
-  .replace('#include <emissivemap_fragment>',`totalEmissiveRadiance+=gc*(vL.y<.5?0.:vL.y<1.5?gGlow:1.7)+(gc+.012)*gFill*gao*(.55+.9*max(normal.y,0.)+1.1*pow(1.-abs(normalize(vViewPosition).z*normal.z),3.));`)
+  .replace('#include <emissivemap_fragment>',`totalEmissiveRadiance+=gc*(vL.y<.5?0.:vL.y<1.5?gGlow:1.7)+(gc+.012)*gFill*gao*(.55+.9*max(normal.y,0.)+1.1*pow(max(0.,1.-abs(normalize(vViewPosition).z*normal.z)),3.));`)
   .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=gao;reflectedLight.indirectSpecular*=gao*gao;reflectedLight.directDiffuse*=.45+.55*gao;reflectedLight.directSpecular*=.2+.8*gao;{vec3 q=reflectedLight.directDiffuse+reflectedLight.directSpecular;float l=max(q.r,max(q.g,q.b)),k=1./(1.+max(0.,l-.7)*.55);reflectedLight.directDiffuse*=k;reflectedLight.directSpecular*=k;}')};
  m.customProgramCacheKey=()=>'rigguns';return m}
 export const GMAT=make(gunLight,gunGlow,.12),PMAT=make({value:.1},{value:.45},.75);

@@ -25,6 +25,8 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
   - [ ] Check hand and meter placement with the real gun models, ragdolls and raiders up close, 16 bodies at once
   - [ ] "LAST FUEL" sign text is cut off at both ends
 - [x] D. Guns and items models, explosions and breaking, sounds (nobody has listened to the sounds yet)
+- [x] Fixes from the owner's first real play (26 Dec): invalid pixels at the rim of every light beam (glowing rings), crossed lumpy driver arms (now sleeves, upper arms and own legs), never see from inside a head, brighter road, steadier flashlight
+- [ ] Better materials for road, sand, cloth, metal: owner pointed at Fab; licence must allow use inside a game that is sold
 - [ ] FIRST after the reset: make the city fairer for four players (test trip: three of four down within 40 s around s=1240)
 - [ ] E. Join all four, simulated trips for 1 to 4 players, fix, tune difficulty
 - [ ] F. Lighting pass over the whole trip: readable nights, warm and cold light, shadows, light shafts, speed on a normal PC

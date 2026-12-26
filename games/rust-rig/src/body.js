@@ -554,14 +554,18 @@ export const warmBodies=()=>{let t=0;for(const k in KD)if(k!=='human')t+=buildKi
 // ---------------------------------------------------------------- first person hand
 const FPG={};
 function fpGeo(side){if(FPG[side])return FPG[side];PR=[];const q=(x,y,z)=>[x*side,y,-z],C=(a,b,ra,rb,o)=>cap(q(...a),q(...b),ra,rb,o),fy=[.031,.0105,-.0095,-.0285];
+ const up=side===2;if(up)cap([0,0,0],[0,0,-.27],.06,.078,{k:.006,mat:CLOTH});else{
  for(let i=0;i<4;i++){const y=fy[i],w=[.96,1.03,1,.86][i],t=i===3?.004:0;C([.024,-.006+y*.3,.056],[.035-t*.5,y,-.012+t],.0155,.0125,{k:.014,mat:DARK});C([.035-t*.5,y,-.012+t],[.014,y-.001,-.039*w],.0108*w,.0101*w,{k:.007,mat:DARK});C([.014,y-.001,-.039*w],[-.019,y-.002,-.032*w],.0099*w,.009*w,{k:.003,mat:i===0?SKIN:SKIN});C([-.019,y-.002,-.032*w],[-.0265,y-.003,-.008],.0088*w,.0075*w,{k:.003,mat:NAIL})}
  C([.022,.012,.045],[.007,.034,.036],.017,.0135,{k:.012,mat:DARK});C([.007,.034,.036],[-.016,.042,.02],.012,.0105,{k:.005,mat:SKIN});C([-.016,.042,.02],[-.027,.041,-.004],.0104,.0082,{k:.003,mat:NAIL});
  C([.03,-.004,.02],[.026,-.006,.05],1,1,{s:[.02,.034,.03],k:.012,mat:DARK});C([.025,-.008,.055],[.028,-.022,.1],.027,.027,{s:[.85,1.1,1],k:.012,mat:DARK});
  C([.028,-.02,.093],[.0285,-.0235,.108],.04,.041,{k:.004,mat:STRAP});C([.029,-.026,.115],[.05,-.115,.44],.046,.062,{k:.006,mat:CLOTH});
- DISP=(x,y,z,d)=>abs(d)>.03?d:z>.1?d-.02*(abs(n3(x*15,y*15,z*34)-.5)*2-.3)*smooth(.1,.14,z):d-(n3(x*70,y*70,z*70)-.5)*.0025;
+ }
+ DISP=(x,y,z,d)=>abs(d)>.03?d:up?d-.005*sin(z*58+n3(x*9,y*9,z*9)*7):z>.1?d-.0045*sin(z*62+n3(x*9,y*9,z*9)*7)*smooth(.12,.17,z)*(1-.5*smooth(.2,.34,z)):d-(n3(x*70,y*70,z*70)-.5)*.0025;
  const skin=lin(KD.human.skin),out={n:0,p:[],nr:[],c:[],c2:[],mt:[],uv:[],w:[],b:[],i:[]},paint=(o,x,y,z,mat,ao)=>{const a=n3(x*40,y*40,z*40),b=n3(x*110,y*110,z*110);let c=skin,cl=0,r=.55,t=0;if(mat===DARK){c=[.032,.027,.022];cl=.8;r=.75}else if(mat===CLOTH){c=[0,0,0];cl=1;r=.87;t=.27}else if(mat===STRAP){c=[0,0,0];cl=1;r=.9;t=.14}else if(mat===NAIL)c=skin.map((v,i)=>v*[.86,.78,.72][i]);const g=(.6+.65*a)*(mat===SKIN||mat===NAIL?lerp(1,.45,smooth(.55,.8,b)):1)*ao;c=c.map(v=>v*g);t*=g;o.c.push(...c);o.c2.push(...c,-.06);o.mt.push(cl,r,0,t);o.uv.push(0,0)};
- net(axis(-.115,.125,()=>.0066),axis(-.2,.075,y=>y<-.055?.013:.0064),axis(-.062,.47,z=>z<.075?.0066:z<.12?.01:.022),()=>true,out,paint,.01,.02);DISP=null;
+ if(up)net(axis(-.1,.1,()=>.012),axis(-.1,.1,()=>.012),axis(-.08,.37,()=>.014),()=>true,out,paint,.01,.02);else net(axis(-.115,.125,()=>.0066),axis(-.2,.075,y=>y<-.055?.013:.0064),axis(-.062,.52,z=>z<.075?.0066:z<.12?.01:.022),()=>true,out,paint,.01,.02);DISP=null;
  const g=new V.BufferGeometry();for(const[k,a,n]of[['position','p',3],['normal','nr',3],['color','c',3],['aOver','c2',4],['aMt','mt',4],['uv','uv',2]])g.setAttribute(k,new V.BufferAttribute(new Float32Array(out[a]),n));g.setIndex(out.i);return FPG[side]=g}
+/** upper arm in its sleeve: elbow at the origin, shoulder towards +z */
+export const fpUpper=(tint=0)=>{const m=new V.Mesh(fpGeo(2),matFor('human',(tint|0)%4));m.castShadow=false;m.receiveShadow=true;m.frustumCulled=false;return m};
 /** closed fist round a vertical handle at the origin, sleeve towards +z. side -1 left, 1 right */
 export function fpHand(side=1,tint=0){const g=new V.Group(),m=new V.Mesh(fpGeo(side<0?-1:1),matFor('human',(tint|0)%4));m.castShadow=false;m.receiveShadow=true;m.frustumCulled=false;g.add(m);return g}
 
