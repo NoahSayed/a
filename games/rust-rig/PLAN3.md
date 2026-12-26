@@ -33,9 +33,10 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
   - Phasmophobia: hunts with warning signs (lights flicker, breath, meter), clues that tell you what is near, long quiet stretches, lights and doors that act on their own
   - Fallout: irradiated places with a kind of mutant each, big mutants with weapons, glowing ones that leak radiation, bloated animals, notes and small stories in places, junk crafting
   - The six new kinds are described in `MONSTERS.md`: Lantern, Caller, Roofer, Hauler, Strays, Digger
-- [ ] J. Movement: jump, slide, vault, climb, kick, pick up and throw loose things. Loose things as real bodies that never overlap (`objects.js`)
+- [x] J. Movement: jump, slide, vault, climb, kick, carry and throw 286 loose things (`objects.js`)
+  - [ ] Monsters and raiders should use the height a player stands at; two climbs that fail (29.6, 289 and 34.3, -159.4)
 - [x] K. Light: real flashlight and headlight beams, darker night, everyone sees less
-  - [ ] Cars that players drive need their own light on the road (after the movement work is joined)
+  - [x] Cars that players drive light the road
 - [x] L. Paper map of the road in the bag
   - [ ] Proofread all wording once more at the end
 - [ ] M. Fixing cars, not only the truck
