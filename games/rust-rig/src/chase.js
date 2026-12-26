@@ -28,14 +28,14 @@ const NOBIG=[[-420,-330],[120,185],[455,505],[720,800],[880,925],[1600,1700]];
 /** Who comes next, from where. Called every step while the game runs. */
 export function stepChase(d,{M,RA,spawn,spawnRaider,say,TY}){stepJolt(d);if(!CH.on||G.mode!=='play'||G.over)return;const L=live(),n=L.length;if(!n||!TR.on&&!TR.spd)return;
  const s=-TR.p.z,v=TR.spd,mov=abs(v)>2.5,dir=v<-1?-1:1,riding=L.some(p=>p.seat>=0||p.mode==='car');CH.still=mov?0:CH.still+d;
- let c=0,big=0,rf=0;for(const m of M){if(m.s==='off'||m.s==='dead')continue;if(m.ch){const back=(-m.z-s)*dir;if(back<-62){m.b?.show(false);if(m.b)m.b.by=null;m.b=null;m.s='off';continue}c++;
+ let c=0,big=0,rf=0,all=0;for(const m of M){if(m.s==='off'||m.s==='dead')continue;if(m.s==='hunt'||m.s==='grab')all++;if(m.ch){const back=(-m.z-s)*dir;if(back<-62){m.b?.show(false);if(m.b)m.b.by=null;m.b=null;m.s='off';continue}c++;
    if(m.s==='idle'||m.s==='hunt'){m.s='hunt';m.gt=6;if(!m.tgt)m.goal={x:TR.p.x+TR.v.x*.5,z:TR.p.z+TR.v.z*.5}}}
   if(m.blk){big++;if(m.s==='idle'&&hypot(m.x-TR.p.x,m.z-TR.p.z)<34){m.s='hunt';m.gt=20;S.rasp?.(m.x,m.z,2)}}}
  for(const r of RA)if(r.ch&&r.s!=='dead'&&r.s!=='off'){c++;rf++;if((-r.z-s)*dir<-70){r.ch=false}}
  if(!riding)return;
  // the runners
- const cap=min(9,3+n+(G.stage>1?1:0)),lull=CH.still>9;CH.t-=d;
- if(CH.t<=0){CH.t=(mov?2.6:lull?15:5)*(n>2?.8:n>1?1:1.35)*(.7+rnd()*.6);if(c<cap&&G.hunt?.ph!=='quiet'){
+ const lull=CH.still>7,cap=min(9,3+n+(G.stage>1?1:0))-(G.stage?0:1)-(lull?2:0);CH.t-=d;
+ if(CH.t<=0){CH.t=(mov?2.8:lull?22:7)*(G.stage?1:1.3)*(n>2?.8:n>1?1:1.35)*(.7+rnd()*.6);if(c<cap&&all<cap+1&&G.hunt?.ph!=='quiet'&&G.hunt?.ph!=='attack'){
    const k=mov?1+(n>1&&rnd()<.5?1:0):1,side=rnd()<.5?-1:1,ahead=mov&&rnd()<.62;
    for(let i=0;i<k&&c+i<cap;i++)for(let q=0;q<6;q++){const e=(ahead?46+rnd()*18:-(20+rnd()*9))*dir,zs=s+e;if(zs<START+4||zs>END-14)break;
      const x=roadX(zs)+(ahead?side*(7+rnd()*7):(rnd()-.5)*9)+i*1.3,z=-zs-i*1.1;if(!clear(x,z,.4))continue;if(L.some(p=>hypot(p.x-x,p.z-z)<15))continue;

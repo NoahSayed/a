@@ -43,6 +43,7 @@ Newest first inside each part. If two lines disagree, the newer one wins.
 - Animations for getting in and out, changing seats, being dragged out.
 
 ## Game
+- NEW: haze and fog cut the view, and enemies see less in them too (monsters and raiders), not only the players.
 - NEW: search Google and go through lots of code on GitHub for references that make the game better. Learn how they do it, note where it came from, and only use what the licence allows.
 - NEW: realistic darkness, realistic rain and realistic snow. Better buildings too.
 - NEW: you can drive the raiders' cars, and they have guns fitted that you can use. More guns in general.
