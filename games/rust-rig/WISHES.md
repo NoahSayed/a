@@ -5,9 +5,9 @@ Newest first inside each part. If two lines disagree, the newer one wins.
 ## How to work
 - Write down every wish here, every time.
 - Commit and push to GitHub after every step (branches `rust-rig` and the session branch). Nothing may exist only on the machine.
-- Stop at about 80% of the usage limit: stop agents, close what was started, push everything.
-- When the usage resets, start again by itself and keep building until 80%, over and over. Check the usage automatically if there is any way (a hook or similar).
-- Always keep the list of what is left to do written down in `PLAN3.md`, and keep going down that list until 80%.
+- Stop at about 85% of the usage limit (was 80% until 26 Dec evening): stop agents, close what was started, push everything.
+- When the usage resets, start again by itself and keep building until 85%, over and over. Check the usage automatically if there is any way (a hook or similar).
+- Always keep the list of what is left to do written down in `PLAN3.md`, and keep going down that list until 85%.
 - Make a plan first. Sonnet agents for ordinary parts, Opus agents for the main things.
 - Test what is made, and show it when it is done. Reply short and plain.
 - Keep building without being asked again, and update the game link when a version is done and tested.
@@ -71,3 +71,14 @@ Newest first inside each part. If two lines disagree, the newer one wins.
 - Use better materials: asked to look at https://www.fab.com/category/material (check each licence, the game may be sold later).
 - Keep going after the reset until 80%, and keep testing: "I see so many issues bro, so many". Test by looking at the game the way a player sees it, not only by checking for errors.
 - 26 Dec: "keep going after the reset and fix everything bro okay".
+
+## 26 Dec evening, new list
+- The words: menus and the text inside the game need work (clear, simple, nice to read).
+- Controllers: throwing things, dropping them and picking them up must work well on a controller.
+- Places: loose things must stay where you leave them.
+- Really store things in the truck: put a can of petrol in it, see it there, take it out again. Remove fake ones: anything that looks like a can or loot must be real.
+- Siphoning petrol needs jugs with enough room in them. No empty jug, no petrol.
+- Better graphics, "100x better". Better AI too.
+- The driving must feel nice.
+- Add aiming down the guns.
+- Keep fixing. Stop at 85% usage, start again when it resets, until 85% again.
