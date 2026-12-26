@@ -72,7 +72,7 @@ export function sizeLook(w,h,q,k){W=w;H=h;ql=Q[q];fxLevel.k=ql.fx;PR=min(deviceP
  if(mAO.defines.N!==ql.ao&&ql.ao){mAO.defines.N=ql.ao;mAO.needsUpdate=true}for(const[k,v]of[['LENS',ql.lens],['AO',ql.ao?1:0]])if(mOut.defines[k]!==v){mOut.defines[k]=v;mOut.needsUpdate=true}}
 export function setQuality(q,spots){for(const l of spots){l.shadow.map?.dispose();l.shadow.map=null;l.shadow.mapSize.setScalar(Q[q].sh);l.shadow.needsUpdate=true}moon.castShadow=Q[q].moon>0;if(Q[q].moon){moon.shadow.map?.dispose();moon.shadow.map=null;moon.shadow.mapSize.setScalar(Q[q].moon);moon.shadow.needsUpdate=true}}
 // everything that lights smoke, rain and snow, gathered once per frame
-const v1=new V.Vector3(),v2=new V.Vector3(),v3=new V.Vector3(),v4=new V.Vector3();function gather(){let i=0;const{lp,ld,lc}=LIT;for(const l of SP){if(i>=NL-5)break;let on=l.intensity>.01;for(let o=l;o&&on;o=o.parent)on=o.visible;l.shadow.autoUpdate=on;if(!on)continue;l.getWorldPosition(v1);l.target.getWorldPosition(v2).sub(v1).normalize();lp.value[i].set(v1.x,v1.y,v1.z,l.distance||40);ld.value[i].set(v2.x,v2.y,v2.z,cos(l.angle));const k=l.intensity*.06;lc.value[i].set(l.color.r*k,l.color.g*k,l.color.b*k,lerp(cos(l.angle),1,.25+.6*l.penumbra));i++}
+const v1=new V.Vector3(),v2=new V.Vector3(),v3=new V.Vector3(),v4=new V.Vector3();function gather(){let i=0;const{lp,ld,lc}=LIT;for(const l of SP){if(i>=NL-5)break;let on=l.intensity>.01;for(let o=l;o&&on;o=o.parent)on=o.visible;l.shadow.autoUpdate=on;if(!on)continue;l.getWorldPosition(v1);l.target.getWorldPosition(v2).sub(v1).normalize();lp.value[i].set(v1.x,v1.y,v1.z,l.distance||40);ld.value[i].set(v2.x,v2.y,v2.z,cos(l.angle));const k=l.intensity*.06*(l.fk||1);lc.value[i].set(l.color.r*k,l.color.g*k,l.color.b*k,lerp(cos(l.angle),1,.25+.6*l.penumbra));i++}
  for(const l of[...pool,flashL]){if(l.intensity<.5)continue;const k=l.intensity*.045;lp.value[i].set(l.position.x,l.position.y,l.position.z,l.distance);ld.value[i].set(0,-1,0,-3);lc.value[i].set(l.color.r*k,l.color.g*k,l.color.b*k,-2);i++}for(;i<NL;i++)lp.value[i].w=0}
 let frame=0;const expo=(p)=>{for(let i=0;i<3;i++){const c=U.cover.value[i];if(p.x>c.x&&p.x<c.y&&p.z>c.z&&p.z<c.w&&p.y<U.coverY.value.getComponent(i))return 0}v1.copy(p).applyMatrix4(U.cab.value);return Math.abs(v1.x)<1.05&&v1.z>-1.35&&v1.z<1.3&&v1.y<2.55&&v1.y>.2?0:1};
 export function drawViews(views){if(!G.lookReady){ren.setRenderTarget(null);ren.setClearColor('#000',1);ren.clear();return}
@@ -83,10 +83,10 @@ export function drawViews(views){if(!G.lookReady){ren.setRenderTarget(null);ren.
  mOut.uniforms.t.value=rt.texture;mOut.uniforms.b.value=b2.texture;mOut.uniforms.b2.value=b4.texture;mOut.uniforms.px.value.set(1/w,1/h);mOut.uniforms.gr.value=G.calm?.008:.018;pass(mOut,ld);mFX.uniforms.t.value=ld.texture;mFX.uniforms.p.value.set(1/w,1/h);pass(mFX,null)}
 // ---- places and weather ----
 const C=c=>new V.Color(c),PL=[
- {fog:C('#10131c'),top:C('#050912'),hor:C('#171c29'),lum:C('#2a3448'),d:.02,hm:C('#6078a0'),hg:C('#46362a'),hi:1.7,mi:2.1,ex:1.5,sat:1.02,tint:C('#fffaf4'),lift:C('#1c222c')},
- {fog:C('#0e1517'),top:C('#050a0d'),hor:C('#111a1c'),lum:C('#222c30'),d:.033,hm:C('#587480'),hg:C('#262d20'),hi:2.1,mi:1.3,ex:1.6,sat:.9,tint:C('#f4fffb'),lift:C('#182224')},
- {fog:C('#222c38'),top:C('#0b1018'),hor:C('#263140'),lum:C('#364354'),d:.036,hm:C('#7f97b4'),hg:C('#505f70'),hi:1.45,mi:1.2,ex:1.3,sat:.88,tint:C('#f2f8ff'),lift:C('#1c242e')},
- {fog:C('#1d1917'),top:C('#0b0a0c'),hor:C('#2b211c'),lum:C('#33291f'),d:.038,hm:C('#8a8078'),hg:C('#3a3029'),hi:1.6,mi:.9,ex:1.45,sat:.92,tint:C('#fff6ec'),lift:C('#221d1c')}],DAWN={fog:C('#6d5a52'),top:C('#2b3a52'),hor:C('#a06a4c'),lum:C('#8a6a58'),hm:C('#a8a6ac'),hg:C('#5a4c44')};
+ {fog:C('#10131c'),top:C('#050912'),hor:C('#171c29'),lum:C('#2a3448'),d:.024,hm:C('#6078a0'),hg:C('#46362a'),hi:.95,mi:1.35,ex:1.5,sat:1.02,tint:C('#fffaf4'),lift:C('#1c222c')},
+ {fog:C('#0e1517'),top:C('#050a0d'),hor:C('#111a1c'),lum:C('#222c30'),d:.038,hm:C('#587480'),hg:C('#262d20'),hi:1.15,mi:.85,ex:1.6,sat:.9,tint:C('#f4fffb'),lift:C('#182224')},
+ {fog:C('#222c38'),top:C('#0b1018'),hor:C('#263140'),lum:C('#364354'),d:.04,hm:C('#7f97b4'),hg:C('#505f70'),hi:.85,mi:.85,ex:1.3,sat:.88,tint:C('#f2f8ff'),lift:C('#1c242e')},
+ {fog:C('#1d1917'),top:C('#0b0a0c'),hor:C('#2b211c'),lum:C('#33291f'),d:.04,hm:C('#8a8078'),hg:C('#3a3029'),hi:1.05,mi:.7,ex:1.45,sat:.92,tint:C('#fff6ec'),lift:C('#221d1c')}],DAWN={fog:C('#6d5a52'),top:C('#2b3a52'),hor:C('#a06a4c'),lum:C('#8a6a58'),hm:C('#a8a6ac'),hg:C('#5a4c44')};
 // fog: times the usual thickness. bolt: seconds between strikes on average
 const WT={clear:{fog:.75,cloud:.12,wind:.8,dust:.2},haze:{fog:1.25,cloud:.35,wind:2,dust:1},dry:{fog:1,cloud:.8,wind:1.7,dust:.5,bolt:7},sandstorm:{fog:1.1,cloud:.45,wind:3.2,dust:.6,storm:1},
  drizzle:{fog:1.1,cloud:.8,wind:1,rain:.3,wet:.75},rain:{fog:1.15,cloud:.92,wind:1.6,rain:.62,wet:1},thunder:{fog:1.35,cloud:1,wind:2.8,rain:1,wet:1,bolt:9,dark:.85},mist:{fog:2.1,cloud:.6,wind:.4,wet:.7},
@@ -121,7 +121,7 @@ export function mood(s,n,d){const f=smooth(300,370,s),w=smooth(640,700,s),c=smoo
  WX.rain.set(G.rain,d);WX.snow.set(G.snow,d);WX.dust.set(G.dust,d);WX.sand.set(inside,d);WX.ash.set(G.ash,d);U.t.value=(n/1000)%3600;U.haze.value=lerp(U.haze.value,clamp(.55+dens*13+inside*1.1+G.rain*.5,.6,2.4),ease(1,d));
  LIT.amb.value.copy(hemi.color).lerp(hemi.groundColor,.35).multiplyScalar(hemi.intensity*.28);LIT.key.value.copy(moon.color).multiplyScalar(moon.intensity*.2);
  const o=mOut.uniforms;o.ex.value=mx('ex')*(1+.12*inside);o.sat.value=mx('sat')*(1-.1*inside);mix4(o.tint.value,'tint',f,w,c);mix4(o.lift.value,'lift',f,w,c);o.hz.value.set(G.snow>.5?'#8fa0b2':'#8a6238').multiplyScalar(G.snow>.5?.35:.3);
- const q=2.8,sw=stm.k*.3*smooth(-4,16,stm.f-here()),d2=dens*dens;G.vis=clamp((-sw+sqrt(sw*sw+4*d2*q))/(2*d2),7,62+30*dn);
+ const q=2.8,sw=stm.k*.3*smooth(-4,16,stm.f-here()),d2=dens*dens;G.vis=clamp((-sw+sqrt(sw*sw+4*d2*q))/(2*d2)*.74,6,44+30*dn);
  // lightning outside the forest (the story aims the forest ones)
  if(play&&now.bolt>.5&&pl!==1&&(bT-=d)<0){bT=now.bolt*(.4+1.3*rnd());const a=(rnd()-.5)*1.9,e=70+rnd()*110,x=roadX(s)-sin(a)*e,z=-s-cos(a)*e;strike(x,z,ground(x,z));S.thunder(clamp(1.2-e/170,.3,1),e/170)}
  const eye=VW[0].cam?v3.setFromMatrixPosition(VW[0].cam.matrixWorld):v3.set(roadX(s),2,-s);

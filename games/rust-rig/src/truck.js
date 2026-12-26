@@ -218,7 +218,7 @@ const cracks=[0,1,2].map(q=>cv(512,256,(x,w,h)=>{x.clearRect(0,0,w,h);const line
  else{x.fillStyle='rgba(150,172,178,.42)';x.strokeStyle='rgba(225,236,240,.9)';for(let i=0;i<54;i++){const t=i/54*(w+h)*2,e=t<w?[t,0,0,1]:t<w+h?[w,t-w,-1,0]:t<w*2+h?[2*w+h-t,h,0,-1]:[0,2*(w+h)-t,1,0],l=12+R()*R()*85,s=9+R()*16;x.beginPath();x.moveTo(e[0]-e[3]*s,e[1]-e[2]*s);x.lineTo(e[0]+e[2]*l+(R()-.5)*20,e[1]+e[3]*l+(R()-.5)*20);x.lineTo(e[0]+e[3]*s,e[1]+e[2]*s);x.fill();x.stroke()}}}));
 export const ATLAS=atlas(),paintwork=coachMat({atlas:ATLAS});const EM=paintwork.u.uEm.value,CHAR=paintwork.u.uChar;
 const bodyG=new V.Group(),doorG=[],bonG=new V.Group(),glassG=new V.Group(),engG=new V.Group(),cabG=new V.Group(),axles=[],dentable=[],wheels=[],looseG=[];
-let crack,headL,searchL,beams,sBeam,searchG,dashL,swheel,hookM,ropeM,charm,antenna,ropeP,needles,wheelM=[];export const spots=[];const LAMP_DECAY=1; // softer than real falloff, so things close to the truck are not burnt out
+let crack,headL,searchL,beams,sBeam,searchG,dashL,swheel,hookM,ropeM,charm,antenna,ropeP,needles,wheelM=[];export const spots=[];
 const undent=k=>{for(const m of dentable)if(!k||m.k===k)undentGeo(m)};
 const mesh=(geo,par,o={})=>{const m=new V.Mesh(geo,o.mat||paintwork);m.castShadow=o.cast!==false;m.receiveShadow=true;par.add(m);return m};
 const upM={};export const STAT={};
@@ -248,9 +248,9 @@ const upM={};export const STAT={};
  // parts that fly off are drawn with the same geometry, dents and all
  const reg=(n,src,c,nr)=>{const o=new V.Group();for(const m of src.children){const q=new V.Mesh(m.geometry,m.material);q.castShadow=q.receiveShadow=true;q.of=m;o.add(q)}o.visible=false;scene.add(o);deb[n]={g:o,src,c,n:nr,v:v3(),w:v3(),on:false,still:false}};
  reg('doorL',doorG[0],v3(0,1.3,.8),v3(1,0,0));reg('doorR',doorG[1],v3(0,1.3,.8),v3(1,0,0));reg('bonnet',bonG,v3(0,0,-.88),v3(0,1,0));
- headL=spot('#ffe0ae',95,.62,.75);headL.position.set(0,1.25,-3.75);headL.target.position.set(0,.05,-24);g.add(headL,headL.target);headL.decay=LAMP_DECAY;
+ headL=spot('#ffe3b8',95,.8,1);headL.fk=.0052;headL.position.set(0,1.22,-4.75);headL.target.position.set(0,.05,-25);headL.shadow.camera.near=.4;g.add(headL,headL.target);headL.decay=2;
  beams=lampX.map(x=>{const b=beam(15,3,.055);b.position.set(x,1.3,-3.2);b.rotation.x=-.05;g.add(b);return b});
- searchL=spot('#e8f0ff',110,.3,.6);searchL.position.set(0,.17,-.3);searchL.target.position.set(0,.17,-12);sBeam=beam(22,3.2,.06,'#d5e2ff');sBeam.position.set(0,.17,-.1);searchL.decay=LAMP_DECAY;searchG.add(searchL,searchL.target,sBeam);g.add(searchG);spots.push(headL,searchL);
+ searchL=spot('#e8f0ff',110,.3,.6);searchL.position.set(0,.17,-.3);searchL.target.position.set(0,.17,-12);sBeam=beam(22,3.2,.06,'#d5e2ff');sBeam.position.set(0,.17,-.1);searchL.decay=1.6;searchL.fk=.15;searchG.add(searchL,searchL.target,sBeam);g.add(searchG);spots.push(headL,searchL);
  dashL=new V.PointLight('#e8b070',0,2.6,1.6);dashL.position.set(.05,1.78,-.62);g.add(dashL)}
 // ---- upgrades: k = armor engine tyres tank ram mount lights ----
 export function setUp(k,level=1){if(!(k in UP))return;const l=UP[k]=clamp(level|0,0,UPMAX[k]),on=(n,v)=>{for(const m of upM[n]||[])m.visible=v};wake();
@@ -278,8 +278,8 @@ export function drawTruck(n,d){const s=TR.spd,ac=TR.acc,on=TR.lights&&(TR.on||TR
  const gl=P_.glass;EM[5]=gl>0?0:-1;crack.visible=gl<70;const cm=cracks[gl<=0?2:gl<40?1:0];if(crack.material.map!==cm)crack.material.map=cm;
  // lights
  const L=P_.lampL>0?1:0,Rr=P_.lampR>0?1:0,flick=TR.batt<14&&!TR.on?.45+.25*sin(n*.013)*sin(n*.031):1,sick=(l,i)=>l&&P_[i?'lampR':'lampL']<35&&sin(n*.017+i*3)*sin(n*.0043)>.55?.2:l,a=sick(L,0)*on*volt*flick,b=sick(Rr,1)*on*volt*flick;
- const bar=UP.lights?on*volt*flick:0;headL.intensity=(23*(a+b)*.5*(a&&b?1:1.15)*(UP.lights?1.25:1)+13*bar);headL.angle=UP.lights?.72:.62;headL.position.x=(b-a)*.4;EM[1]=P_.lampR>0?b*2.2:-1;EM[2]=P_.lampL>0?a*2.2:-1;EM[11]=bar*2.6;beams[0].visible=a>.05;beams[1].visible=b>.05;beams[0].material.uniforms.o.value=.055*a;beams[1].material.uniforms.o.value=.055*b;
- EM[3]=EM[4]=(brk>5000&&abs(s)>.3?6:.9)*on;EM[13]=on*1.1;EM[12]=on?.5*volt*flick:TR.on?.12:0;const se=TR.search.on&&(TR.on||TR.batt>5)?volt*flick:0;searchL.intensity=11*se;sBeam.visible=se>0;EM[10]=se*3;searchG.rotation.set(TR.search.pitch,TR.search.yaw,0);
+ const bar=UP.lights?on*volt*flick:0;headL.intensity=(4400*(a+b)*.5*(a&&b?1:1.15)*(UP.lights?1.25:1)+2400*bar);headL.angle=UP.lights?.9:.8;headL.position.x=(b-a)*.4;EM[1]=P_.lampR>0?b*2.2:-1;EM[2]=P_.lampL>0?a*2.2:-1;EM[11]=bar*2.6;beams[0].visible=a>.05;beams[1].visible=b>.05;beams[0].material.uniforms.o.value=.055*a;beams[1].material.uniforms.o.value=.055*b;
+ EM[3]=EM[4]=(brk>5000&&abs(s)>.3?6:.9)*on;EM[13]=on*1.1;EM[12]=on?.5*volt*flick:TR.on?.12:0;const se=TR.search.on&&(TR.on||TR.batt>5)?volt*flick:0;searchL.intensity=80*se;sBeam.visible=se>0;EM[10]=se*3;searchG.rotation.set(TR.search.pitch,TR.search.yaw,0);
  dashL.intensity=on?.85*volt*flick:TR.on?.12:0;const glow=on?.8*volt*flick:.06;EM[6]=glow*1.15;
  const val=[TR.fuel/TR.tank,(TR.on?.72:0)+TR.batt/100*(TR.on?.2:.62)*volt*(on&&!TR.on?.92:1),abs(s)*3.6/70,TR.heat,clamp(TR.geiger+(TR.geiger>.03?(rnd()-.5)*.12*TR.geiger+.02*rnd():0),0,1)];needles.q.forEach((q,i)=>{q.v+=((clamp(val[i],0,1.02)-q.k)*(i===4?160:60)-q.v*(i===4?14:9))*min(d,.03);q.k=clamp(q.k+q.v*min(d,.03),-.03,1.05);needles.m.setMatrixAt(i,nM.makeRotationZ(lerp(2.25,-2.25,q.k)+(TR.on?sin(n*.09+i)*.008:0)).premultiply(q.b))});needles.m.instanceMatrix.needsUpdate=true;needles.m.material.color.setRGB(1.6*glow+.05,.5*glow,.15*glow);
  const bl=sin(n*.012)>0,live=on||TR.on;EM[7]=live&&P_.engine<45&&bl?9:.1;EM[8]=live&&!TR.on?4:.1;EM[9]=live&&TR.fuel<15&&bl?5:.1;

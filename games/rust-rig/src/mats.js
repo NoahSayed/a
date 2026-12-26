@@ -87,7 +87,7 @@ float mud=max(band(392.,408.,2.,s),band(556.,570.,2.,s)),ice=band(736.,784.,4.,s
 // how much of each layer: sand gravel moss snow asphalt cracked
 float W[6];W[0]=(1.-f)*(1.-w)*(1.-ct);W[1]=edge*.8*(1.-w)+vTr*1.5*f+f*smoothstep(.55,.75,n1.g)*.8;W[2]=f*(1.-w)*1.05*(1.-vTr);W[3]=w*(1.1-steep*.9);W[4]=0.;W[5]=steep*1.3+(1.-f)*(1.-w)*smoothstep(.56,.72,n0.b*.6+n1.b*.4)*.95;
 float tar=(1.-f)*(1.-w);W[1]+=ct*(.6+.4*n1.r);W[4]=ct*smoothstep(.45,.6,n1.b)*.9;
-float sandy=smoothstep(.56,.78,n1.g*.7+n1.r*.3+edge*.2)*(1.-ct);
+float sandy=smoothstep(.5,.98,n1.g*.42+n1.r*.18+smoothstep(1.8,4.2,rd)*.42+rut*-.12)*(1.-ct);
 float Z=1.-road;for(int i=0;i<6;i++)W[i]*=Z;W[4]+=road*tar*(1.-sandy*.85);W[0]+=road*tar*sandy*.8;W[1]+=road*f*(1.-w);W[3]+=road*w*1.1;
 int a=0,b=1;float wa=-1.,wb=-1.;for(int i=0;i<6;i++){if(W[i]>wa){b=a;wb=wa;a=i;wa=W[i];}else if(W[i]>wb){b=i;wb=W[i];}}
 vec2 p=vP.xz*.42;p+=(n1.rg-.5)*.03;vec2 dx=dFdx(vP.xz)*.42,dy=dFdy(vP.xz)*.42;
