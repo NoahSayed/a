@@ -28,7 +28,7 @@ export function hurtM(m,n,ix,iz,heavy,up=1.6){if(m.s==='off'||!m.b||m.dg?.under>
  if(m.t==='roofer'&&m.air>.2&&m.s!=='dead'){n*=2.2;m.air=0;m.lp=null;m.hp-=n;blood(m,6);if(m.hp>0){S.rasp(m.x,m.z,1.5);knockM(m,ix*1.1,1,iz*1.1,2.6);return}m.hp+=n}
  if(m.t==='roofer'&&m.s==='ride'&&m.hp>n){m.hp-=n;blood(m,4);knockM(m,ix,2.4,iz,2);return}
  if(m.t==='caller'&&m.s!=='dead'){if(m.sw>.05||heavy)n*=1.9;if(m.sw>0){m.sw=0;m.cd=9;m.st='run';m.rt2=5;S.gurgle(m.x,m.z)}}
- m.hp-=n;blood(m,heavy?7:2);S.thud(m.x,m.z,.6);const held=m.s==='grab'||m.s==='drag';if(m.s==='idle'||m.s==='stalk'&&m.t!=='watcher')m.s='hunt';m.gt=9;const big=HULK(m),f=hypot(ix,iz);
+ m.hp-=n;blood(m,heavy?7:2);S.thud(m.x,m.z,.6);const held=m.s==='grab'||m.s==='drag';if(m.s==='idle'||m.s==='hold'||m.s==='stalk'&&m.t!=='watcher')m.s='hunt';m.gt=9;const big=HULK(m),f=hypot(ix,iz);
  if(m.hp<=0&&m.s!=='dead'){m.s='dead';m.age=0;m.tgt=null;G.kills++;if(m.t==='lantern'){popLantern(m);ix*=.4;iz*=.4}m.sw=0;if(m.dg)m.dg.under=0;m.b.ragStart(m.vx+ix*(big?.35:.8),big?.4:up,m.vz+iz*(big?.35:.8),{i:rnd()<.5?1:rnd()<.5?3:6,x:ix*.9,y:1.5,z:iz*.9});cry(m,.7);return}
  if(m.s==='dead'){m.b.ragStart(ix*.5,1.2,iz*.5);return}
  if(m.t==='watcher'){m.b.flinch(ix,iz,.8);if(!held)flee(m);else{m.tgt=null;flee(m)}return}
