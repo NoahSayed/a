@@ -82,3 +82,4 @@ Newest first inside each part. If two lines disagree, the newer one wins.
 - The driving must feel nice.
 - Add aiming down the guns.
 - Keep fixing. Stop at 85% usage, start again when it resets, until 85% again.
+- "Upgrade car, more guns, and make truck change you can sometimes, like starter truck as well": upgrade the cars too (not only the truck), more kinds of guns, and more than one truck: choose the starter truck, and change to another one found on the road.

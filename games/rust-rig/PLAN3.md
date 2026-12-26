@@ -36,6 +36,7 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
   - [ ] W6. Driving: weight, steering, camera, sound, rumble; test on a pad mapping
   - [ ] W7. AI: monsters and raiders flank, take cover, use height, search where they last saw you
   - [ ] W8. Graphics: go on with real surfaces, trees, light
+  - [ ] W9. Upgrades for the cars too, at the garages; more kinds of guns; choose a starter truck, and find other trucks to swap to on the road
 - [ ] FIRST: bug hunt by eye before anything new. Take pictures as a player and look at every one, fix what looks wrong, then picture it again:
   - every seat of the truck and of a gang car, looking ahead, down, left, right and back
   - on foot: stand, run, slide, jump, climb, crouch, kick, throw, carry, reload each gun, scanner, looking down at your own body
