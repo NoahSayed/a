@@ -150,13 +150,14 @@ function manifold(A,B){const mu=sqrt(A.K.mu*(B.K.mu??.8)),e=max(A.K.e,B.K.e||0),
  const ref=aB>=aA-.001?FB:FA,inc=ref===FB?FA:FB,rn=ref.nr;let P=inc.v,n=inc.n,O=TMP;const c0=ref.v[0];
  for(let i=0;i<ref.n&&n;i++){const a=ref.v[i],b=ref.v[(i+1)%ref.n];ax.subVectors(b,a).cross(rn).normalize();const w=ax.dot(a);let m=0;if(n===2){const d0=ax.dot(P[0])-w,d1=ax.dot(P[1])-w;if(d0>0&&d1>0){n=0;break}if(d0>0)P[0].lerp(P[1],d0/(d0-d1));else if(d1>0)P[1].lerp(P[0],d1/(d1-d0));continue}
   for(let j=0;j<n;j++){const p=P[j],q=P[(j+1)%n],d0=ax.dot(p)-w,d1=ax.dot(q)-w;if(d0<=0&&m<19)O[m++].copy(p);if(d0<0!==d1<0&&d0!==d1&&m<19)O[m++].copy(p).lerp(q,d0/(d0-d1))}if(P===inc.v){P=O;O=SP}else{const t=P;P=O;O=t}n=m}
- const st=n>4?n/4:1;let deep=-1,dd=0;for(let i=0;i<n;i++){const d=t1.subVectors(c0,P[i]).dot(rn);if(d>dd){dd=d;deep=i}}
- for(let i=0;i<n;i+=st){const p=P[floor(i)],d=t1.subVectors(c0,p).dot(rn);if(d>-.006)hold(A,B,p,bn,min(d,pen+.02),mu,e)}if(n>4&&deep>=0&&deep%st)hold(A,B,P[deep],bn,min(dd,pen+.02),mu,e);
+ const put=i=>{const d=t1.subVectors(c0,P[i]).dot(rn);if(d>-.006)hold(A,B,P[i],bn,min(d,pen+.02),mu,e)};
+ if(n<=4)for(let i=0;i<n;i++)put(i);else{ // keep the four that spread widest
+  ax.subVectors(ref.v[1],ref.v[0]).normalize();t2.crossVectors(ax,rn);const u=[0,0,0,0],w=[-INF,-INF,-INF,-INF];for(let i=0;i<n;i++){const a=P[i].dot(ax),b=P[i].dot(t2);for(const[j,q]of[[0,a+b],[1,a-b],[2,-a-b],[3,b-a]])if(q>w[j]+1e-4){w[j]=q;u[j]=i}}for(let j=0;j<4;j++)if(u.indexOf(u[j])===j)put(u[j])}
  if(nc===n0)hold(A,B,t1.copy(A.p).addScaledVector(bn,-proj(A,bn)),bn,pen,mu,e);return n0}
 const SP=Array.from({length:20},v3);
 const nn=v3(),gp=v3();
-function groundHit(o,ins){const K=o.K,add=(x,y,z)=>{const g=ground(x,z)+ins,d=g-y;if(d>-.004){normal(x,z,nn);if(ins)nn.set(0,1,0);hold(o,null,gp.set(x,y,z),nn,d*nn.y,sqrt(K.mu*.9)*(ICE(z,x)?.25:1),K.e)}};
- if(K.r){t2.set(0,1,0).addScaledVector(o.Y,-o.Y.y);const l=t2.length();if(l<.04)t2.copy(o.X);else t2.multiplyScalar(1/l);const f=l<.3?1:0;t3.crossVectors(o.Y,t2);for(const s of[-1,1])for(let i=0;i<4;i++){if(!f&&i>0&&l>.75)continue;const a=i&1?t3:t2,q=(i>1?1:-1)*K.r;add(o.p.x+o.Y.x*s*K.h+a.x*q,o.p.y+o.Y.y*s*K.h+a.y*q,o.p.z+o.Y.z*s*K.h+a.z*q)}}
+function groundHit(o,ins){const K=o.K;ins?nn.set(0,1,0):normal(o.p.x,o.p.z,nn);const add=(x,y,z)=>{const g=ground(x,z)+ins,d=g-y;if(d>-.004){hold(o,null,gp.set(x,y,z),nn,d*nn.y,sqrt(K.mu*.9)*(ICE(z,x)?.25:1),K.e)}};
+ if(K.r){t2.copy(nn).addScaledVector(o.Y,-o.Y.dot(nn));const l=t2.length();if(l<.04)t2.copy(o.X);else t2.multiplyScalar(1/l);const f=l<.3?1:0;t3.crossVectors(o.Y,t2);for(const s of[-1,1])for(let i=0;i<4;i++){if(!f&&i>0&&l>.75)continue;const a=i&1?t3:t2,q=(i>1?1:-1)*K.r;add(o.p.x+o.Y.x*s*K.h+a.x*q,o.p.y+o.Y.y*s*K.h+a.y*q,o.p.z+o.Y.z*s*K.h+a.z*q)}}
  else for(let i=0;i<8;i++){const a=(i&1?1:-1)*K.s[0],b=(i&2?1:-1)*K.s[1],c=(i&4?1:-1)*K.s[2];add(o.p.x+o.X.x*a+o.Y.x*b+o.Z.x*c,o.p.y+o.X.y*a+o.Y.y*b+o.Z.y*c,o.p.z+o.X.z*a+o.Y.z*b+o.Z.z*c)}}
 const ICE=(z,x)=>-z>738&&-z<782&&abs(x-roadX(-z))<4.4;
 // solid things as shapes
@@ -182,12 +183,13 @@ function step(h){now+=h;AW.length=0;rideBoxes();
   vAt(A,c.ra,rel).sub(c.bv);if(dyn)rel.sub(vAt(B,c.rb,t2));const vn=rel.dot(c.n);c.vb=vn<-1.1?-vn*c.e:0;if(-vn>(A.hit||0)){A.hit=-vn;A.hb=c}c.t.copy(rel).addScaledVector(c.n,-vn);if(c.t.lengthSq()<1e-6){c.t.set(1,0,0).addScaledVector(c.n,-c.n.x);if(c.t.lengthSq()<.1)c.t.set(0,0,1).addScaledVector(c.n,-c.n.z)}c.t.normalize();c.u.crossVectors(c.n,c.t);
   for(const[q,m]of[[c.t,'mt'],[c.u,'mu_']]){let f=A.im+iw(A,t1.crossVectors(c.ra,q)).cross(c.ra).dot(q);if(dyn)f+=B.im+iw(B,t1.crossVectors(c.rb,q)).cross(c.rb).dot(q);c[m]=1/f}
   if(c.n.y>.6)A.gr=true;if(dyn&&c.n.y<-.6)B.gr=true;
-  // start from what held it up a step ago
-  const w=prevC.get(A.id*4096+(B?B.kin?4000:B.id+1:0));if(w)for(let j=0;j<w.length;j+=4)if(abs(w[j]-c.x.x)<.05&&abs(w[j+1]-c.x.y)<.05&&abs(w[j+2]-c.x.z)<.05){c.jn=w[j+3]*.85;ap(c,c.n,c.jn);w[j]=INF;break}}
- const IT=nc>260?6:10;for(let it=0;it<IT;it++)for(let i=0;i<nc;i++){const c=CN[it&1?nc-1-i:i],A=c.A,B=c.B;rv(c);let j=-(rel.dot(c.n)-c.vb-(c.pen<0?c.pen/h:0))*c.mn;const n0=c.jn;c.jn=max(0,n0+j);ap(c,c.n,c.jn-n0);rv(c);const m=c.mu*c.jn;let a=c.jt-rel.dot(c.t)*c.mt;a=clamp(a,-m,m);ap(c,c.t,a-c.jt);c.jt=a;rv(c);a=clamp(c.ju-rel.dot(c.u)*c.mu_,-m,m);ap(c,c.u,a-c.ju);c.ju=a}
+}
+ // start from what held it up a step ago (only after every speed above was read)
+ for(let i=0;i<nc;i++){const c=CN[i],A=c.A,B=c.B,w=prevC.get(A.id*4096+(B?B.kin?4000:B.id+1:0));if(w)for(let j=0;j<w.length;j+=4)if(abs(w[j]-c.x.x)<.05&&abs(w[j+1]-c.x.y)<.05&&abs(w[j+2]-c.x.z)<.05){c.jn=w[j+3]*.85;ap(c,c.n,c.jn);w[j]=INF;break}}
+ const IT=nc>480?4:nc>240?6:10;for(let it=0;it<IT;it++)for(let i=0;i<nc;i++){const c=CN[it&1?nc-1-i:i],A=c.A,B=c.B;rv(c);let j=-(rel.dot(c.n)-c.vb-(c.pen<0?c.pen/h:0))*c.mn;const n0=c.jn;c.jn=max(0,n0+j);ap(c,c.n,c.jn-n0);rv(c);const m=c.mu*c.jn;let a=c.jt-rel.dot(c.t)*c.mt;a=clamp(a,-m,m);ap(c,c.t,a-c.jt);c.jt=a;rv(c);a=clamp(c.ju-rel.dot(c.u)*c.mu_,-m,m);ap(c,c.u,a-c.ju);c.ju=a}
  // push apart without adding speed
  for(const o of AW){o.dp.set(0,0,0);o.dw.set(0,0,0)}
- for(let it=0;it<6;it++)for(let i=0;i<nc;i++){const c=CN[i];if(c.pen<.004)continue;const A=c.A,B=c.B;t1.crossVectors(A.dw,c.ra).add(A.dp);let m=t1.dot(c.n);if(c.dyn){t1.crossVectors(B.dw,c.rb).add(B.dp);m-=t1.dot(c.n)}const j0=c.jp;c.jp=max(0,j0+(min(.12,(c.pen-.003)*.45)-m)*c.mn);const j=c.jp-j0;if(!j)continue;A.dp.addScaledVector(c.n,j*A.im);A.dw.add(iw(A,t1.crossVectors(c.ra,t2.copy(c.n).multiplyScalar(j))));if(c.dyn){B.dp.addScaledVector(c.n,-j*B.im);B.dw.sub(iw(B,t1.crossVectors(c.rb,t2)))}}
+ for(let it=0;it<IT*.6;it++)for(let i=0;i<nc;i++){const c=CN[i];if(c.pen<.004)continue;const A=c.A,B=c.B;t1.crossVectors(A.dw,c.ra).add(A.dp);let m=t1.dot(c.n);if(c.dyn){t1.crossVectors(B.dw,c.rb).add(B.dp);m-=t1.dot(c.n)}const j0=c.jp;c.jp=max(0,j0+(min(.12,(c.pen-.003)*.6)-m)*c.mn);const j=c.jp-j0;if(!j)continue;A.dp.addScaledVector(c.n,j*A.im);A.dw.add(iw(A,t1.crossVectors(c.ra,t2.copy(c.n).multiplyScalar(j))));if(c.dyn){B.dp.addScaledVector(c.n,-j*B.im);B.dw.sub(iw(B,t1.crossVectors(c.rb,t2)))}}
  prevC.clear();for(let i=0;i<nc;i++){const c=CN[i];if(c.jn<=0)continue;const k=c.A.id*4096+(c.B?c.B.kin?4000:c.B.id+1:0),w=prevC.get(k);w?w.push(c.x.x,c.x.y,c.x.z,c.jn):prevC.set(k,[c.x.x,c.x.y,c.x.z,c.jn])}
  // move
  for(const o of AW){const v=o.v,w=o.w;if(!(v.lengthSq()+w.lengthSq()+o.dp.lengthSq()+o.dw.lengthSq()<1e6)){v.set(0,0,0);w.set(0,0,0);o.p.copy(o.pp);o.q.copy(o.pq);o.sl=true;continue}v.clampLength(0,18);w.clampLength(0,22);if(o.K.r&&o.gr)w.multiplyScalar(exp(-.7*h));
@@ -227,7 +229,7 @@ export const throwV=o=>clamp(15.5-sqrt(o.K.m)*1.75,6.2,14);
 export function blastLoose(x,y,z,R){for(const o of LOOSE){if(o.off||o.by)continue;const dx=o.p.x-x,dz=o.p.z-z,d=hypot(dx,dz)||.1;if(d>R*1.25)continue;const f=1-d/(R*1.25);if(f>.72&&(o.K.k==='carton'||o.K.k==='crate'||o.K.frag)){breakUp(o);continue}wake(o);const s=f*min(16,60/sqrt(o.K.m));o.v.x+=dx/d*s;o.v.z+=dz/d*s;o.v.y+=s*.6+1.5;o.w.set((rnd()-.5)*14,(rnd()-.5)*14,(rnd()-.5)*14)}}
 // what flies or rolls fast knocks people over
 function strikes(o){const v=o.v.length();if(v<4||(o.hitN||0)>2)return;const fly=(m,r)=>{if(m.s==='off'||m.s==='dead'||!m.b)return;const dx=m.x-o.p.x,dz=m.z-o.p.z;if(abs(dx)>1.2||abs(dz)>1.2||hypot(dx,dz)>r+min(.35,o.K.R)||m===o.thr)return;const g=ground(m.x,m.z);if(o.p.y>g+2||(o.v.x*dx+o.v.z*dz)<0)return;const n=min(70,(6+sqrt(o.K.m)*3.2)*o.K.hurt*v/9),hv=o.K.m*v>70,ix=o.v.x*min(1,.25+o.K.m/22),iz=o.v.z*min(1,.25+o.K.m/22);o.hitN=(o.hitN||0)+1;if(m.t==='raider')hurtRaider(m,n,ix,iz,hv);else hurtM(m,n,ix,iz,hv);bang(o,v);if(!o.off){o.v.x*=-.22;o.v.z*=-.22;o.v.y=max(o.v.y*.3,1)}};for(const m of G.M)fly(m,m.t==='brute'?.6:.34);for(const r of RA)fly(r,.34)}
-export function stepObjects(d){if(!made)return;acc=min(acc+d,.05);
+export function stepObjects(d){if(!made)return;acc=min(acc+d,2.02/60);
  for(const l of[G.M,RA])for(const m of l)if(m.b&&m.s!=='off'&&m.s!=='dead'&&m.s!=='rag'){const vx=(m.x-(m.lx_??m.x))/max(d,.004),vz=(m.z-(m.lz_??m.z))/max(d,.004);m.lx_=m.x;m.lz_=m.z;if(abs(vx)+abs(vz)>.05&&abs(vx)+abs(vz)<20)shoveLoose(m,m.x,ground(m.x,m.z),m.z,m.t==='brute'?.55:.3,vx,vz,false)}
  while(acc>=1/60){acc-=1/60;step(1/60);for(const o of AW)if(!o.off&&!o.sl)strikes(o)}draw()}
 const mt4=new V.Matrix4(),one=v3(1,1,1),qd=new V.Quaternion(),cnt={};
