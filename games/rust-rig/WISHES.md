@@ -5,7 +5,8 @@ Newest first inside each part. If two lines disagree, the newer one wins.
 ## How to work
 - Write down every wish here, every time.
 - Commit and push to GitHub after every step (branches `rust-rig` and the session branch). Nothing may exist only on the machine.
-- Stop at about 80% of the usage limit: stop agents, close what was started, push everything. Claude cannot see the meter, so the owner says when.
+- Stop at about 80% of the usage limit: stop agents, close what was started, push everything.
+- When the usage resets, start again by itself and keep building until 80%, over and over. Check the usage automatically if there is any way (a hook or similar).
 - Make a plan first. Sonnet agents for ordinary parts, Opus agents for the main things.
 - Test what is made, and show it when it is done. Reply short and plain.
 - Web version first for testing, later a real app (Godot, .exe, Play Store). Keep parts portable.
