@@ -103,6 +103,9 @@ function planar(){for(let i=0;i<solid.length;i++){const c=solid[i];if(c.off||c.t
   if(c.brk&&sp>1.4&&!quiet){c.tk=time+.7;const L=(LOSS[c.brk.kind]??.04)*(UP.ram?.45:1),s0=hypot(TR.v.x,TR.v.z);wpt.set(con.x,ground(con.x,con.z)+.8,con.z);const w=wpt.clone(),front=toLocal(w,t4).z<-2.7;ev.hitBreakable(c.brk,TR.v.x,TR.v.z,s0);TR.v.x*=1-L;TR.v.z*=1-L;TR.w.y+=(rnd()-.5)*L*2;imp(ra.set(con.x-TR.p.x,-.3,con.z-TR.p.z),J.set(con.nx,.3,con.nz).multiplyScalar(T.mass*sp*L*.35));if(front&&L>.04&&!UP.ram){hurt('bonnet',sp*L*8);hurt(con.x*cy-con.z*sy<ox*cy-oz*sy?'lampL':'lampR',sp*L*14)}if(L>.08)dent(w,min(.1,sp*.008));snd('smash',sp);continue}
   resolve()}
  for(const q of log.c||[]){if(q.c.off||abs(q.c.z-oz)>10)continue;if(hitCirc(q.c.x,q.c.z,q.c.r)){resolve(log.free);if(!log.free)continue}}}
+// ---- cars meet the truck: its flat box, its speed at a spot, and a knock ----
+export const flatBox=o=>{o.ox=ox;o.oz=oz;o.cy=cy;o.sy=sy;o.x0=TR.x0;o.x1=TR.x1;o.z0=TR.z0;o.z1=TR.z1;return o},IY=IN.y;
+export function knock(x,z,jx,jz,sp){wake();basis();imp(ra.set(x-TR.p.x,-.2,z-TR.p.z),J.set(jx,0,jz));if(sp>2.2)impact(sp,v3(x,ground(x,z)+.9,z))}
 // ---- points of the hull that can touch the ground ----
 const HULL=[[-1.1,.52,-3.45,.35],[1.1,.52,-3.45,.35],[-1.15,.62,5.35,.4],[1.15,.62,5.35,.4],[0,.5,.5,.4],[-1.1,.62,.5,.4],[1.1,.62,.5,.4],[-1.05,2.55,-1,.5],[1.05,2.55,-1,.5],[-1.05,2.55,1.2,.5],[1.05,2.55,1.2,.5],[-1.2,1.85,5.3,.5],[1.2,1.85,5.3,.5],[-.8,1.45,-3,.5],[.8,1.45,-3,.5],...WH.map(w=>[w.x*.95,.2,w.z,1.05,w.k])];
 let scrape=0;
@@ -128,7 +131,7 @@ function sub(h){const v=TR.v,w=TR.w;v.y-=GRAV*h;basis();if(W.st==='fixed')rope(h
   const vl=vc.dot(fw),vs=vc.dot(sd),N0=T.mass*GRAV/4,cap=sf.mu*(UP.tyres?GRIP[sf.n]||1:1)*N*clamp(1.06-.06*N/N0,.75,1.05)*(flat?.62:hp<40?.85:1)*(mud?1-.5*TR.mudded:1)*(q.i>1&&!TR.hand?1.06:1);
   let Fb=brk*(q.i<2?.3:.2);if(hold)Fb=min(Fb,lerp(Fb,cap*.8,hold));if(q.i>1&&TR.hand)Fb+=16000;Fb+=GEAR.brake/max(1,acts);
   const nx_=q.i<2?n0:n1,Fd=drv*(q.i<2?s0:1-s0)*(nx_>50&&q.ln?clamp(q.ln/nx_,.12,.88):.5);tyre(q,vl,vs,cap,me,h,Fd,Fb);sl=max(sl,q.slip);let Fx=q.Fx;const Fy=q.Fy;
-  const rr=N*(sf.roll*(UP.tyres&&sf.n!=='road'?.7:1)+(mud?.38*TR.mudded:0)+(flat?.07:0));Fx-=clamp((vl+Fx*h/me)*me/h*.7,-rr,rr);
+  const rr=N*(sf.roll*(UP.tyres&&sf.n!=='road'?.7:1)+(mud?.3*TR.mudded:0)+(flat?.07:0));Fx-=clamp((vl+Fx*h/me)*me/h*.7,-rr,rr);
   imp(ra,J.copy(nn).multiplyScalar(N*h));const c=-ra.dot(ey);imp(t2.copy(ra).addScaledVector(ey,c*(1-arm)),J.copy(sd).multiplyScalar(Fy*h));imp(t2.copy(ra).addScaledVector(ey,-c*1.25),J.copy(fw).multiplyScalar(Fx*h))}
  for(const q of WH)q.ln=q.n;for(let i=0;i<4;i+=2){const a=WH[i],b=WH[i+1];if(P_[a.k]>0&&P_[b.k]>0&&a.n&&b.n&&!brk){const m=(a.sp-b.sp)*.12;a.sp-=m;b.sp+=m}} // both sides of an axle turn nearly together
  if(touch>1)w.addScaledVector(ey,steady(steerA,5.6,sp,w.dot(ey),mu0,TR.hand,2.2,h));
@@ -155,10 +158,10 @@ function systems(d){const gas=clamp(TR.gas||0,-1,1),press=abs(gas)>.08,e=P_.engi
  if(press&&rev)brk=BRAKE*abs(gas);else if(!press){const winching=W.st==='fixed'&&W.reeling>0&&!W.anchor?.log;if(!winching&&abs(s)<.9)brk=BRAKE}
  // people and cargo in the bed, plates and cans weigh something and sit where they sit
  {let m=0,x=0,z=0;const add=(k,a,b)=>{m+=k;x+=k*a;z+=k*b};for(const p of G.P)if(p.on&&p.mode==='seat'&&p.seat>=0){const q=SEATS[p.seat];add(85,q.x,q.z)}if(UP.armor)add(190*UP.armor,0,.3);if(UP.ram)add(150,0,-3.4);if(UP.mount)add(70,0,1.6);add(TR.fuel*.85,-.8,1.75);if(TR.load>0)add(TR.load,0,3.4);LOAD.m=m;if(m>0)LOAD.p.set(x/m,.82,z/m)}
- if(press&&sign(gas)!==lastGas&&lastGas&&TR.mudded>.05){TR.mudded=max(0,TR.mudded-.42);if(TR.mudded<.2)grace=4.5} // rocking back and forth works it loose, then there are a few seconds to drive out
+ if(press&&sign(gas)!==lastGas&&lastGas&&TR.mudded>.05){TR.mudded=max(0,TR.mudded-.45);if(TR.mudded<.35)grace=8} // rocking back and forth works it loose, then there are a few seconds to drive out
  grace-=d;
  if(press)lastGas=sign(gas);else if(abs(s)<.05)lastGas=0;
- const m=mudIn/4;if(m>0){const slow=1-smooth(4,9,abs(s));if(drv)TR.mudded=min(1,TR.mudded+d*(UP.tyres?.16:.5)*m*slow*abs(gas)*(grace>0?.06:1));TR.mudded=max(0,TR.mudded-d*((W.tension>4000?.35:0)+(1-slow)*.5))}else TR.mudded=max(0,TR.mudded-d*.9);
+ const m=mudIn/4;if(m>0){const slow=1-smooth(4,9,abs(s));if(drv)TR.mudded=min(1,TR.mudded+d*(UP.tyres?.12:.36)*m*slow*abs(gas)*(grace>0?.06:1));TR.mudded=max(0,TR.mudded-d*((W.tension>4000?.35:0)+(1-slow)*.5))}else TR.mudded=max(0,TR.mudded-d*.9);
  for(const w of WH)if(P_[w.k]>0&&P_[w.k]<22&&abs(s)>5)hurt(w.k,d*abs(s)*.28);
  TR.rpm+=((TR.on?clamp(GEAR.r,.14,1)*(miss>0?.4:1):TR.crank?.08:0)-TR.rpm)*ease(12,d);
  TR.heat+=((TR.on?.42+.2*abs(gas):.1)+(1-e/100)*.28+TR.fire*.3-TR.heat)*ease(.3,d);
