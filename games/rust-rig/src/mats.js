@@ -42,7 +42,8 @@ function dressFn(s){Object.assign(s.uniforms,{tN:U.tN,uWet:U.wet,cover:U.cover,c
 diffuseColor.rgb*=.8+.4*q.r;roughnessFactor=clamp(roughnessFactor+(q.g-.5)*.16,.04,1.);
 float du=(1.-smoothstep(330.,400.,s))*op*smoothstep(.35,.95,wn.y+(q2.r-.5)*.5)*.5*q.b+(smoothstep(1010.,1060.,s))*op*smoothstep(.5,.9,wn.y)*.35*q.g;diffuseColor.rgb=mix(diffuseColor.rgb,s>700.?vec3(.16,.155,.15):vec3(.3,.2,.12),du);roughnessFactor=mix(roughnessFactor,.95,du);metalnessFactor*=1.-du;
 float we=uWet*op;diffuseColor.rgb*=1.-.35*we*(1.-metalnessFactor)*(.6+.4*q2.g);roughnessFactor=mix(roughnessFactor,roughnessFactor*.38,we*(.35+.65*q2.a)*smoothstep(-.6,.5,wn.y));
-float sn=smoothstep(655.,705.,s)*(1.-smoothstep(1000.,1040.,s))*op*smoothstep(.5,.72,wn.y+(q2.r-.5)*.55+(q.g-.5)*.3);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.6,.66,.74),sn);roughnessFactor=mix(roughnessFactor,.75,sn);metalnessFactor*=1.-sn;normal=normalize(mix(normal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz,sn*.4));}`)}
+float sn=smoothstep(655.,705.,s)*(1.-smoothstep(1000.,1040.,s))*op*smoothstep(.5,.72,wn.y+(q2.r-.5)*.55+(q.g-.5)*.3);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.6,.66,.74),sn);roughnessFactor=mix(roughnessFactor,.75,sn);metalnessFactor*=1.-sn;{vec4 q3=texture2D(tN,vWP.xz*.55+vWP.y*vec2(.61,.47));vec3 lump=vec3(q3.r-.5,(q3.b-.5)*.5,q3.g-.5)*1.1;diffuseColor.rgb*=mix(1.,.62+.5*q3.a*smoothstep(-.4,.7,wn.y+lump.x),sn);normal=normalize(mix(normal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz,sn*.35)+(viewMatrix*vec4(lump,0.)).xyz*sn*.8);}
+{vec3 nx=dFdx(normal),ny=dFdy(normal);float nv=dot(nx,nx)+dot(ny,ny);roughnessFactor=sqrt(roughnessFactor*roughnessFactor+min(nv*.5,.45));}}`)}
 // surface(colour1, colour2, options). Options: photo and photo2 (picture names), keep (0 uses only the light and dark of the photo), n1 n2 (tiles per side), cut and c3 (second layer: where and what colour), streak, step (chip depth), rough rough2 metal, h h2 bump, pat px py, grime, r (repeats per metre), size, side
 export function surface(a,b,o={}){const size=o.size||512,rt=new V.WebGLRenderTarget(size,size,{count:3,depthBuffer:false,generateMipmaps:true,minFilter:V.LinearMipmapLinearFilter});rt.textures.forEach((t,i)=>{t.wrapS=t.wrapT=V.RepeatWrapping;t.repeat.setScalar(o.r||.6);t.anisotropy=8;t.colorSpace=i?V.NoColorSpace:V.SRGBColorSpace});
  const m=new V.MeshStandardMaterial({map:rt.textures[0],normalMap:rt.textures[1],roughnessMap:rt.textures[2],metalnessMap:rt.textures[2],roughness:1,metalness:1,side:o.side||V.FrontSide});jobs.push(()=>{setBake(a,b,o,size);pass(bm,rt)});if(G.lookReady)jobs.at(-1)();return o.plain?m:dress(m)}
@@ -95,20 +96,22 @@ vec4 A=textureGrad(tA,vec3(p,float(a)),dx,dy),An=textureGrad(tB,vec3(p,float(a))
 // further off a second, larger scale hides the repeat
 float far=smoothstep(7.,30.,dist);if(far>.02){vec2 q=vP.zx*.097;A=mix(A,textureGrad(tA,vec3(q,float(a)),dx.yx*.23,dy.yx*.23),far*.65);}
 if(wb>.03){vec4 B=textureGrad(tA,vec3(p,float(b)),dx,dy),Bn=textureGrad(tB,vec3(p,float(b)),dx,dy);float ka=wa+A.a*.7,kb=wb+B.a*.7,t=max(ka,kb)-.16,x=max(ka-t,0.),y=max(kb-t,0.);float k=y/(x+y);A=mix(A,B,k);An=mix(An,Bn,k);}
-vec3 c=A.rgb;float h=A.a;vec2 g=An.xy*2.-1.;gR=An.z;c*=.72+.56*n0.r*.5+.28*n1.r;c=mix(c,c*vec3(1.08,.97,.86),n0.a*.5);
+vec3 c=A.rgb;float h=A.a;vec2 g=An.xy*2.-1.;g*=mix(.62,.3,smoothstep(3.,16.,dist))/(1.+1.9*length(g));gR=An.z;c*=.72+.56*n0.r*.5+.28*n1.r;c=mix(c,c*vec3(1.08,.97,.86),n0.a*.5);
 // wind ripples on open sand and drifted snow, long and soft
 float rk=(1.-road)*(1.-steep)*(W[0]>.4||W[3]>.4?1.:0.)*smoothstep(55.,12.,dist),ra=(vP.x*.5+vP.z*1.2)*mix(4.6,2.1,w)+n0.r*34.+n1.r*8.,rs=sin(ra+.6*sin(ra));g-=normalize(vec2(.5,1.2))*cos(ra+.6*sin(ra))*mix(.2,.14,w)*rk*(1.-ct)*(1.-f*(1.-w));c*=1.+rs*.07*rk;
 // painted lines, tyre ruts, mud, ice
 float ln=(1.-smoothstep(.055,.075,ax))*step(.5,fract(s/6.)),eg=1.-smoothstep(.05,.08,abs(ax-3.35));float worn=smoothstep(.38,.62,n2.g*.5+n3.b*.5+.08);c=mix(c,vec3(.42,.33,.12)*(.6+.6*n3.a),ln*tar*road*worn*(1.-sandy));c=mix(c,vec3(.4,.4,.38)*(.6+.6*n3.a),eg*tar*road*worn*(1.-sandy)*.8);
 c*=1.-rut*road*(.16+.3*f+.22*w);g*=1.-rut*road*.4;c=mix(c,vec3(.045,.03,.018)*(.6+n2.r),mud*road);gR=mix(gR,.35,mud*road);
-c=mix(c,vec3(.1,.17,.22)*(.6+.8*n1.r)+smoothstep(.62,.7,n2.b)*.1,ice*road*.88);gR=mix(gR,.1+.25*n1.b,ice*road);g*=1.-ice*road*.85;
+c=mix(c,vec3(.1,.17,.22)*(.6+.8*n1.r)+smoothstep(.45,.95,n2.b)*.07+(1.-smoothstep(0.,.02,abs(n1.b-n0.g*.5-.25)))*.09,ice*road*.88);gR=mix(gR,.1+.25*n1.b,ice*road);g*=1.-ice*road*.85;
 c=mix(c,vec3(.2,.19,.185)*(.7+.5*n2.r),ct*smoothstep(.4,.75,n1.r+n2.g*.3-.1)*.6);
 // water: everything darkens, low places fill
 float op=dry(vP+vec3(0.,.3,0.))?0.:1.,wet=uWet*(1.-w)*op;float low=smoothstep(.54,.64,n1.a*.55+n0.b*.4+rut*.08*f+mud*.14-h*.1+.02)*smoothstep(.93,.985,normalize(vN).y+road*.06);float pud=low*(road*.95+(1.-road)*.55*f)*(1.-w);pud*=max(wet,mud*.8*road);c*=1.-.42*wet;gR=mix(gR,gR*.5,wet);c=mix(c,c*.3+vec3(.004,.005,.006),pud);gR=mix(gR,.03,pud);g*=1.-pud*.97;
 if(pud>.02){vec2 r1=fract(vP.xz*2.3)-.5,ri=floor(vP.xz*2.3);float t=fract(uT*1.3+hash_(ri)),rr=length(r1-(vec2(hash_(ri+3.),hash_(ri+7.))-.5)*.5);g+=normalize(r1+1e-4)*sin(rr*70.-t*30.)*exp(-abs(rr-t*.4)*18.)*(1.-t)*.35*pud*wet*smoothstep(25.,6.,dist);}
 // snow glitters when a light moves over it
 if(w>.4){vec2 q=floor(vP.xz*90.);float sp=step(.9965,hash_(q))*smoothstep(9.,2.,dist);gR=mix(gR,.12,sp*w);g+=(vec2(hash_(q+1.),hash_(q+2.))-.5)*1.6*sp*w;}
-gN=vec3(g.x,0.,g.y)*(1.-smoothstep(25.,70.,dist)*.7);diffuseColor.rgb=c;`).replace('float gR;','float gR;float hash_(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}').replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(gR,.03,1.);').replace('#include <normal_fragment_maps>',`{vec3 wn=inverseTransformDirection(normal,viewMatrix);wn=normalize(wn+gN);normal=normalize((viewMatrix*vec4(wn,0.)).xyz);}`)};
+gN=vec3(g.x,0.,g.y)*(1.-smoothstep(25.,70.,dist)*.7);diffuseColor.rgb=c;`).replace('float gR;','float gR;float hash_(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}').replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(gR,.03,1.);').replace('#include <normal_fragment_maps>',`{vec3 wn=inverseTransformDirection(normal,viewMatrix);vec3 n0_=normal;normal=normalize((viewMatrix*vec4(normalize(wn+gN),0.)).xyz);
+// small bumps the screen cannot show become roughness instead of sparkle
+{vec3 nx=dFdx(normal),ny=dFdy(normal);float nv=dot(nx,nx)+dot(ny,ny);roughnessFactor=sqrt(roughnessFactor*roughnessFactor+min(nv*.6,.45));normal=normalize(mix(normal,n0_,clamp(nv*1.1-.05,0.,.8)));}}`)};
 // ---- plants that move in the wind ----
 const sway=(m,k)=>{m.onBeforeCompile=s=>{s.uniforms.uT=U.t;s.uniforms.uW=U.wind;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uT,uW;').replace('#include <begin_vertex>',`#include <begin_vertex>
 #ifdef USE_INSTANCING

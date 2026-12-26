@@ -39,6 +39,21 @@ gDep=clamp(max(low,tp),0.,1.);diffuseColor.rgb=mix(diffuseColor.rgb,dep*(.8+.4*w
  .replace('#include <metalnessmap_fragment>','#include <metalnessmap_fragment>\nmetalnessFactor*=1.-gDep;')};return m};
 const mat=(t,o={})=>weather(new V.MeshStandardMaterial({map:t?.[0]||null,normalMap:t?.[1]||null,roughness:.9,...o}));
 const planks=(n,gap)=>(u,v,k,o)=>{const p=v*n,i=p|0,f=p-i,e=min(f,1-f),g=N1[((i*37%NF)*NF+((u*NF+i*61)|0)%NF)],w=N3[((((v*NF*1.0)|0)*NF)+((u*NF*.12+i*29)|0)%NF)],c=.5+.28*(w-.5)+.3*(g-.5)+((i*7919%13)/13-.5)*.18,s=sm(0,gap,e);o[0]=c*1.06*s;o[1]=c*.92*s;o[2]=c*.74*s;o[3]=.85;o[4]=s*.012+w*.004;const nail=abs(((u*2)%1)-.06)<.006&&abs(f-.5)<.22&&abs(abs(f-.5)-.2)<.03;if(nail){o[0]=o[1]=o[2]=.15}};
+// Rooms behind the windows without building them: for each pane the shader follows your line of sight into a box and paints the wall it meets.
+// The idea is "interior mapping" (Joost van Dongen, 2008), used the same way in three.js's SkyscraperGenerator. Lamps light the room because it is the pane's colour.
+const rooms=m=>{const pre=m.onBeforeCompile;m.onBeforeCompile=(s,r)=>{pre.call(m,s,r);s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vRp,vRn;').replace('#include <project_vertex>','#include <project_vertex>\nvRp=(modelMatrix*vec4(transformed,1.)).xyz;vRn=mat3(modelMatrix)*normal;');
+ s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+varying vec3 vRp,vRn;vec3 rGlow;float rh_(vec3 p){p=fract(p*vec3(.1031,.1030,.0973));p+=dot(p,p.yxz+33.33);return fract((p.x+p.y)*p.z);}
+vec3 room_(vec3 P,vec3 N,vec3 R,out float lit){vec3 T=normalize(vec3(N.z,0.,-N.x)),S=vec3(3.3,2.95,4.2);vec3 p=vec3(dot(P,T),P.y,0.),r=vec3(dot(R,T),R.y,-dot(R,N));r.z=max(r.z,.02);vec3 id=vec3(floor(p.xy/S.xy),floor(dot(P,N)*.2));float a=rh_(id+3.1),b=rh_(id+7.7);
+ vec2 q=fract(p.xy/S.xy)*S.xy;vec2 tt=(mix(vec2(0.),S.xy,step(0.,r.xy))-q)/(r.xy+sign(r.xy)*1e-4+1e-6);float tz=S.z/r.z,t=min(tz,min(tt.x,tt.y));vec3 h=vec3(q,0.)+r*t;vec3 w=mix(vec3(.30,.27,.22),b<.5?vec3(.20,.27,.26):vec3(.33,.22,.17),a);vec3 c;
+ if(t==tt.y)c=r.y>0.?vec3(.34,.33,.30):vec3(.17,.12,.08)*(.8+.4*step(.5,fract(h.x*3.)));else{c=w*(.75+.25*step(.9,h.y));c=mix(c,vec3(.14,.1,.07),step(h.y,.14));
+  if(t==tz){float d=abs(h.x-S.x*(.3+.4*a));c=mix(c,vec3(.09,.06,.045),step(d,.45)*step(h.y,2.05));c=mix(c,vec3(.42,.4,.34)*(.4+.6*b),step(abs(h.x-S.x*(.75-.4*a)),.3)*step(abs(h.y-1.6),.22));}}
+ // something dark standing in the room, half way in
+ float ty=(1.3+1.5*b)/r.z;vec2 f=q+r.xy*ty;if(ty<t){float fw=.4+.5*a,fx=S.x*(.2+.6*b);if(abs(f.x-fx)<fw&&f.y<.55+1.2*a*b)c=mix(vec3(.10,.075,.055),vec3(.13,.13,.12),a),h=vec3(f,ty*r.z);}
+ // curtains and boards hang just behind the glass
+ float cu=b>.55?.5+1.1*fract(a*7.):0.,e=min(q.x,S.x-q.x);if(e<cu){c=mix(vec3(.30,.26,.2),vec3(.26,.1,.08),step(.6,a))*(.65+.35*sin(q.x*34.));h.z=.1;}
+ lit=step(.952,rh_(id+1.3));return c*(1.-.16*h.z);}`).replace('#include <color_fragment>',`#include <color_fragment>
+ {vec3 N_=normalize(vRn);rGlow=vec3(0.);if(abs(N_.y)<.5){vec3 V_=normalize(vRp-cameraPosition);if(dot(V_,N_)>0.)N_=-N_;float lit;vec3 c_=room_(vRp-N_*.02,N_,V_,lit);float dst=distance(vRp,cameraPosition);diffuseColor.rgb=mix(c_*.8,diffuseColor.rgb,.25);rGlow=c_*lit*vec3(1.,.55,.22)*1.1;}}`).replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=rGlow;')};m.customProgramCacheKey=()=>'rooms';return m};
 export const X={
  plaster:mat(tex(512,4,(u,v,k,o)=>{const a=N1[k],b=N2[k],c=N3[k],ch=sm(.75,.79,b*.7+a*.35),cr=crack(N4[k],.004)*(a>.5);const g=.78+.16*(a-.5)+.1*(c-.5)-cr*.4;o[0]=lerp(g,.46,ch);o[1]=lerp(g*.985,.4,ch);o[2]=lerp(g*.95,.33,ch);o[3]=1-ch;o[4]=c*.003-ch*.012-cr*.006}),{roughness:.93}),
  brick:mat(tex(512,2,(u,v,k,o)=>{const r=v*26,j=r|0,x=u*8+(j%2)*.5,i=(x|0)%8,fx=x-(x|0),fy=r-j,e=min(min(fx,1-fx)*3,min(fy,1-fy)),b=sm(.06,.13,e+.06*(N3[k]-.5)),q=((i*73+j*151)%17)/17,c=.62+.3*(q-.5)+.25*(N2[k]-.5);o[0]=lerp(.42,c*1.02,b);o[1]=lerp(.4,c*.86,b);o[2]=lerp(.37,c*.78,b);o[3]=b;o[4]=b*.008+N3[k]*.003}),{roughness:.95}),
@@ -51,7 +66,7 @@ export const X={
  tile:mat(tex(256,1.2,(u,v,k,o)=>{const x=u*4,y=v*4,e=min(x%1,1-x%1,y%1,1-y%1),s=sm(.015,.045,e),q=(((x|0)*3+(y|0)*5)%4)/4,g=(.7+.08*(q-.5)-.35*sm(.5,.85,N1[k])+.05*(N3[k]-.5))*(.35+.65*s);o[0]=g;o[1]=g*.98;o[2]=g*.92;o[3]=1;o[4]=s*.003}),{roughness:.5}),
  cloth:mat(tex(256,1,(u,v,k,o)=>{const w=sin(u*PI*2*48)*sin(v*PI*2*48),g=.72+.07*w+.24*(N1[k]-.5);o[0]=g;o[1]=g*.98;o[2]=g*.94;o[3]=1;o[4]=w*.001+N1[k]*.02}),{roughness:.97,side:V.DoubleSide}),
  plain:mat(null,{roughness:.8}),gloss:mat(null,{roughness:.32,metalness:.08}),chrome:mat(null,{roughness:.3,metalness:.85}),
- glass:mat(null,{roughness:.09,metalness:.5}),
+ glass:rooms(mat(null,{roughness:.12,metalness:0})),
  rubber:mat(null,{roughness:.88}),
  // ground slabs in the city take more dirt than walls
  };

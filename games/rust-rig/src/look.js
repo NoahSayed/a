@@ -86,8 +86,8 @@ export function drawViews(views){if(!G.lookReady){ren.setRenderTarget(null);ren.
 const C=c=>new V.Color(c),PL=[
  {fog:C('#10131c'),top:C('#050912'),hor:C('#171c29'),lum:C('#2a3448'),d:.024,hm:C('#6078a0'),hg:C('#46362a'),hi:.95,mi:1.35,ex:1.5,sat:1.02,tint:C('#fffaf4'),lift:C('#1c222c')},
  {fog:C('#0e1517'),top:C('#050a0d'),hor:C('#111a1c'),lum:C('#222c30'),d:.038,hm:C('#587480'),hg:C('#262d20'),hi:1.15,mi:.85,ex:1.6,sat:.9,tint:C('#f4fffb'),lift:C('#182224')},
- {fog:C('#222c38'),top:C('#0b1018'),hor:C('#263140'),lum:C('#364354'),d:.04,hm:C('#7f97b4'),hg:C('#505f70'),hi:.85,mi:.85,ex:1.3,sat:.88,tint:C('#f2f8ff'),lift:C('#1c242e')},
- {fog:C('#1d1917'),top:C('#0b0a0c'),hor:C('#2b211c'),lum:C('#33291f'),d:.04,hm:C('#8a8078'),hg:C('#3a3029'),hi:1.05,mi:.7,ex:1.45,sat:.92,tint:C('#fff6ec'),lift:C('#221d1c')}],DAWN={fog:C('#6d5a52'),top:C('#2b3a52'),hor:C('#a06a4c'),lum:C('#8a6a58'),hm:C('#a8a6ac'),hg:C('#5a4c44')};
+ {fog:C('#1a2129'),top:C('#090d13'),hor:C('#1d252f'),lum:C('#2b353f'),d:.04,hm:C('#7f97b4'),hg:C('#505f70'),hi:.68,mi:.75,ex:1.3,sat:.72,tint:C('#f7faff'),lift:C('#1c242e')},
+ {fog:C('#1d1917'),top:C('#0b0a0c'),hor:C('#2b211c'),lum:C('#33291f'),d:.04,hm:C('#8a8078'),hg:C('#3a3029'),hi:1.05,mi:.7,ex:1.45,sat:.92,tint:C('#fff6ec'),lift:C('#221d1c')}],DAWN={fog:C('#4b4a50'),top:C('#26344a'),hor:C('#8f6a58'),lum:C('#6b625f'),hm:C('#a8a6ac'),hg:C('#5a4c44')};
 // fog: times the usual thickness. bolt: seconds between strikes on average
 const WT={clear:{fog:.75,cloud:.12,wind:.8,dust:.2},haze:{fog:1.25,cloud:.35,wind:2,dust:1},dry:{fog:1,cloud:.8,wind:1.7,dust:.5,bolt:7},sandstorm:{fog:1.1,cloud:.45,wind:3.2,dust:.6,storm:1},
  drizzle:{fog:1.1,cloud:.8,wind:1,rain:.3,wet:.75},rain:{fog:1.15,cloud:.92,wind:1.6,rain:.62,wet:1},thunder:{fog:1.35,cloud:1,wind:2.8,rain:1,wet:1,bolt:9,dark:.85},mist:{fog:2.1,cloud:.6,wind:.4,wet:.7},
@@ -114,7 +114,7 @@ export function mood(s,n,d){const f=smooth(300,370,s),w=smooth(640,700,s),c=smoo
  const fg=scene.fog;mix4(fg.color,'fog',f,w,c,dn);const st=now.cloud;fg.color.multiplyScalar(1+.35*G.snow-.1*st);fg.color.r+=fl*.09;fg.color.g+=fl*.11;fg.color.b+=fl*.16;const dens=mx('d')*now.fog*(1+.1*sin(n*.0004))*(1-dn*.35);fg.density=dens;setFogDensity(dens);
  mix4(SKY.top.value,'top',f,w,c,dn);mix4(SKY.hor.value,'hor',f,w,c,dn);SKY.hor.value.r+=fl*.05;SKY.hor.value.g+=fl*.06;SKY.hor.value.b+=fl*.09;mix4(SKY.lum.value,'lum',f,w,c,dn);SKY.cl.value=st;SKY.st.value=max(0,1-st*.8)*(1-dn)*(1-inside);
  // the city burns behind the towers, and later the sun
- const gl=c*(1-dn)*(.8+(G.calm?0:.12*sin(n*.0021)+.08*sin(n*.0057))),gv=SKY.glow.value.setRGB(.34*gl+.5*dn,.105*gl+.24*dn,.02*gl+.09*dn);SKY.gd.value.set(lerp(-.55,.12,dn),.06,-1).normalize();const oc=1-inside;FOG.set([gv.r*.42*oc,gv.g*.42*oc,gv.b*.42*oc,0,SKY.gd.value.x,SKY.gd.value.y,SKY.gd.value.z,0],8);
+ const gl=c*(1-dn)*(.8+(G.calm?0:.12*sin(n*.0021)+.08*sin(n*.0057))),gv=SKY.glow.value.setRGB(.17*gl+.4*dn,.058*gl+.22*dn,.016*gl+.1*dn);SKY.gd.value.set(lerp(-.55,.12,dn),.06,-1).normalize();const oc=1-inside;FOG.set([gv.r*.15*oc,gv.g*.16*oc,gv.b*.2*oc,0,SKY.gd.value.x,SKY.gd.value.y,SKY.gd.value.z,0],8);
  const sc=SKY.lum.value;FOG.set([sin(stm.a),cos(stm.a),stm.f,stm.k*.3,.15+fl*.2,.1+fl*.2,.058+fl*.24,.035],0);const wd=stm.f-here();if(stm.k>0&&wd<25&&stm.f<9000){const x0=roadX(s),z0=-s;drawWall(x0+sin(stm.a)*(wd-14),ground(x0,z0)-2,z0+cos(stm.a)*(wd-14),stm.a,min(1,stm.k*3)*smooth(25,2,wd),col.set('#5a4430').multiplyScalar(.62))}else if(wall[0].visible)drawWall(0,-900,0,0,0,sc);
  mix4(hemi.color,'hm',f,w,c,dn);mix4(hemi.groundColor,'hg',f,w,c,dn);hemi.intensity=mx('hi')*now.dark*(1+dn*1.6)*(1-.25*inside)+fl*2.2;moon.intensity=mx('mi')*(1-st*.62)*(1-dn*.5)*(1-inside*.92)+fl*11;moon.color.set(fl>.05?'#cfe0ff':'#9fb6da');if(inside>.02)hemi.color.lerp(col.set('#c08a55'),inside*.6);
  scene.environment=envs[s<335?0:s<660?1:s<1010?2:3];scene.environmentIntensity=(1.05-.3*st)*(1-.5*inside)+fl*5+dn*1.4;

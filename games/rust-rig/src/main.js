@@ -1,7 +1,7 @@
 import {stepChase,CH,resetChase} from './chase.js';
 import {V,G,T,sin,cos,hypot,min,max,abs,floor,clamp,lerp,ease,PI} from './core.js';
 import {buildWorld,root,FIRES,LAMPS,roadX,ground,BLD,HOT,log,gate,route,CHECK,los,inside} from './world.js';
-import {scene,Q,ren,U,sizeLook,setQuality,drawViews,mood,useLamps,drawFires,flashL,moon,puff,burst,DUST} from './look.js';
+import {setWeather,scene,Q,ren,U,sizeLook,setQuality,drawViews,mood,useLamps,drawFires,flashL,moon,puff,burst,DUST} from './look.js';
 import './rig.js';import {TR,W,stepTruck,drawTruck,stepLog} from './truck.js';
 import {P,startGrab,makePlayer,stepPlayer,posePlayer,stepMeter,resetPlayer,itemsInit,items,live,inCab,hurt,knock,seated} from './players.js';
 import {M,stepM,poolInit,noise,spawn,hurtM,TY} from './monsters.js';import {smash,stepShards,shards,boom} from './breaks.js';
@@ -72,5 +72,5 @@ addEventListener('keydown',e=>{if(G.mode==='menu'){if(/^Arrow/.test(e.code)&&e.t
 addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{keys.clear();mouse.l=mouse.r=false});let locked=false;document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&G.mode==='play'&&locked)pause();locked=!!document.pointerLockElement});
 addEventListener('mousemove',e=>{if(G.mode==='play'){mouse.x+=e.movementX;mouse.y+=e.movementY}});addEventListener('mousedown',e=>{if(G.mode==='play'){if(joined.includes('km')&&!document.pointerLockElement)lock();if(e.button===0)mouse.l=true;if(e.button===2)mouse.r=true}});addEventListener('mouseup',e=>{if(e.button===0)mouse.l=false;if(e.button===2)mouse.r=false});addEventListener('contextmenu',e=>G.mode==='play'&&e.preventDefault());addEventListener('gamepadconnected',menu);addEventListener('resize',size);
 size();toMenu();$('go').disabled=false;$('go').textContent='Get in the truck';
-if(location.hash.startsWith('#debug')){G.best=3;menu();window.rig={CH,resetChase,grab:startGrab,bag,CARS,RA,World,addCar,spawnRaider,raidCars,hurtRaider,WPN,wipeKit,settle(){for(let i=0;i<60;i++)layout(.05)},pose(n,d){drawTruck(n,d);for(const p of P)posePlayer(p,n,d)},los,inside,V,G,P,M,TR,W,T,tick,render,start,items,route,log,gate,spawn,none,live,ground,roadX,LAMPS,ren,boom,smash,join:a=>{joined=a;joined.kept=true;menu()},get vis(){return vis}}}
+if(location.hash.startsWith('#debug')){G.best=3;menu();window.rig={setWeather,setQuality,scene,CH,resetChase,grab:startGrab,bag,CARS,RA,World,addCar,spawnRaider,raidCars,hurtRaider,WPN,wipeKit,settle(){for(let i=0;i<60;i++)layout(.05)},pose(n,d){drawTruck(n,d);for(const p of P)posePlayer(p,n,d)},los,inside,V,G,P,M,TR,W,T,tick,render,start,items,route,log,gate,spawn,none,live,ground,roadX,LAMPS,ren,boom,smash,join:a=>{joined=a;joined.kept=true;menu()},get vis(){return vis}}}
 if(!location.hash.includes('still'))requestAnimationFrame(loop);
