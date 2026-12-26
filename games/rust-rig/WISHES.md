@@ -43,6 +43,7 @@ Newest first inside each part. If two lines disagree, the newer one wins.
 - Animations for getting in and out, changing seats, being dragged out.
 
 ## Game
+- NEW: realistic darkness, realistic rain and realistic snow. Better buildings too.
 - NEW: you can drive the raiders' cars, and they have guns fitted that you can use. More guns in general.
 - NEW: the road chase. Raiders and mutants run after the truck, from behind and out of the sides. You are mostly on the road, always moving, and they are always there.
   - You can crash into raiders and mutants and kill them, each with a proper hit effect (body thrown, jerk through the truck, dust, sound, damage).

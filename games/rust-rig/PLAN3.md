@@ -46,3 +46,5 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
 - [ ] P. Speed: four players in the city. Lamp shadows cost 60% less now. Next: the views themselves (719 calls, 2.7 million triangles)
 - [x] Q. Scanner or gun in the hands, one button to switch (D-pad left or X). Up to three guns and one hand weapon, changed with LB or Q
 - [ ] R. The road chase (`chase.js`): runners behind the truck, bodies thrown by the bumper with jerk and damage, huge mutants that stop the truck dead and have to be avoided, a crowd that catches up when you stop
+- [ ] S. Guns fitted on the raiders' cars that players can use when they take one
+- [ ] T. Realistic darkness, rain and snow (drops and flakes lit by lamps, wet and white ground, on glass), and better buildings
