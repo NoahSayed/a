@@ -10,7 +10,7 @@ export const CARS=[];CARS.ev={crash(){},boom(){},hitBreakable(){},sound(){},ranO
 // seats: pelvis x,y,z, eye, where you get out, which side
 const seat=(x,y,z,out,stand)=>({x,y,z,eye:[x,y+.73,z-.1],out:[sign(x)*out[0],out[1]],side:sign(x),stand:!!stand});
 export const CAR={
- buggy:{m:780,com:[.56,.12],in:[.95,1.05,.35],x:1.0,z0:-1.95,z1:1.75,top:1.84,wh:[[.86,-1.32,.42],[.84,1.18,.54]],hz:1.75,F:6600,v:[7.5,14,22],rwd:1,lock:.6,hp:70,seats:[seat(-.36,.66,.1,[1.6,-.1]),seat(.36,.66,.1,[1.6,-.1])]},
+ buggy:{m:780,com:[.56,.12],in:[.95,1.05,.35],x:1.0,z0:-1.95,z1:1.75,top:1.84,wh:[[.86,-1.32,.42],[.84,1.18,.54]],hz:1.75,F:6600,v:[7.5,14,22],rwd:1,lock:.6,hp:85,seats:[seat(-.36,.66,.1,[1.6,-.1]),seat(.36,.66,.1,[1.6,-.1])]},
  pickup:{m:1550,com:[.68,-.1],in:[1.05,1.1,.42],x:1.06,z0:-2.62,z1:2.6,top:1.98,wh:[[.88,-1.62,.48],[.88,1.55,.48]],hz:1.6,F:11200,v:[6.5,12,18,24],rwd:.7,lock:.56,hp:100,seats:[seat(-.42,.98,-.12,[1.7,-.3]),seat(.42,.98,-.12,[1.7,-.3]),seat(-.45,1.84,1.25,[1.7,1.3],1),seat(.45,1.84,1.7,[1.7,1.8],1)]},
  sedan:{m:1350,com:[.56,-.1],in:[1,1.1,.4],x:1.02,z0:-2.6,z1:2.55,top:1.7,wh:[[.85,-1.52,.4],[.85,1.45,.4]],hz:1.55,F:9200,v:[8,14,20,26],rwd:1,lock:.56,hp:85,seats:[seat(-.4,.72,-.05,[1.65,-.2]),seat(.4,.72,-.05,[1.65,-.2]),seat(-.4,.74,.85,[1.65,.8]),seat(.4,.74,.85,[1.65,.8])]},
  van:{m:2000,com:[.78,.1],in:[1,1.05,.5],x:1.1,z0:-2.45,z1:2.75,top:2.5,wh:[[.9,-1.6,.43],[.9,1.7,.43]],hz:1.4,F:12000,v:[6,11,16.5,21.5],rwd:1,lock:.6,hp:130,seats:[seat(-.48,1.12,-1.02,[1.75,-1.1]),seat(.48,1.12,-1.02,[1.75,-1.1]),seat(-.5,1.0,.6,[1.75,.4]),seat(.5,1.0,.6,[1.75,.4])]}};
@@ -61,7 +61,7 @@ function meet(c,o){const{nx,nz}=con,rx=con.x-c.p.x,rz=con.z-c.p.z,Kc=c.K;let vx=
  if(o){const B=o===TR?TR:o,m=o===TR?T.mass:o.K.m,I=o===TR?IY:o.K.I.y;lx=con.x-B.p.x;lz=con.z-B.p.z;vx-=B.v.x+B.w.y*lz;vz-=B.v.z-B.w.y*lx;k+=1/m+(lz*nx-lx*nz)**2/I;sh=m/(m+Kc.m)}
  const u=vx*nx+vz*nz;if(u<0){const j=-u*1.18/k,tx=-nz,tz=nx,jt=-clamp((vx*tx+vz*tz)*.6/k,-.3*j,.3*j),jx=nx*j+tx*jt,jz=nz*j+tz*jt,s=-u;basis(c);imp(c,ra.set(rx,-.12,rz),J.set(jx,0,jz));const y=ground(con.x,con.z)+.7;
   if(o===TR){knock(con.x,con.z,-jx,-jz,s*(1-sh)*1.5);if(TR.up.ram){flatBox(TB);lo(TB,con.x,con.z);if(loc.z<-2.9)sh*=1.8}}else if(o){wake(o);basis(o);imp(o,ra.set(lx,-.12,lz),J.set(-jx,0,-jz))}
-  if(s>2.6){const at=v3(con.x,y,con.z),e=s-2.2;burst(min(20,s*2|0),at.x,at.y,at.z,3+s*.3,{glow:4,r:1,gn:.55,b:.15,s:.03,g:0,l:.6,gr:7});c.hurt(e*e*.42*sh+e*1.6*sh,at);if(o&&o!==TR)o.hurt((e*e*.42+e*1.6)*(1-sh),at);if(!(c.ct>time)){c.ct=time+.15;ev.crash(c,s*(o?sh:1),at)}}else if(s>.8&&!(c.ct>time)){c.ct=time+.2;ev.sound('bump',con.x,con.z,s*.3)}
+  if(s>2.6){const at=v3(con.x,y,con.z),e=s-2.6;burst(min(20,s*2|0),at.x,at.y,at.z,3+s*.3,{glow:4,r:1,gn:.55,b:.15,s:.03,g:0,l:.6,gr:7});c.hurt((e*e*.3+e*1.4)*sh,at);if(o&&o!==TR)o.hurt((e*e*.3+e*1.4)*(1-sh),at);if(!(c.ct>time)){c.ct=time+.15;ev.crash(c,s*(o?sh:1),at)}}else if(s>.8&&!(c.ct>time)){c.ct=time+.2;ev.sound('bump',con.x,con.z,s*.3)}
   wake(c);basis(c)}
  const q=max(0,con.pen-.01)*.5;if(o&&o!==TR){c.p.x+=nx*q*sh;c.p.z+=nz*q*sh;o.p.x-=nx*q*(1-sh);o.p.z-=nz*q*(1-sh)}else{c.p.x+=nx*q;c.p.z+=nz*q}}
 const TB={},LOSS={tree:.12,sign:.03,crate:.06,barrel:.09,boom:.1,fence:.05,fuel:.2,pane:.02},solid=[],WB={ox:0,oz:0,cy:1,sy:0,x0:0,x1:0,z0:0,z1:0};let gz=0;const gather=q=>{solid.push(q)};
