@@ -19,7 +19,9 @@ Newest first inside each part. If two lines disagree, the newer one wins.
 - NEW: real geometry with separate modelled parts for each thing, not boxes with a texture.
 - NEW: horror characters stay properly good and scary.
 - NEW: take reference from Mad Max, Dying Light, Phasmophobia, Fallout's monsters and mutants, and more like them, so it is really good. Learn what makes them work, then make our own designs (no copied names, models or characters).
-- NEW: proper lighting.
+- NEW: proper, realistic light. The flashlights and the headlights of the truck and cars look messy now: clean, believable beams, soft edges, real falloff, no blotchy patches.
+- NEW: everyone sees less: players, monsters and raiders. Dark beyond the lamps.
+- NEW: proper maps and places, things arranged sensibly, proper wording everywhere.
 - Weather: sandstorm, rain, snow, fog, lightning, wind. Bad weather cuts how far players, monsters and raiders see.
 - Big, good explosions. Fire, light, air, surfaces.
 - Grounded people: no silly "flesh parts".
@@ -31,6 +33,8 @@ Newest first inside each part. If two lines disagree, the newer one wins.
 
 ## Physics and movement
 - NEW: real physics and real driving physics.
+- NEW: move like Dying Light: jump, slide, vault, climb, kick, throw things. Look at how its movement and physics feel.
+- NEW: objects never overlap each other. They move when pushed, hit or thrown. Cars can be fixed.
 - NEW: no overlapping: hands, arms and legs must not pass through things or each other.
 - Ragdolls, body jerk, breakable objects, breakable truck (like RV There Yet?), winch.
 - Animations for getting in and out, changing seats, being dragged out.

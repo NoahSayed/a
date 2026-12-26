@@ -17,12 +17,12 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
 
 ## Steps
 - [ ] A. World: longer road, dead city, dense forest, garages, raider camps, 60+ things to use (`unfinished/world/places.js` has the building kit and many parts)
-- [ ] B. Driving: real driving physics for the truck, chunky style pass, raider cars (`cars.js` is a stub)
+- [x] B. Driving: tyres, gears, weight, chunky truck, four raider cars (`drive.js`, `carbody.js`, `cars.js`)
 - [x] C. Characters: limbs kept apart, hands on wheel and guns, four player builds, scarier infected
-  - [ ] Driver sees their own hands on the wheel (own body is hidden in own view; do it after the new wheel is in)
+  - [x] Driver sees their own hands on the wheel
   - [ ] Check hand and meter placement with the real gun models, ragdolls and raiders up close, 16 bodies at once
   - [ ] "LAST FUEL" sign text is cut off at both ends
-- [ ] D. Guns and items models, explosions and breaking, sounds
+- [x] D. Guns and items models, explosions and breaking, sounds (nobody has listened to the sounds yet)
 - [ ] E. Join all four, simulated trips for 1 to 4 players, fix, tune difficulty
 - [ ] F. Lighting pass over the whole trip: readable nights, warm and cold light, shadows, light shafts, speed on a normal PC
 - [ ] G. Build `index.html`, update the game link, tell the owner what to try
@@ -33,3 +33,7 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
   - Phasmophobia: hunts with warning signs (lights flicker, breath, meter), clues that tell you what is near, long quiet stretches, lights and doors that act on their own
   - Fallout: irradiated places with a kind of mutant each, big mutants with weapons, glowing ones that leak radiation, bloated animals, notes and small stories in places, junk crafting
   - Planned kinds: screamer (calls others), climber (roofs and trees), glowing one (radiation, bright green-white veins), armoured big mutant with a road sign shield, pack of mutant dogs, burrower in the sand
+- [ ] J. Movement: jump, slide, vault, climb, kick, pick up and throw loose things. Loose things as real bodies that never overlap (`objects.js`)
+- [ ] K. Light: clean flashlight and headlight beams, darker night, everyone sees less
+- [ ] L. Paper map of the road in the bag menu, all wording proofread
+- [ ] M. Fixing cars, not only the truck
