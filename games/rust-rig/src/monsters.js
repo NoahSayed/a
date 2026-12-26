@@ -58,7 +58,7 @@ function stepM1(m,d,Y){
  if(m.s==='hold'){if(m.t!=='digger'&&nearP&&nd>19)moveTo(m,nearP,min(3,Y.v),d);if(nd<8||m.age>25)m.s='hunt';m.jaw=.1;pose(m,d);return}
  if(KIND[m.t]&&KIND[m.t](m,d,nearP,nd))return;
  if(m.t==='watcher'){stepWatcher(m,d,nearP,nd);return}
- let see=null,sd=1e9;for(const p of live()){if(p.mode==='down'||p.mode==='grab'||p.mode==='drag')continue;const e=hypot(p.x-m.x,p.z-m.z),tr=p.mode==='seat'||p.mode==='move'||p.mode==='car';const r=min((G.vis||60)*.75,tr?(TR.on||TR.lights?32:14):p.lamp?22:9);if(e>r||e>=sd||p.safe>1.2&&e<3)continue;if(!los(p.x,p.z,m.x,m.z))continue;if(m.s==='idle'){const lit=!tr&&p.lamp&&e<16&&abs(wrap(atan2(-(m.x-p.x),-(m.z-p.z))-p.wyaw))<.3;if(lit)m.lit+=d;if(!(lit&&m.lit>1)&&e>(m.t==='crawler'?4.2:2.7)&&!(tr&&e<16))continue}see=p;sd=e}
+ let see=null,sd=1e9;for(const p of live()){if(p.mode==='down'||p.mode==='grab'||p.mode==='drag')continue;const e=hypot(p.x-m.x,p.z-m.z),tr=p.mode==='seat'||p.mode==='move'||p.mode==='car';const r=min((G.vis||60)*.75,(tr?(TR.on||TR.lights?32:14):p.lamp?22:p.cr?5.5:9)*haze()+(tr?0:.9*(1-haze())+.3));if(e>r||e>=sd||p.safe>1.2&&e<3)continue;if(!los(p.x,p.z,m.x,m.z))continue;if(m.s==='idle'){const lit=!tr&&p.lamp&&e<16&&abs(wrap(atan2(-(m.x-p.x),-(m.z-p.z))-p.wyaw))<.3;if(lit)m.lit+=d;if(!(lit&&m.lit>1)&&e>(m.t==='crawler'?4.2:2.7)&&!(tr&&e<16))continue}see=p;sd=e}
  if(m.s==='idle'){m.lit=max(0,m.lit-d*.15);if(m.lit>.35&&nearP)m.yaw+=wrap(atan2(-(nearP.x-m.x),-(nearP.z-m.z))-m.yaw)*ease(5,d);if(see){wake(m,true);if(sd<9){S.sting();see.sc=max(see.sc,.35)}}pose(m,d);return}
  if(!HULK(m)&&(!see||sd>6)){let r=null,rd=13;for(const o of RA){if(!o.b||o.s==='dead'||o.s==='off'||o.s==='drive'||o.s==='ride')continue;const e=hypot(o.x-m.x,o.z-m.z);if(e<rd&&los(o.x,o.z,m.x,m.z)){rd=e;r=o}}if(r){m.gt=5;if(rd<1.4){if(m.at<=0){m.at=1.3;m.reach=1;m.jaw=1;hurtRaider(r,22,(r.x-m.x)*2,(r.z-m.z)*2,false);S.growl(m.x,m.z,.6)}}else moveTo(m,r,Y.v,d);pose(m,d);return}}
  if(see){m.goal={x:see.x,z:see.z};m.gt=7}m.gt-=d;if(m.voice<0){m.voice=1.6+rnd()*3;cry(m,.8);m.jaw=1}m.jaw=max(.15,m.jaw-d*.9);if(m.wait>0){pose(m,d);return}
@@ -99,7 +99,9 @@ const foes=m=>{let a=null,e=1e9;for(const p of live()){if(p.mode!=='foot')contin
 // where others press in already, wait your turn
 const crowd=(m,p)=>{let n=0,k=0;for(const o of M)if(o!==m&&o.b&&o.s==='hunt'&&!HULK(o)&&o.t===m.t){const e=hypot(o.x-p.x,o.z-p.z);if(e<14)k++;if(e<hypot(m.x-p.x,m.z-p.z)-.2)n++}return k>0&&n>=(live().length>2?2:1)+(p.calm<=0?1:0)};
 function orbit(m,p,d,r,v){m.od??=rnd()<.5?1:-1;const a=atan2(m.x-p.x,m.z-p.z)+m.od*.75;m.goal={x:p.x+sin(a)*r,z:p.z+cos(a)*r};m.gt=6;const w=hypot(m.x-p.x,m.z-p.z)<r-1.2?v*1.15:v;if(moveTo(m,m.goal,w,d)<.4||m.stuck>.7)m.od*=-1}
-const canSee=(m,p,r)=>{const tr=hub(p),e=hypot(p.x-m.x,p.z-m.z);return e<min((G.vis||60)*.75,tr?(TR.on||TR.lights?r*1.2:r*.6):p.lamp?r:r*.5)&&los(p.x,p.z,m.x,m.z)};
+// thick air hides people from them too: 1 on a clear night, about a quarter in heavy fog
+const haze=()=>clamp((G.vis||44)/40,.24,1);
+const canSee=(m,p,r)=>{r*=haze();const tr=hub(p),e=hypot(p.x-m.x,p.z-m.z);return e<min((G.vis||60)*.75,tr?(TR.on||TR.lights?r*1.2:r*.6):p.lamp?r:max(2.4,p.cr?r*.3:r*.5))&&los(p.x,p.z,m.x,m.z)};
 const KIND={
  // ---- strays: circle, one goes in, the rest close the ring
  stray(m,d,p,nd){m.brave=(m.brave||0)-d;m.snapT=(m.snapT||0)-d;m.jaw=max(.12,m.jaw-d*2);const pack=M.filter(o=>o.t==='stray'&&o.b&&o.s!=='dead'&&o.s!=='off');

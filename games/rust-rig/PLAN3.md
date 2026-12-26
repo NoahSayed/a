@@ -50,4 +50,4 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
 - [x] T1. Rain and snow that you can see in split screen, cracked ice, no speckles on the road, dark city streets with fire on the horizon, rooms behind the windows
 - [ ] T2. Rain on the windscreen with wipers, snow that builds up; more shapes on buildings
 - [ ] U. Go through web and GitHub references (rain, snow, night light, chases, buildings) and write what we learn in `REFERENCES.md`
-- [ ] V. Haze cuts the view for everyone: enemies see less in fog, rain, snow and dark, more when your light is on
+- [x] V. Haze cuts the view for everyone: enemies see less in fog, rain, snow and dark, more when your light is on

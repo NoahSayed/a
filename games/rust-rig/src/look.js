@@ -85,9 +85,9 @@ export function drawViews(views){if(!G.lookReady){ren.setRenderTarget(null);ren.
 // ---- places and weather ----
 const C=c=>new V.Color(c),PL=[
  {fog:C('#10131c'),top:C('#050912'),hor:C('#171c29'),lum:C('#2a3448'),d:.024,hm:C('#6078a0'),hg:C('#46362a'),hi:.95,mi:1.35,ex:1.5,sat:1.02,tint:C('#fffaf4'),lift:C('#1c222c')},
- {fog:C('#0e1517'),top:C('#050a0d'),hor:C('#111a1c'),lum:C('#222c30'),d:.038,hm:C('#587480'),hg:C('#262d20'),hi:1.15,mi:.85,ex:1.6,sat:.9,tint:C('#f4fffb'),lift:C('#182224')},
+ {fog:C('#0e1517'),top:C('#050a0d'),hor:C('#111a1c'),lum:C('#222c30'),d:.043,hm:C('#587480'),hg:C('#262d20'),hi:1.15,mi:.85,ex:1.6,sat:.9,tint:C('#f4fffb'),lift:C('#182224')},
  {fog:C('#1a2129'),top:C('#090d13'),hor:C('#1d252f'),lum:C('#2b353f'),d:.04,hm:C('#7f97b4'),hg:C('#505f70'),hi:.68,mi:.75,ex:1.3,sat:.72,tint:C('#f7faff'),lift:C('#1c242e')},
- {fog:C('#1d1917'),top:C('#0b0a0c'),hor:C('#2b211c'),lum:C('#33291f'),d:.04,hm:C('#8a8078'),hg:C('#3a3029'),hi:1.05,mi:.7,ex:1.45,sat:.92,tint:C('#fff6ec'),lift:C('#221d1c')}],DAWN={fog:C('#4b4a50'),top:C('#26344a'),hor:C('#8f6a58'),lum:C('#6b625f'),hm:C('#a8a6ac'),hg:C('#5a4c44')};
+ {fog:C('#1d1917'),top:C('#0b0a0c'),hor:C('#2b211c'),lum:C('#33291f'),d:.045,hm:C('#8a8078'),hg:C('#3a3029'),hi:1.05,mi:.7,ex:1.45,sat:.92,tint:C('#fff6ec'),lift:C('#221d1c')}],DAWN={fog:C('#4b4a50'),top:C('#26344a'),hor:C('#8f6a58'),lum:C('#6b625f'),hm:C('#a8a6ac'),hg:C('#5a4c44')};
 // fog: times the usual thickness. bolt: seconds between strikes on average
 const WT={clear:{fog:.75,cloud:.12,wind:.8,dust:.2},haze:{fog:1.25,cloud:.35,wind:2,dust:1},dry:{fog:1,cloud:.8,wind:1.7,dust:.5,bolt:7},sandstorm:{fog:1.1,cloud:.45,wind:3.2,dust:.6,storm:1},
  drizzle:{fog:1.1,cloud:.8,wind:1,rain:.3,wet:.75},rain:{fog:1.15,cloud:.92,wind:1.6,rain:.62,wet:1},thunder:{fog:1.35,cloud:1,wind:2.8,rain:1,wet:1,bolt:9,dark:.85},mist:{fog:2.1,cloud:.6,wind:.4,wet:.7},
@@ -122,7 +122,7 @@ export function mood(s,n,d){const f=smooth(300,370,s),w=smooth(640,700,s),c=smoo
  WX.rain.set(G.rain,d);WX.snow.set(G.snow,d);WX.dust.set(G.dust,d);WX.sand.set(inside,d);WX.ash.set(G.ash,d);U.t.value=(n/1000)%3600;U.haze.value=lerp(U.haze.value,clamp(.55+dens*13+inside*1.1+G.rain*.5,.6,2.4),ease(1,d));
  LIT.amb.value.copy(hemi.color).lerp(hemi.groundColor,.35).multiplyScalar(hemi.intensity*.28);LIT.key.value.copy(moon.color).multiplyScalar(moon.intensity*.2);
  const o=mOut.uniforms;o.ex.value=mx('ex')*(1+.12*inside);o.sat.value=mx('sat')*(1-.1*inside);mix4(o.tint.value,'tint',f,w,c);mix4(o.lift.value,'lift',f,w,c);o.hz.value.set(G.snow>.5?'#8fa0b2':'#8a6238').multiplyScalar(G.snow>.5?.35:.3);
- const q=2.8,sw=stm.k*.3*smooth(-4,16,stm.f-here()),d2=dens*dens;G.vis=clamp((-sw+sqrt(sw*sw+4*d2*q))/(2*d2)*.74,6,44+30*dn);
+ const q=2.8,sw=stm.k*.3*smooth(-4,16,stm.f-here()),d2=dens*dens;G.vis=clamp((-sw+sqrt(sw*sw+4*d2*q))/(2*d2)*.74*(1-.22*G.rain)*(1-.3*G.snow)*(1-.2*G.dust),6,44+30*dn);
  // lightning outside the forest (the story aims the forest ones)
  if(play&&now.bolt>.5&&pl!==1&&(bT-=d)<0){bT=now.bolt*(.4+1.3*rnd());const a=(rnd()-.5)*1.9,e=70+rnd()*110,x=roadX(s)-sin(a)*e,z=-s-cos(a)*e;strike(x,z,ground(x,z));S.thunder(clamp(1.2-e/170,.3,1),e/170)}
  const eye=VW[0].cam?v3.setFromMatrixPosition(VW[0].cam.matrixWorld):v3.set(roadX(s),2,-s);
