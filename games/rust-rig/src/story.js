@@ -9,7 +9,7 @@ export function loadStage(k,fresh){const s=CHECK[k];if(fresh)Object.assign(G,{t:
  resetTruck(s+6,{fuel,fuse:k>1});gate.g.position.x=gate.x;gate.c.off=false;if(k>2){G.power=true;G.gateK=1;gate.c.off=true;gate.g.position.x=gate.x-9.6}for(const l of genLamp)l.on=k>2;for(const l of LAMPS)if(l.trail!==undefined)l.on=true;restore(s);regrow();
  for(const i of items){if(i.temp){i.gone=true;i.g.visible=false;continue}if(i.s>s-40){i.gone=false;i.by=null;i.x=i.home.x;i.z=i.home.z;i.y=i.home.y;i.g.visible=true}}
  let n=0;for(const p of P)if(p.on)resetPlayer(p,n++);stageM(s-10,END+50);stageRaiders(s-10);resetUse(s);
- say(['The convoy leaves from the city bridge at dawn. Drive north','The forest road. Watch the needle on your meter','The mountain pass. Snow and ice ahead','The city. Raiders hold the bridge'][k],6);G.cue.start=G.t}
+ say(['The convoy leaves from the city bridge at dawn. Drive north','The forest road. Use your scanner to see what is near','The mountain pass. Snow and ice ahead','The city. Raiders hold the bridge'][k],6);G.cue.start=G.t}
 export const say=G.say=(t,k=5)=>{G.msg=t;G.msgT=k};
 export function objective(){const s=-TR.p.z;if(RA.deal)return RA.deal.t>0?'Raiders want '+RA.deal.want.n+(RA.deal.want.k==='petrol'?' L of petrol':' '+RA.deal.want.k)+'. Pay, refuse, or drive through them':'The raiders are losing patience';
  if(TR.fuel<=0)return bag.petrol>=1?'The tank is empty. Pour petrol in on the left side of the truck':'The tank is empty. Look for petrol in cans, pumps and wrecks';

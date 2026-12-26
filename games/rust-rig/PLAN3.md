@@ -44,4 +44,4 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
 - [x] O. Three raider gangs with own people, ranks and cars, better road fights
   - [ ] Check boarding, drums and fire bottles against the truck, cars getting stuck in chases, torch beams
 - [ ] P. Speed: four players in the city. Lamp shadows cost 60% less now. Next: the views themselves (719 calls, 2.7 million triangles)
-- [ ] Q. Scanner or gun in the hands, one button to switch, several guns to switch between
+- [x] Q. Scanner or gun in the hands, one button to switch (D-pad left or X). Up to three guns and one hand weapon, changed with LB or Q
