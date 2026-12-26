@@ -61,3 +61,4 @@ Newest first inside each part. If two lines disagree, the newer one wins.
 - Vibe: Mad Max, Dying Light, Phasmophobia, friend slop, Machine Party. Fun first, maybe sell later.
 - Did not like: boring minigames, copies of other games.
 - 26 Dec, again: keep going until 80% usage, then push everything.
+- 26 Dec: after the usage reset keep going until 80% again, then push. Same after every reset.

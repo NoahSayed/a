@@ -25,6 +25,7 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
   - [ ] Check hand and meter placement with the real gun models, ragdolls and raiders up close, 16 bodies at once
   - [ ] "LAST FUEL" sign text is cut off at both ends
 - [x] D. Guns and items models, explosions and breaking, sounds (nobody has listened to the sounds yet)
+- [ ] FIRST after the reset: make the city fairer for four players (test trip: three of four down within 40 s around s=1240)
 - [ ] E. Join all four, simulated trips for 1 to 4 players, fix, tune difficulty
 - [ ] F. Lighting pass over the whole trip: readable nights, warm and cold light, shadows, light shafts, speed on a normal PC
 - [x] G. First big update is on the game link (city, cars, raiders, guns, map, lights). Update it again after the next round
