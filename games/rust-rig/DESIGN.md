@@ -1,6 +1,9 @@
-# Hungry Rig (working name)
+# Rust Rig (working name)
 
-Two to four friends on one TV drive a living, hungry truck across a mutant desert at night.
+Two to four friends on one TV drive a worn-out truck across a desert full of infected people at night.
+
+Tone: grounded and realistic. The truck is a normal machine that runs out of fuel, battery and time.
+The infected are sick people, not fantasy monsters.
 Split screen comes first: an idea that does not work on a quarter of a TV gets cut.
 
 ## What we learned from Machine Party
@@ -18,10 +21,10 @@ Split screen comes first: an idea that does not work on a quarter of a TV gets c
 2. **Alone means your own screen.** Leaving the truck tears off a new view for that player.
    Two views are side by side. Three or four use quarters.
 3. **Coming back merges the views.** Getting home should feel like relief.
-4. **Dead players become the truck's eyes.** Their view shows what the truck sees.
+4. **Dead players watch from the truck roof.** They can still warn the others.
 5. **Looking at other screens is part of the game.** Infected players' screens lie, and everyone can see it.
 6. **Private information uses rumble, not sound.** All players share the same speakers.
-7. **Readable in a quarter.** Big silhouettes, almost no interface text, hunger shown on the truck itself.
+7. **Readable in a quarter.** Big silhouettes, almost no interface text, warnings shown in the world.
 8. **Easy on controllers.** Wide shotgun, strong aim help, one interact button.
 
 ## Keeping it fast
@@ -36,17 +39,26 @@ Split screen comes first: an idea that does not work on a quarter of a TV gets c
 
 ## Truck
 
-- Metal parts are safe but rare. Flesh parts are strong and heal, but add hunger.
-- Feed it mutants, meat or dead crew.
-- When starving it locks doors, cuts the lights or steers by itself.
+- Headlights help you see, but drain the battery you need to start the engine.
+- The horn and engine are loud and draw the infected.
+- Fuel must be carried by hand, and you cannot shoot while carrying it.
 
-## First test (web)
+## Sickness
 
-Two players, split screen, controllers or one shared keyboard. One truck, one petrol station, Runners,
-a shotgun, a hunger bar and three tantrums.
+- A bitten player sometimes sees someone who is not there. Only their view shows it.
+- Real infected make the controller pulse. Hallucinations never do.
+
+## First test (web): `index.html`
+
+One or two players, one petrol station, two fuel cans, runners, a shotgun and the engine start.
+All feel settings are in the `T` block at the top of the script, ready to copy into Godot.
+Open the page with `#debug` to inspect it from the console.
+
+Simulated runs on the current settings: two players escaped 5 of 6 times, one player 1 of 6.
+Frame rate on real phones and PCs, real controllers and sound have not been checked yet.
 
 It passes if:
 
 - the screen splitting when someone leaves the truck feels scary
 - both halves are readable from a sofa
-- players start talking to the truck
+- nobody wants to be the one who gets out
