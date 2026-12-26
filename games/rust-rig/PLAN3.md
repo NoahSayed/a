@@ -27,6 +27,12 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
 - [x] D. Guns and items models, explosions and breaking, sounds (nobody has listened to the sounds yet)
 - [x] Fixes from the owner's first real play (26 Dec): invalid pixels at the rim of every light beam (glowing rings), crossed lumpy driver arms (now sleeves, upper arms and own legs), never see from inside a head, brighter road, steadier flashlight
 - [ ] Better materials for road, sand, cloth, metal: owner pointed at Fab; licence must allow use inside a game that is sold. Owner allowed fab.com, ambientcg.com and polyhaven.com on 26 Dec; the last two are CC0. Shrink to 512 or 1024 and keep the one-file size sane
+- [ ] FIRST: bug hunt by eye before anything new. Take pictures as a player and look at every one, fix what looks wrong, then picture it again:
+  - every seat of the truck and of a gang car, looking ahead, down, left, right and back
+  - on foot: stand, run, slide, jump, climb, crouch, kick, throw, carry, reload each gun, scanner, looking down at your own body
+  - every light and every weather in all four places; menus, bag, map, garage, pause, end screen
+  - 2, 3 and 4 player split screen; being grabbed, down, dragged, healed
+  - also force invalid pixels and other things only a real graphics card shows
 - [ ] Hunting runners can stand right inside a player on foot (head at the eye): push them apart
 - [ ] FIRST after the reset: make the city fairer for four players (test trip: three of four down within 40 s around s=1240)
 - [ ] E. Join all four, simulated trips for 1 to 4 players, fix, tune difficulty
