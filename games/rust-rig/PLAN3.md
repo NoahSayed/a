@@ -51,6 +51,7 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
 - [x] S. Every gang car has a machine gun at the gunner or passenger place that players can use
 - [x] T1. Rain and snow that you can see in split screen, cracked ice, no speckles on the road, dark city streets with fire on the horizon, rooms behind the windows
 - [x] T2. Rain on the windscreen, with wipers that clear it
-- [ ] T3. Snow that builds up and keeps tracks; more shapes on buildings (cornices, fire stairs, roof tanks, broken corners)
+- [x] T3a. City buildings: roof brackets, ledges, corner stones, broken roof edges (subtle from the street)
+- [ ] T3b. Snow that builds up and keeps tracks; bolder building shapes seen from the street (fire stairs, bay windows, collapsed corners), far skyline blocks still plain
 - [ ] U. Go through web and GitHub references (rain, snow, night light, chases, buildings) and write what we learn in `REFERENCES.md`
 - [x] V. Haze cuts the view for everyone: enemies see less in fog, rain, snow and dark, more when your light is on

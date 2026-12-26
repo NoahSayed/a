@@ -60,3 +60,4 @@ Newest first inside each part. If two lines disagree, the newer one wins.
 - Clear, simple wording in the game.
 - Vibe: Mad Max, Dying Light, Phasmophobia, friend slop, Machine Party. Fun first, maybe sell later.
 - Did not like: boring minigames, copies of other games.
+- 26 Dec, again: keep going until 80% usage, then push everything.
