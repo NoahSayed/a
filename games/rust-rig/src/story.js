@@ -1,0 +1,52 @@
+// What happens when: objectives, checkpoints, lightning, scares and things that are not there.
+import {V,G,T,sin,cos,atan2,hypot,min,max,abs,PI,floor,clamp,lerp,smooth,wrap,rnd,pick} from './core.js';
+import {ground,los,inside,roadX,roadY,LOG_S,GATE_S,END,CHECK,STN,CAB,CHK,gate,genLamp,LAMPS,log,restore,stationSign} from './world.js';
+import {strike,burst,puff} from './look.js';import {TR,W,resetTruck,SEATS} from './truck.js';import {S} from './sound.js';import {rumble} from './input.js';
+import {P,live,items,resetPlayer,seatFree,startGrab,hurt} from './players.js';import {M,spawn,stageM,clearM,noise,watched} from './monsters.js';
+const v=new V.Vector3();export const NAMES=['Desert','Forest','Snow'];
+export function loadStage(k,fresh){const s=CHECK[k];if(fresh)Object.assign(G,{t:0,shots:0,kills:0,cans:0,scrap:1});const fuel=fresh?[17,60,58][k]:max(TR.fuel,45);clearM();G.fires.length=0;Object.assign(G,{stage:k,heat:0,spawnT:26,shake:0,horn:0,bolt:9,cue:{},over:0,brute:false,gen:0,power:false,gateK:0,fuse:k>1,logDone:k>1,calm0:8});
+ resetTruck(s+6,{fuel});W.fuse=k>1;gate.g.position.x=gate.x;gate.c.off=false;for(const l of genLamp)l.on=false;for(const l of LAMPS)if(l.trail!==undefined)l.on=true;restore(s);
+ for(const i of items){if(i.temp){i.gone=true;i.g.visible=false;continue}if(i.s>s-40){i.gone=false;i.by=null;i.x=i.home.x;i.z=i.home.z;i.y=i.home.y;i.g.visible=true}}
+ let n=0;for(const p of P)if(p.on)resetPlayer(p,n++);stageM(s-10,END+50);
+ say(['The border is open until dawn. Drive north','It is raining. Something is in the trees','The pass. Keep the engine running'][k],6);G.cue.start=G.t}
+export const say=G.say=(t,k=5)=>{G.msg=t;G.msgT=k};
+export function objective(){const s=-TR.p.z;if(G.gateK>=1||G.power)return G.gateK>=1?'The gate is open. Drive!':'The gate is opening. Get back in the truck';
+ if(TR.fuel<=0)return'Out of fuel. Find a fuel can';if(s<250&&!G.cans)return s<118?'The tank is nearly empty. Find a petrol station':'Search the petrol station for fuel cans';
+ if(s<LOG_S-55)return'Drive north';if(!G.logDone&&s<LOG_S+8){if(!G.cue.log)return'Drive north';if(!G.fuse&&!W.fuse)return'The winch has no fuse. Follow the lanterns to the cabin';if(!W.fuse)return'Fit the fuse to the winch, at the front of the truck';return W.st==='fixed'?'Run the winch, or reverse, to swing the tree away':'Hook the winch to one end of the tree'}
+ if(s>700&&s<792)return W.st==='fixed'?'Winch yourself up':'Ice. Take a run at it, or winch to a yellow post';if(s>GATE_S-70)return'The gate has no power. Find the generator in the guard house';return'Drive north'}
+G.onFuse=()=>{say('Got the fuse. Get back to the truck',5);G.fuse=true;G.cue.back=G.t;for(const l of LAMPS)if(l.trail!==undefined)setTimeout(()=>{l.on=false;S.ui(.6)},(8-l.trail)*420+900);const p=live().find(q=>inside(q.x,q.z));if(p){const a=p.wyaw+PI;G.bolt=1.6}};
+G.onHook=t=>say(t?'Hooked. Run the winch from the cab or the bumper':'Hooked. Run the winch',4);
+G.onPower=()=>{G.power=true;for(const l of genLamp)l.on=true;S.noise(1.5,300,.6,0,'lowpass',90);noise(gate.gen.x,gate.gen.z,120);say('Power is on. The noise woke something up',5);const x=roadX(GATE_S-42)-16,z=-(GATE_S-42);spawn('brute',x,z,PI,'hunt',{goal:{x:gate.x,z:gate.z+8},gt:60});G.brute=true;S.scream(x,z,.42);G.spawnT=2;G.heat=9};
+G.onDown=p=>{say(live().filter(q=>q.mode!=='down').length?'Player '+(p.i+1)+' is down. Help them up':'',4);check()};G.onDead=()=>check();
+function check(){if(!G.over&&!P.some(p=>p.on&&p.mode!=='down'&&p.mode!=='dead')){G.over=1;G.overT=2.6;S.sting()}}
+// ---- scares nobody can shoot ----
+function scare(p){const a=[],foot=p.mode==='foot';if(foot&&!inside(p.x,p.z))a.push('behind','behind','rustle');if(p.mode==='seat'&&p.seat<2)a.push('knock','face','meter');a.push('whisper');if(p.rads>12)a.push('phantom','phantom','friend');const k=pick(a);
+ if(k==='whisper'){S.whisper(rnd()<.5?-.9:.9)}else if(k==='rustle'){const r=rnd()*6.28;S.step(p.x+cos(r)*7,p.z+sin(r)*7,'dirt',2.4);setTimeout(()=>S.step(p.x+cos(r)*5,p.z+sin(r)*5,'dirt',2.4),380)}
+ else if(k==='knock'){[0,300,600].forEach(q=>setTimeout(()=>{S.metal(TR.p.x+1,TR.p.z,.9);rumble(p,80,.5)},q))}else if(k==='meter')p.fake=2.2;
+ else if(k==='phantom'){const r=p.wyaw+(rnd()-.5)*.8,e=9+rnd()*6,x=p.head.x-sin(r)*e,z=p.head.z-cos(r)*e;if(los(p.x,p.z,x,z)){p.gx=x;p.gz=z;p.pg=3.2;p.pr0=rnd()<.6;if(p.pr0)S.scream(x,z,1.1)}}
+ else if(k==='friend')p.wr=5;else if(k==='face')p.wf=1.6;else if(k==='behind'){p.beh=7;S.whisper(0);S.step(p.x+sin(p.yaw)*2,p.z+cos(p.yaw)*2,'dirt',2.6)}
+ p.calm=18+rnd()*22}
+function private_(p,d){if(p.wr>0){p.wr-=d;const o=P.find(q=>q!==p&&q.on&&(q.mode==='foot'||q.mode==='seat'));if(o&&p.wr>0){for(let i=0;i<17;i++)p.wrong.p[i].copy(o.body.p[i]);p.wrong.flush();p.wrong.show(true);p.cam.layers.disable(5+o.i);p.hid=o.i}else p.wr=0;if(p.wr<=0){p.wrong.show(false);if(p.hid!==undefined)p.cam.layers.enable(5+p.hid)}}
+ // someone sits beside you, or looks in through the windscreen
+ else if(p.wf>0){p.wf-=d;if(p.mode!=='seat'||p.seat>1){p.wf=0}else{const o=p.seat?0:1,emp=!P.some(q=>q.on&&q.seat===o);if(emp)p.wrong.anim({x:SEATS[o].x,y:SEATS[o].y-.1,z:SEATS[o].z,yaw:0,sit:true,headYaw:p.seat?-1.5:1.5,jaw:.2,mat:TR.g.matrixWorld});else{TR.toWorld(v.set(0,.75,-2.2),v);p.wrong.anim({x:v.x,y:v.y,z:v.z,yaw:TR.yaw+PI,crawl:true,jaw:.8,fly:true})}p.wrong.show(p.wf>0);if(!p.wfs){p.wfs=true;S.whisper(p.seat?-.8:.8)}}if(p.wf<=0){p.wrong.show(false);p.wfs=false}}
+ // turn round and it is there
+ if(p.beh>0){p.beh-=d;if(p.mode!=='foot'||p.gr)p.beh=0;else{p.by0??=p.wyaw;if(abs(wrap(p.wyaw-p.by0))>1.25){const m=M.find(q=>q.b&&(q.s==='hunt'||q.s==='idle'||q.s==='stalk'||q.s==='away')&&q.t!=='brute'&&hypot(q.x-p.x,q.z-p.z)<60&&q.s!=='idle');p.beh=0;if(p.rads>30&&rnd()<.4||!m){p.pg=.7;p.gx=p.x-sin(p.wyaw)*1.1;p.gz=p.z-cos(p.wyaw)*1.1;p.pr0=false;p.sc=1;S.jump(1.1);rumble(p,300,1)}else{m.x=p.x-sin(p.wyaw)*.9;m.z=p.z-cos(p.wyaw)*.9;m.b.show(true);startGrab(p,m,m.t==='watcher'?(rnd()<.5?'still':'match'):m.t==='crawler'?'wiggle':'match')}}}if(p.beh<=0)p.by0=undefined}
+ if(p.fake>0){p.fake-=d;p.geig=max(p.geig,.9*min(1,p.fake))}}
+// ---- every step ----
+export function stepStory(d){const s=-TR.p.z,L=live();if(G.over){G.overT-=d;if(G.overT<=0)G.finish(G.over===2);return}G.msgT-=d;G.horn-=d;G.heat=max(0,G.heat-d*.05);
+ for(let k=G.stage+1;k<3;k++)if(s>CHECK[k]&&G.stage<k){G.stage=k;for(const p of P)if(p.on&&(p.mode==='dead'||p.mode==='down')){const i=seatFree();if(i!==undefined){resetPlayer(p,i);p.hp=70}}say(['','The forest. Checkpoint','The pass. Checkpoint'][k],5)}
+ if(!G.cue.log&&s>LOG_S-50&&!G.logDone&&s<LOG_S){G.cue.log=G.t;say('A tree is across the road',5)}if(s>LOG_S+9)G.logDone=true;
+ if(!G.cue.stn&&s>112&&G.stage===0){G.cue.stn=1;say('Last Fuel. The pumps look dry, but there are cans',6)}
+ // first fright: the headlights drop out and there is someone on the road
+ if(G.stage===0&&!G.cue.man&&s>34){G.cue.man=G.t;const x=roadX(s+34);G.man=spawn('runner',x,-(s+34),PI,'stand')}
+ if(G.man){const m=G.man,e=hypot(m.x-TR.p.x,m.z-TR.p.z),u=G.t-G.cue.man;TR.flick=e<21&&u<9;if(e<13||u>9){m.s='hunt';m.hp=0;m.b?.show(false);if(m.b){m.b.by=null;m.b=null}m.s='off';G.man=null;TR.flick=false;G.cue.f2=G.t;S.sting()}}
+ if(G.cue.back&&G.t-G.cue.back>5&&!G.cue.w2){G.cue.w2=1;const w=M.find(m=>m.t==='watcher'),p=L.find(q=>q.mode==='foot');if(w&&p&&w.s!=='grab'){w.s='stalk';w.x=lerp(p.x,roadX(474),.45)+3;w.z=lerp(p.z,-474,.45)-4;G.bolt=0}}
+ // lightning, sometimes with something standing in it
+ if(G.rain>.2||G.stage===1){G.bolt-=d;if(G.bolt<=0){G.bolt=7+rnd()*13;const p=pick(L);if(p){const r=(p.wyaw||0)+(rnd()-.5)*1.1,e=55+rnd()*60,x=p.x-sin(r)*e,z=p.z-cos(r)*e;strike(x,z,ground(x,z));S.thunder(clamp(1.25-e/130,.3,1),e/170);if(p.mode==='foot'&&rnd()<.35&&p.pg<=0){const a=p.wyaw+(rnd()-.5)*.7,q=11+rnd()*7,gx=p.x-sin(a)*q,gz=p.z-cos(a)*q;if(los(p.x,p.z,gx,gz)){p.gx=gx;p.gz=gz;p.pg=.55;p.pr0=false}}}}}
+ // more of them come when it is loud
+ const n=L.length,cap=min(7,(G.power?3+n:G.stage?1:0)+floor(G.heat/3)+(n>1?1:0)+(TR.on&&abs(TR.spd)<1.5?1:0));G.spawnT-=d*(G.power?2:1);if(G.spawnT<=0){G.spawnT=(n>1?11:16)+rnd()*9;if(M.filter(m=>m.s==='hunt'&&m.t==='runner').length<cap){const p=pick(L);for(let i=0;i<18&&p;i++){const a=rnd()*6.28,e=30+rnd()*10,x=p.x+cos(a)*e,z=p.z+sin(a)*e;if(inside(x,z)||abs(x-roadX(-z))>62||L.some(q=>hypot(q.x-x,q.z-z)<26||q.lamp&&hypot(q.x-x,q.z-z)<34&&abs(wrap(atan2(-(x-q.x),-(z-q.z))-q.wyaw))<.5))continue;spawn(rnd()<.2?'crawler':'runner',x,z,0,'hunt',{goal:{x:p.x,z:p.z},gt:16});if(rnd()<.7)S.growl(x,z,1.4);break}}}
+ for(let i=M.length;i--;)if(M[i].s==='off'&&!M[i].b)M.splice(i,1);
+ if(G.power&&G.gateK<1){G.gateK=min(1,G.gateK+d/9);gate.g.position.x=gate.x-G.gateK*9.6;if((G.gs=(G.gs||0)-d)<0){G.gs=.3;S.metal(gate.x,gate.z,.35)}if(G.gateK>=1){gate.c.off=true;say('Go! Go!',4)}}
+ for(const p of L){private_(p,d);if(p.calm<=0&&!p.gr&&p.mode!=='down'&&G.t>14)scare(p);if((p.hb=(p.hb||0)-d)<0){const e=min(99,...M.filter(m=>m.b&&m.s==='hunt').map(m=>hypot(m.x-p.x,m.z-p.z)));if(e<11){rumble(p,80,.2+.5*(1-e/11));p.hb=.4+e*.06}else p.hb=.4;if(p.hp<35)S.heart(.6)}}
+ for(let i=G.fires.length;i--;){const f=G.fires[i];if(f.l!==undefined&&(f.l-=d)<2){f.k*=1-d;if(f.l<=0){G.fires.splice(i,1);continue}}for(const p of L)if(p.mode==='foot'&&hypot(p.x-f.x,p.z-f.z)<.55*f.k+.25&&(f.b=(f.b||0)-d)<0){f.b=.5;hurt(p,8)}}
+ if(s>END-6&&!G.over){const left=L.filter(p=>p.seat>=0).length;G.over=2;G.overT=2.2;G.left=left}}

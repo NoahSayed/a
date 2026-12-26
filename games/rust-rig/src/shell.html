@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Rust Rig</title>
+<meta name="claude:search" content="A first-person co-op horror driving game for one to four players on one PC screen. Drive a worn-out truck through desert, rain-soaked forest and a snowy pass. Repair wheels and engine, winch past a fallen tree, swap seats, fight or escape infected people, and watch a radiation meter that tells real danger from hallucinations. Controllers and keyboard.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:#07080a;color:#e9e2d3;font:500 18px/1.35 "Barlow Condensed","Arial Narrow","Roboto Condensed",Arial,sans-serif;user-select:none;-webkit-user-select:none}
+#gl{position:fixed;inset:0;width:100%;height:100%}
+#hud>div{position:fixed;overflow:hidden;pointer-events:none;box-shadow:0 0 0 1px #000}
+.dot{position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#e9e2d399}
+.say{position:absolute;left:6%;right:6%;bottom:22%;text-align:center;font-size:22px;text-shadow:0 1px 4px #000,0 0 12px #000}
+.bar{position:absolute;left:50%;bottom:19%;width:160px;height:6px;margin-left:-80px;background:#000a}.bar i,.qte i{display:block;height:100%;width:0;background:#e9e2d3}
+.gun{position:absolute;right:20px;bottom:16px;font-size:20px;text-align:right;white-space:pre-line;text-shadow:0 1px 3px #000;font-weight:700}
+.qte{position:absolute;left:0;right:0;bottom:15%;display:flex;flex-direction:column;align-items:center;gap:10px;font-size:22px;text-shadow:0 1px 4px #000}
+.qte b{font-size:40px;line-height:1;padding:14px 22px;background:#e9e2d3;color:#120d08;border-radius:12px;text-shadow:none;animation:p .16s infinite alternate}.qte b.hit{background:#d9a441;animation-duration:.3s}.qte b.no{background:#7d1c14;color:#fff;animation:none}.qte p{margin:0;width:200px;height:8px;background:#000a}
+@keyframes p{to{transform:scale(.9)}}@media(prefers-reduced-motion:reduce){.qte b{animation:none}}
+#obj{position:fixed;left:16px;right:16px;top:16px;text-align:center;font-size:19px;text-shadow:0 1px 5px #000,0 0 14px #000;pointer-events:none}#obj.big{font-size:26px;font-weight:700}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity 1.2s}
+.panel{position:fixed;z-index:4;left:max(5vw,16px);bottom:max(5vh,16px);width:min(500px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;background:#0c0d10eb;padding:24px}
+h1{font-size:64px;line-height:.95;margin:0 0 6px}h2{font-size:38px;line-height:1;margin:0 0 8px}p{margin:6px 0 14px}
+#slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 10px}#slots div{background:#1b1d22;padding:9px 11px;font-size:16px;line-height:1.2;color:#a59f92}#slots .in{background:#2d3038;color:#e9e2d3}#slots b{display:block;font-size:18px}#slots .in b{color:#d9a441}
+.row{display:flex;gap:8px;margin:0 0 10px;align-items:center}.row span{width:74px}.row div{display:flex;gap:6px;flex:1}.row button{flex:1}
+button{font:700 18px/1.1 inherit;font-family:inherit;color:#e9e2d3;background:#2d3038;border:0;min-height:44px;padding:8px 14px;cursor:pointer}button:hover{background:#3b3f49}button[aria-pressed=true]{background:#e9e2d3;color:#15110a}button:disabled{opacity:.4;cursor:default}
+button:focus-visible,summary:focus-visible{outline:3px solid #d9a441;outline-offset:2px}.go{background:#d9a441!important;color:#15110a;width:100%;font-size:24px;min-height:54px;margin-bottom:8px}
+summary{cursor:pointer;padding:10px 0;font-weight:700}table{border-collapse:collapse;width:100%;font-size:16px}td,th{text-align:left;padding:4px 6px;border-top:1px solid #2d3038;vertical-align:top}
+@media(max-width:560px){#slots{grid-template-columns:repeat(2,minmax(0,1fr))}h1{font-size:50px}}
+</style></head><body>
+<canvas id="gl" aria-label="Rust Rig, first-person view"></canvas>
+<div id="hud"><div hidden><div class="dot"></div><div class="say"></div><div class="bar"><i></i></div><div class="gun"></div><div class="qte"><b></b><span></span><p><i></i></p></div></div><div hidden><div class="dot"></div><div class="say"></div><div class="bar"><i></i></div><div class="gun"></div><div class="qte"><b></b><span></span><p><i></i></p></div></div><div hidden><div class="dot"></div><div class="say"></div><div class="bar"><i></i></div><div class="gun"></div><div class="qte"><b></b><span></span><p><i></i></p></div></div><div hidden><div class="dot"></div><div class="say"></div><div class="bar"><i></i></div><div class="gun"></div><div class="qte"><b></b><span></span><p><i></i></p></div></div></div>
+<div id="cut" hidden></div><div id="obj" role="status"></div><div id="fade"></div>
+<section class="panel" id="menu"><h1>Rust Rig</h1><p>One truck, one road north. Not everyone you see is really there.</p>
+<div id="slots"></div><p id="info"></p>
+<div class="row"><span>Start in</span><div id="stage"><button>Desert</button><button>Forest</button><button>Snow</button></div></div>
+<div class="row"><span>Graphics</span><div id="qual"><button>Low</button><button>Medium</button><button>High</button></div></div>
+<button class="go" id="go" disabled>Loading…</button><button id="full">Full screen</button>
+<details><summary>Controls</summary><table><tr><th></th><th>Controller</th><th>Keyboard, mouse</th></tr>
+<tr><td>Walk and look</td><td>Both sticks</td><td>WASD, mouse</td></tr><tr><td>Drive</td><td>Left stick, RT go, LT brake</td><td>WASD</td></tr><tr><td>Handbrake, horn</td><td>LB, RB</td><td>Space, H</td></tr><tr><td>Use, get in or out</td><td>A</td><td>E</td></tr><tr><td>Fire, or drop</td><td>RT</td><td>Click</td></tr><tr><td>Push away</td><td>X</td><td>Right click or V</td></tr><tr><td>Light</td><td>B</td><td>F</td></tr><tr><td>Change seat</td><td>Y</td><td>Q</td></tr><tr><td>Run the winch</td><td>X</td><td>R</td></tr><tr><td>Run</td><td>LT</td><td>Shift</td></tr></table>
+<p>Arrow keys (second person): arrows move and turn, full stop fires, slash uses, comma light, semicolon seat, apostrophe push and winch, M runs.</p></details></section>
+<section class="panel" id="end" hidden><h2 id="et"></h2><p id="ep"></p><button class="go" id="again">Try again</button><button id="back">Menu</button></section>
+<section class="panel" id="pause" hidden><h2>Paused</h2><button class="go" id="cont">Continue</button><button id="quit">Menu</button></section>
+<!--GAME-->
+</body></html>
