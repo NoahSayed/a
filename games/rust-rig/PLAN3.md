@@ -27,3 +27,9 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
 - [ ] F. Lighting pass over the whole trip: readable nights, warm and cold light, shadows, light shafts, speed on a normal PC
 - [ ] G. Build `index.html`, update the game link, tell the owner what to try
 - [ ] H. Raids and roadblocks tuned in the real world, more scares, sound pass, real controller feedback
+- [ ] I. Monsters and mutants with more depth. What to learn from, and what we make of it (own designs, own names):
+  - Mad Max: raider crews with a look per gang, spiked and welded cars, harpoons and boarding, war drums and flares, sandstorm chases
+  - Dying Light: night is far more dangerous than dusk, fast climbers that chase over roofs, one that screams and calls others, safe lit places, noise draws them
+  - Phasmophobia: hunts with warning signs (lights flicker, breath, meter), clues that tell you what is near, long quiet stretches, lights and doors that act on their own
+  - Fallout: irradiated places with a kind of mutant each, big mutants with weapons, glowing ones that leak radiation, bloated animals, notes and small stories in places, junk crafting
+  - Planned kinds: screamer (calls others), climber (roofs and trees), glowing one (radiation, bright green-white veins), armoured big mutant with a road sign shield, pack of mutant dogs, burrower in the sand

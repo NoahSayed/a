@@ -7,6 +7,7 @@ Newest first inside each part. If two lines disagree, the newer one wins.
 - Commit and push to GitHub after every step (branches `rust-rig` and the session branch). Nothing may exist only on the machine.
 - Stop at about 80% of the usage limit: stop agents, close what was started, push everything.
 - When the usage resets, start again by itself and keep building until 80%, over and over. Check the usage automatically if there is any way (a hook or similar).
+- Always keep the list of what is left to do written down in `PLAN3.md`, and keep going down that list until 80%.
 - Make a plan first. Sonnet agents for ordinary parts, Opus agents for the main things.
 - Test what is made, and show it when it is done. Reply short and plain.
 - Keep building without being asked again, and update the game link when a version is done and tested.
@@ -17,6 +18,7 @@ Newest first inside each part. If two lines disagree, the newer one wins.
 - NEW: realistic but cartoonish, a unique look with its own world, in the spirit of One Piece's world: bold chunky shapes, exaggerated proportions, strong silhouettes, rich colours, every place and thing with its own character. Original designs only, no names or characters from it.
 - NEW: real geometry with separate modelled parts for each thing, not boxes with a texture.
 - NEW: horror characters stay properly good and scary.
+- NEW: take reference from Mad Max, Dying Light, Phasmophobia, Fallout's monsters and mutants, and more like them, so it is really good. Learn what makes them work, then make our own designs (no copied names, models or characters).
 - NEW: proper lighting.
 - Weather: sandstorm, rain, snow, fog, lightning, wind. Bad weather cuts how far players, monsters and raiders see.
 - Big, good explosions. Fire, light, air, surfaces.
