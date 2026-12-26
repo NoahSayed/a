@@ -239,11 +239,7 @@ function haulKit(K,p,low,out){const MET=[-1,.5,0,0],RUB=[.2,.85,0,0],rub=[.022,.
  // plates on the thigh and shin
  for(const[x,yy,f,b,w,h]of[[-.2,1.02,.2,10,.2,.24],[.23,.44,.16,14,.17,.3],[-.23,.42,.15,11,.15,.2]]){const g=rbx(w,h,.014,.006,low?2:4),P=g.attributes.position;for(let i=0;i<P.count;i++)P.setZ(i,P.getZ(i)+P.getX(i)**2*3.4+.008*sin(P.getY(i)*31));g.computeVertexNormals();F(g,(x_,y_)=>n3(x_*20,y_*20,yy*7)>.5?rus:[.12,.13,.12],MET,b,x,yy,f,.06,PI,0)}}
 const GEO={};
-<<<<<<< HEAD
-function buildKind(kind,low=0){const key=kind+(low?'~':'');if(GEO[key])return GEO[key];const t0=performance.now(),K=KD[kind],hum=!!K.hum,man=!!K.man,bareF=man&&K.v>1,SI=SICK[kind]||{},gk=low?2.15:man?1.34:1,mk=man&&!low?1.25:1,R=rng(kind.length*7+3);PR=[];const J=bodyShape(K,kind);faceShape(K,kind);
-=======
-function buildKind(kind,low=0){const key=kind+(low?'~':'');if(GEO[key])return GEO[key];const t0=performance.now(),K=KD[kind],hum=!!K.hum,man=!!K.man,bareF=man&&K.v>1,SI=SICK[kind]||{},gk=low?hum?2.15:1.5:1,R=rng(kind.length*7+3);PR=[];const J=bodyShape(K,kind);faceShape(K,kind);
->>>>>>> v4-mutants
+function buildKind(kind,low=0){const key=kind+(low?'~':'');if(GEO[key])return GEO[key];const t0=performance.now(),K=KD[kind],hum=!!K.hum,man=!!K.man,bareF=man&&K.v>1,SI=SICK[kind]||{},gk=low?hum?2.15:1.5:man?1.34:1,mk=man&&!low?1.25:1,R=rng(kind.length*7+3);PR=[];const J=bodyShape(K,kind);faceShape(K,kind);
  const p=J,hs=K.hs*.01,ys=kind==='watcher'?1.22:1,[hy,hf]=K.hd,shy=K.sh[1],col={skin:lin(K.skin),top:lin(K.top),leg:lin(K.leg_),boot:lin(K.boot||'#222')},fc=FC[kind],jw=JW[hum?'human':kind],hingeY=-2.4,hingeF=.4;
  // garment edges: distance inside the cloth in metres, so the shader can cut a crisp torn hem
  const armT=(x,y,z)=>{const i=x<0?3:6,a=p[i],b=p[i+1],c=p[i+2];let t=((x-a.x)*(b.x-a.x)+(y-a.y)*(b.y-a.y)+(z-a.z)*(b.z-a.z))/(K.ua*K.ua);if(t<1)return t*K.ua;t=((x-b.x)*(c.x-b.x)+(y-b.y)*(c.y-b.y)+(z-b.z)*(c.z-b.z))/(K.fa*K.fa);return K.ua+max(0,t)*K.fa};
