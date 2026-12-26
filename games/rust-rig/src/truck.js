@@ -6,7 +6,7 @@ import * as LK from './look.js';import {M,U,scene,spot,beam,puff,burst,DUST} fro
 import {Coach,coachMat,glassMat,atlas,bake,dentGeo,dentable as mkDent,undentGeo,envLevel,DIRT} from './coach.js';import {tyre,box,gears,steerLimit,steady,GRAV} from './drive.js';import {truckBody,upgradeParts,smallParts,PANE} from './truckbody.js';
 const S0=WD.START??0,S1=WD.END??1010; // how far the road runs
 const v3=(x=0,y=0,z=0)=>new V.Vector3(x,y,z),R=rng(77);
-const COM=v3(0,.82,.5),IN=v3(9500,10500,2300),RAD=.5,SUS=1,BRAKE=24000,KEYS=['fl','fr','rl','rr'];
+const COM=v3(0,.82,.5),IN=v3(9500,10500,2300),RAD=.56,SUS=1,BRAKE=24000,KEYS=['fl','fr','rl','rr'];
 const WH_=[],FREE=SUS-RAD+T.mass*GRAV/4/T.spring; // free spring length, so the truck sits at y 0 when parked
 export const PARTS=['engine','fl','fr','rl','rr','doorL','doorR','lampL','lampR','bonnet','glass'];
 export const TR={g:new V.Group(),p:v3(),q:new V.Quaternion(),v:v3(),w:v3(),spd:0,yaw:0,gas:0,steer:0,hand:false,on:false,fuel:30,batt:100,lights:true,fire:0,mudded:0,
@@ -223,7 +223,7 @@ const undent=k=>{for(const m of dentable)if(!k||m.k===k)undentGeo(m)};
 const mesh=(geo,par,o={})=>{const m=new V.Mesh(geo,o.mat||paintwork);m.castShadow=o.cast!==false;m.receiveShadow=true;par.add(m);return m};
 const upM={};export const STAT={};
 {const B=truckBody(),UPS=upgradeParts(),S=smallParts(),wh=Object.values(UPS).flat();for(const u of wh)u.c.noShade=true;
- {const P=new Coach();P.noShade=false;const box=(x,y,z)=>{const b=P.P.length/3;P.v(x,y,z,0,1,0);return b};for(const w of WH){const c=[];for(let i=0;i<12;i++){const a=i/12*PI*2;c.push([box(w.x-.17,.5+cos(a)*.48,w.z+sin(a)*.48),box(w.x+.17,.5+cos(a)*.48,w.z+sin(a)*.48)])}for(let i=0;i<12;i++){const p=c[i],q=c[(i+1)%12];P.I.push(p[0],p[1],q[1],p[0],q[1],q[0])}}
+ {const P=new Coach();P.noShade=false;const box=(x,y,z)=>{const b=P.P.length/3;P.v(x,y,z,0,1,0);return b};for(const w of WH){const c=[];for(let i=0;i<12;i++){const a=i/12*PI*2;c.push([box(w.x-.22,.56+cos(a)*.54,w.z+sin(a)*.54),box(w.x+.22,.56+cos(a)*.54,w.z+sin(a)*.54)])}for(let i=0;i<12;i++){const p=c[i],q=c[(i+1)%12];P.I.push(p[0],p[1],q[1],p[0],q[1],q[0])}}
  bake([B.b,B.n,B.e,B.h,B.dR,B.dL,...wh.map(u=>u.c),P])}
  bake([S.wheel],{cell:.03,len:.25});bake([S.wheel2],{cell:.03,len:.25});for(const k of['axle','steer','winch','search'])bake([S[k]],{cell:.03,len:.2});
  const geo={};for(const k in S)geo[k]=S[k].geo();wheelM=[geo.wheel,geo.wheel2];STAT.tris=0;for(const k of['b','n','e','h','dR','dL','g'])STAT.tris+=STAT[k]=B[k].tris;STAT.wheel=S.wheel.tris;STAT.wheel2=S.wheel2.tris;for(const k in UPS)STAT[k]=UPS[k].reduce((a,u)=>a+u.c.tris,0);

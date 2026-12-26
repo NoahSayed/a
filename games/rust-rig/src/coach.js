@@ -6,7 +6,7 @@ import {U,ren} from './look.js';
 const v3=(x=0,y=0,z=0)=>new V.Vector3(x,y,z),R=rng(303);
 // ---- surface types: t = 0 paint, 1 steel, 2 wood, 3 rubber, 4 cloth and leather, 5 bright metal, 6 plastic, 7 lit face ----
 const sty=(c,t,ro,w=0)=>({c:new V.Color(c).convertLinearToSRGB().toArray().map(q=>q*255|0),t,ro,w});
-export const ST={paint:sty('#46554f',0,.42),paint2:sty('#8a8266',0,.5),inner:sty('#39443f',0,.6,.08),primer:sty('#5b3a2e',0,.8,.12),red:sty('#7d2219',0,.42),yellow:sty('#9a7322',0,.45),olive:sty('#4a4c33',0,.6),cream:sty('#a79f86',0,.45),
+export const ST={paint:sty('#1e6f60',0,.42),paint2:sty('#8a8266',0,.5),inner:sty('#2f4a44',0,.6,.08),primer:sty('#5b3a2e',0,.8,.12),red:sty('#7d2219',0,.42),yellow:sty('#9a7322',0,.45),olive:sty('#4a4c33',0,.6),cream:sty('#a79f86',0,.45),
  steel:sty('#4c4f52',1,.5,.1),iron:sty('#33312f',1,.68,.26),black:sty('#17181a',1,.62,.06),frame:sty('#1b1b1c',1,.7,.2),rusty:sty('#4a3a30',1,.85,.55),chrome:sty('#a9adb0',5,.2),worn:sty('#8b8d8c',5,.38,.1),brass:sty('#9a7a3c',5,.35),
  wood:sty('#6b4c30',2,.8),wood2:sty('#54402c',2,.85),wood3:sty('#7d6247',2,.85),rubber:sty('#1b1b1c',3,.86),leather:sty('#35241a',4,.5),leather2:sty('#241a15',4,.55),seam:sty('#7a6a50',4,.85),cloth:sty('#4f4b39',4,.95),canvas:sty('#5b5641',4,.95),rope:sty('#7c6a49',4,.95),foam:sty('#8f7338',4,1),tape:sty('#6d7072',6,.4),
  dash:sty('#1a1b1d',6,.62),dash2:sty('#26231f',6,.7),plast:sty('#101113',6,.45),bone:sty('#b3a88c',6,.6),paper:sty('#a49a7c',4,.95),bulb:sty('#8a8576',7,.2),amber:sty('#8a4a12',7,.25),redl:sty('#5a0f0a',7,.25),face:sty('#080808',7,.5)};
