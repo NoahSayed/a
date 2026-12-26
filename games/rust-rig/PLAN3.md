@@ -46,7 +46,7 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
 - [ ] P. Speed: four players in the city. Lamp shadows cost 60% less now. Next: the views themselves (719 calls, 2.7 million triangles)
 - [x] Q. Scanner or gun in the hands, one button to switch (D-pad left or X). Up to three guns and one hand weapon, changed with LB or Q
 - [x] R. The road chase (`chase.js`): runners behind the truck, bodies thrown by the bumper with jerk and damage, huge mutants that stop the truck dead and have to be avoided, a crowd that catches up when you stop
-- [ ] S. Guns fitted on the raiders' cars that players can use when they take one
+- [x] S. Every gang car has a machine gun at the gunner or passenger place that players can use
 - [x] T1. Rain and snow that you can see in split screen, cracked ice, no speckles on the road, dark city streets with fire on the horizon, rooms behind the windows
 - [ ] T2. Rain on the windscreen with wipers, snow that builds up; more shapes on buildings
 - [ ] U. Go through web and GitHub references (rain, snow, night light, chases, buildings) and write what we learn in `REFERENCES.md`

@@ -4,7 +4,7 @@ import {V,G,sin,cos,atan2,hypot,min,max,abs,PI,sqrt,sign,clamp,lerp,ease,smooth,
 import * as WD from './world.js';import {ground,normal,surf,near,roadX} from './world.js';
 import {scene,beam,puff,burst,DUST} from './look.js';import {coachMat,dentGeo,dentable,bake} from './coach.js';
 import {TR,ATLAS,flatBox,knock,IY} from './truck.js';import {T} from './core.js';
-import {tyre,box,gears,steerLimit,steady,WHEEL,GRAV} from './drive.js';import {carModel,GANG} from './carbody.js';
+import {tyre,box,gears,steerLimit,steady,WHEEL,GRAV} from './drive.js';import {carModel,GANG} from './carbody.js';import {gunMesh} from './props.js';
 const v3=(x=0,y=0,z=0)=>new V.Vector3(x,y,z),S0=WD.START??0,S1=WD.END??1010;
 export const CARS=[];CARS.ev={crash(){},boom(){},hitBreakable(){},sound(){},ranOver(){}};const ev=CARS.ev;
 // seats: pelvis x,y,z, eye, where you get out, which side
@@ -105,14 +105,17 @@ export function stepCars(d){d=min(d,.1);if(!(d>0)||!CARS.length)return;const n=m
  for(let i=0;i<CARS.length;i++)for(let j=i+1;j<CARS.length;j++){const a=CARS[i],b=CARS[j];if(a.asleep&&b.asleep||abs(a.p.x-b.p.x)>6.5||abs(a.p.z-b.p.z)>6.5||abs(a.p.y-b.p.y)>1.8)continue;if(hitB(a.box,b.box)){meet(a,b);place(a);place(b)}}}
 // ---- how they look while driving ----
 const FC={r:1,gn:.36,b:.05};
-export function drawCars(n,d){for(const c of CARS){const K=c.K,E=c.mt.u.uEm.value;for(const w of c.wh){if(w.off)continue;w.a=(w.a-w.sp/w.R*d)%(PI*2);const wb=w.hp<45?(45-w.hp)*.0025*sin(w.a):0;w.o.position.set(w.x,w.y-w.L,w.z);w.o.rotation.set(0,w.f?-c.st:0,wb,'YXZ');w.m3.rotation.x=w.a}
+export function drawCars(n,d){for(const c of CARS){if(c.gm)c.gm.visible=!!c.gun&&!c.who[c.gunSeat]?.src;const K=c.K,E=c.mt.u.uEm.value;for(const w of c.wh){if(w.off)continue;w.a=(w.a-w.sp/w.R*d)%(PI*2);const wb=w.hp<45?(45-w.hp)*.0025*sin(w.a):0;w.o.position.set(w.x,w.y-w.L,w.z);w.o.rotation.set(0,w.f?-c.st:0,wb,'YXZ');w.m3.rotation.x=w.a}
   c.swm.rotation.z=-c.st*5;const li=c.lights&&!c.dead&&(c.on||c.fuel>0)?1:0;if(!c.dead){E[1]=E[2]=li*2;E[3]=E[4]=(c.brk>K.m*7?5:.7)*li;E[6]=li*.6;E[7]=c.on?.8:0}c.bm.visible=li>0;
   const e=c.p;const vx=c.v.x,vz=c.v.z;if((c.hp<35||c.dead&&c.fire>.13)&&(c.smk-=d)<0){c.smk=.07;c.toWorld(t2.set((rnd()-.5)*.9,.95,(c.type==='buggy'?1.2:K.z0+.7)+rnd()*.5),t2);puff(t2.x,t2.y,t2.z,{vx:vx*.3,vz:vz*.3,vy:1.4+rnd(),s:.35,g:1.2,l:1.7,a:.2+c.fire*.25,r:.04,gn:.04,b:.042})}
   if(c.fire>.02&&rnd()<d*40*(.3+c.fire)){c.toWorld(t2.set((rnd()-.5)*1.1,.9,c.dead?lerp(K.z0,K.z1,rnd()):(c.type==='buggy'?1.2:K.z0+.7)),t2);puff(t2.x,t2.y,t2.z,{vx:vx*.8,vz:vz*.8,vy:1.6+rnd()*1.4,s:.12+.2*c.fire*rnd(),g:-.1,l:.4,glow:1.6,...FC})}
   if((c.dst-=d)<0){c.dst=.07;for(const w of c.wh){if(w.off||!w.n)continue;const k=abs(c.spd)*.04+w.slip*.16;if(rnd()>k)continue;const q=DUST[w.s]||DUST.road;c.toWorld(t2.set(w.x,.08,w.z+.3),t2);puff(t2.x,t2.y,t2.z,{vx:vx*.2+(rnd()-.5),vz:vz*.2+(rnd()-.5),vy:.5+rnd()*.5+w.slip*.08,s:.36,g:1.4,l:1.3,a:min(.3,.07+k*.25)*(w.s==='road'?.45:1),r:q[0],gn:q[1],b:q[2]})}if(c.rub>1.5&&rnd()<.7){ev.sound('scrape',e.x,e.z,min(1,c.rub*.1));burst(3,e.x,ground(e.x,e.z)+.1,e.z,3,{glow:5,r:1,gn:.6,b:.2,s:.03,g:0,l:.4,gr:6})}c.rub=0;if(abs(c.spd)>5&&c.wh.some(w=>w.slip>3)&&rnd()<.5)ev.sound('skid',e.x,e.z,1)}}}
 // ---- getting one ----
 const pool={};
-export function addCar(type='sedan',x=0,z=0,yaw=0,o={}){if(!CAR[type])type='sedan';const g=GANG[o.gang]?o.gang:'scrap',c=(pool[type+g]||=[]).pop()||new Car(type,g);c.init(x,z,yaw,o);CARS.push(c);return c}
+// gang cars carry a machine gun on a post: at the standing place in the back, or on the passenger's window sill. Whoever sits there uses it
+function fitGun(c,on){c.gunSeat=c.seats.length>2&&c.seats[2].stand?2:1;c.gun=on?{id:'mounted',n:40,lv:0}:null;if(on&&!c.gm){const s=c.seats[c.gunSeat],g=c.gm=new V.Group(),up=s.stand;const b=gunMesh('mounted',1);b.position.set(0,.06,0);g.add(b);const post=new V.Mesh(postG,postM);post.scale.set(1,up?.62:.3,1);post.position.y=up?-.31:-.15;g.add(post);g.position.set(up?s.x:s.x+s.side*.42,s.y+(up?.18:.42),s.z-.62);g.traverse(m=>{if(m.isMesh){m.castShadow=false;m.receiveShadow=true}});c.g.add(g)}if(c.gm)c.gm.visible=on}
+const postG=new V.CylinderGeometry(.028,.045,1,10),postM=new V.MeshStandardMaterial({color:'#3a332c',roughness:.7,metalness:.5});
+export function addCar(type='sedan',x=0,z=0,yaw=0,o={}){if(!CAR[type])type='sedan';const g=GANG[o.gang]?o.gang:'scrap',c=(pool[type+g]||=[]).pop()||new Car(type,g);c.init(x,z,yaw,o);fitGun(c,!!GANG[o.gang]&&g!=='scrap'||!!o.gun);CARS.push(c);return c}
 export function dropCar(c){const i=CARS.indexOf(c);if(i<0)return;CARS.splice(i,1);c.g.visible=false;for(const w of c.wh)w.o.visible=false;(pool[c.type+c.gang]||=[]).push(c)}
 export function resetCars(){for(const c of[...CARS])dropCar(c)}
 /** the nearest car whose side is within r of a spot */

@@ -49,7 +49,9 @@ const v0=new V.Vector3();
 export function tracer(ax,ay,az,bx,by,bz){const dx=bx-ax,dy=by-ay,dz=bz-az,l=hypot(dx,dy,dz);if(l<3)return;const sp=230,u=sp/l,q=puff(ax+dx/l*2,ay+dy/l*2,az+dz/l*2,{vx:dx*u,vy:dy*u,vz:dz*u,s:.028,g:0,l:(l-2)/sp,glow:9,r:1,gn:.62,b:.25,gr:0,dr:0,st:.022,gy:-999});q.w=0;
  // the air it went through: a thin trace that hangs a moment
  for(let i=0;i<3;i++)puff(ax+dx*(.1+i*.12),ay+dy*(.1+i*.12),az+dz*(.1+i*.12),{s:.07,g:.25,l:.45,a:.05,r:.3,gn:.3,b:.3,vy:.05,gy:-999})}
-export function muzzle(x,y,z,dx,dy,dz,k=1){flashL.position.set(x+dx*.35,y+dy*.35+.06,z+dz*.35);flashL.color.set('#ffbe78');flashL.intensity=max(flashL.intensity,G.calm?35*k:95*k);const f=(s,sp,st,g,l)=>{const a=(rnd()-.5)*.5,b=(rnd()-.5)*.5;puff(x+dx*.05,y+dy*.05,z+dz*.05,{vx:(dx+a*.6*(st>0?1:0))*sp,vy:(dy+b*.6)*sp,vz:(dz+a*.6)*sp,s,g:0,l,glow:g,r:1,gn:.6,b:.24,dr:8,st,gy:-999})};
+// a shot from inside a car or the truck cab lights the metal next to it, so it is kept low
+const P_IN=(x,z)=>G.P?.some(p=>p.on&&(p.mode==='car'||p.mode==='seat')&&Math.hypot(p.head.x-x,p.head.z-z)<1.6);
+export function muzzle(x,y,z,dx,dy,dz,k=1){flashL.position.set(x+dx*.35,y+dy*.35+.06,z+dz*.35);flashL.color.set('#ffbe78');flashL.intensity=max(flashL.intensity,(G.calm?35*k:95*k)*(P_IN(x,z)?.12:1));const f=(s,sp,st,g,l)=>{const a=(rnd()-.5)*.5,b=(rnd()-.5)*.5;puff(x+dx*.05,y+dy*.05,z+dz*.05,{vx:(dx+a*.6*(st>0?1:0))*sp,vy:(dy+b*.6)*sp,vz:(dz+a*.6)*sp,s,g:0,l,glow:g,r:1,gn:.6,b:.24,dr:8,st,gy:-999})};
  f(.2*k,1.5,0,G.calm?3:9,.045);f(.075*k,13*k,.03,10,.05);for(let i=0;i<4;i++)f(.035*k,(7+rnd()*8)*k,.028,7,.05);
  for(let i=0;i<5;i++)puff(x+dx*.1*i,y+dy*.1*i,z+dz*.1*i,{vx:dx*(5-i)+(rnd()-.5)*.6,vy:dy*(5-i)+.25+rnd()*.3,vz:dz*(5-i)+(rnd()-.5)*.6,s:.1*k,g:.85*k,l:.7+rnd()*.7,a:.2,r:.34,gn:.33,b:.32,dr:4.5,gy:-999});if(k>.9)for(let i=0;i<4;i++)puff(x,y,z,{vx:dx*14+(rnd()-.5)*4,vy:dy*14+(rnd()-.5)*3,vz:dz*14+(rnd()-.5)*4,s:.016,g:0,l:.22,glow:7,r:1,gn:.55,b:.2,gr:9,dr:2,gy:-999})}
 // ---- marks left on things ----

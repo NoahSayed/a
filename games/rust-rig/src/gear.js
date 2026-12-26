@@ -15,10 +15,10 @@ export const WPN={
  smg:{n:'Submachine gun',a:'bullets',mag:28,dmg:22,cone:.09,rng:27,rate:.085,rel:1.9,kick:.24,loud:48,auto:1,two:1},
  rifle:{n:'Rifle',a:'rifle',mag:12,dmg:72,cone:.05,rng:62,rate:.22,rel:2.1,kick:.55,loud:66,two:1},
  sniper:{n:'Hunting rifle',a:'rifle',mag:4,dmg:240,cone:.035,rng:110,rate:1.2,rel:2.7,kick:.95,loud:72,two:1},
- mounted:{n:'Truck gun',a:'rifle',mag:40,dmg:52,cone:.055,rng:75,rate:.11,rel:3.4,kick:.22,loud:70,auto:1,two:1},
+ mounted:{n:'Mounted gun',a:'rifle',mag:40,dmg:52,cone:.055,rng:75,rate:.11,rel:3.4,kick:.22,loud:70,auto:1,two:1},
  wrench:{n:'Wrench',melee:1,dmg:55,rng:2,rate:.5},bat:{n:'Bat',melee:1,dmg:66,rng:2.2,rate:.58},machete:{n:'Machete',melee:1,dmg:92,rng:2.1,rate:.52}};
 export const mount={id:'mounted',n:40,lv:0};
-export const curGun=p=>p.mode==='seat'&&p.seat===2&&TR.up?.mount?mount:p.guns[p.gi]||p.guns[0];
+export const curGun=p=>p.mode==='seat'&&p.seat===2&&TR.up?.mount?mount:p.mode==='car'&&p.car?.gun&&p.cs===p.car.gunSeat?p.car.gun:p.guns[p.gi]||p.guns[0];
 export const magOf=g=>floor((WPN[g.id].mag||0)*(1+.25*g.lv)),dmgOf=g=>WPN[g.id].dmg*(1+.25*g.lv);
 export const newGun=(id,n)=>({id,n:n??WPN[id].mag??0,lv:0}),starter=()=>[newGun('sawn'),newGun('wrench')];
 export const gunCopy=(id,lod=0)=>gunMesh(id,lod);
