@@ -1,11 +1,12 @@
 // What happens when: objectives, checkpoints, lightning, scares and things that are not there.
+import {resetChase} from './chase.js';
 import {V,G,T,sin,cos,atan2,hypot,min,max,abs,PI,floor,clamp,lerp,smooth,wrap,rnd,pick} from './core.js';
 import {ground,los,inside,roadX,roadY,LOG_S,GATE_S,END,CHECK,STN,CAB,CHK,gate,genLamp,LAMPS,log,restore,stationSign} from './world.js';
 import {strike,burst,puff} from './look.js';import {TR,W,resetTruck,SEATS} from './truck.js';import {S} from './sound.js';import {rumble} from './input.js';
 import * as World from './world.js';import {bag,save as saveKit,resetUse,note} from './gear.js';import {CARS,resetCars} from './cars.js';import {RA,clearRaiders,stageRaiders,raidCars} from './raiders.js';
 import {P,ID4,live,items,resetPlayer,seatFree,startGrab,hurt} from './players.js';import {regrow} from './breaks.js';import {M,spawn,stageM,clearM,noise,watched} from './monsters.js';
 const v=new V.Vector3();export const NAMES=['Desert','Forest','Snow','City'],LAST=CHECK.length-1;
-export function loadStage(k,fresh){const s=CHECK[k];if(fresh)Object.assign(G,{t:0,shots:0,kills:0,rkills:0,cans:0});const fuel=fresh?[World.START!==undefined?44:17,60,58,60][k]:max(TR.fuel,45);clearM();clearRaiders();resetCars();G.fires.length=0;Object.assign(G,{stage:k,heat:0,spawnT:26,shake:0,horn:0,gcd:0,second:false,bolt:9,cue:{},over:0,raidT:70+rnd()*50,deal0:null,brute:false,gen:0,power:false,gateK:0,fuse:k>1,logDone:k>1,calm0:8});
+export function loadStage(k,fresh){resetChase();const s=CHECK[k];if(fresh)Object.assign(G,{t:0,shots:0,kills:0,rkills:0,cans:0});const fuel=fresh?[World.START!==undefined?44:17,60,58,60][k]:max(TR.fuel,45);clearM();clearRaiders();resetCars();G.fires.length=0;Object.assign(G,{stage:k,heat:0,spawnT:26,shake:0,horn:0,gcd:0,second:false,bolt:9,cue:{},over:0,raidT:70+rnd()*50,deal0:null,brute:false,gen:0,power:false,gateK:0,fuse:k>1,logDone:k>1,calm0:8});
  resetTruck(s+6,{fuel,fuse:k>1});gate.g.position.x=gate.x;gate.c.off=false;if(k>2){G.power=true;G.gateK=1;gate.c.off=true;gate.g.position.x=gate.x-9.6}for(const l of genLamp)l.on=k>2;for(const l of LAMPS)if(l.trail!==undefined)l.on=true;restore(s);regrow();
  for(const i of items){if(i.temp){i.gone=true;i.g.visible=false;continue}if(i.s>s-40){i.gone=false;i.by=null;i.x=i.home.x;i.z=i.home.z;i.y=i.home.y;i.g.visible=true}}
  let n=0;for(const p of P)if(p.on)resetPlayer(p,n++);stageM(s-10,END+50);stageRaiders(s-10);resetUse(s);

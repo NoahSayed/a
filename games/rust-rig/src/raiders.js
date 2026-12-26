@@ -1,5 +1,6 @@
 // People with guns. They hold up the road, chase the truck, climb on to it, steal its petrol, and fight each other's enemies.
 // They warn before they shoot, they need to see you, and some of them would rather live than win.
+import {truckHit} from './chase.js';
 import {V,G,sin,cos,atan2,hypot,min,max,abs,PI,floor,clamp,lerp,smooth,ease,wrap,rnd,pick} from './core.js';
 import * as World from './world.js';import * as Look from './look.js';import * as Props from './props.js';import * as Cars from './cars.js';
 import {makeBody,warmGangs} from './body.js';import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';import {TR,SEATS} from './truck.js';import {S} from './sound.js';import {rumble} from './input.js';
@@ -144,7 +145,7 @@ function step1(r,d){r.age+=d;r.wait-=d;r.at-=d;r.voice-=d;r.hush-=d;r.pt-=d;r.su
  r.nd=nd;stepGun(r.gm,d);const Y=ground(r.x,r.z);
  if(r.s==='dead'||r.s==='rag'){r.b.ragStep(d,push2);r.x=r.b.p[0].x;r.z=r.b.p[0].z;if(r.s==='dead')return;if(!r.gm.fall)holdLoose(r);if((r.rt-=d)<=0){if(r.b.p[0].y>ground(r.x,r.z)+.75)return;r.s=r.surr?'surrender':r.cs&&r.cs.st!=='fight'&&r.cs.st!=='calm'?'idle':'hunt';r.vx=r.vz=0;r.wait=.8;r.gt=max(r.gt,6);r.b.riseStart();collide(r,RT.r);if(r.hp<HP[r.rank]*.3&&r.rank!=='boss'&&!r.morale){r.morale=true;r.s='flee';r.gt=20}}return}
  // hit by the truck or a car
- if(!r.on&&!r.car&&r.s!=='grab'&&r.s!=='drag'){let v=TR.pushOut(r,RT.r),mass=1;if(!v){v=Cars.pushOutCars?.(r,RT.r);mass=.8;if(v&&!('x'in v))v=null}if(v){const s=hypot(v.x,v.z);if(s>3.4){S.thud(r.x,r.z,1.6);G.shake=max(G.shake,.35);r.hp-=s*15*mass;blood(r,8);r.vx=v.x;r.vz=v.z;if(r.hp<=0){r.hp=1;hurtRaider(r,9,v.x*1.1,v.z*1.1,true,3)}else{alarm(r,true);knockR(r,v.x*1.15,2.6,v.z*1.15,2)}return}}}
+ if(!r.on&&!r.car&&r.s!=='grab'&&r.s!=='drag'){let v=TR.pushOut(r,RT.r),mass=1;if(!v){v=Cars.pushOutCars?.(r,RT.r);mass=.8;if(v&&!('x'in v))v=null}if(v){const s=hypot(v.x,v.z);if(s>3.4){if(mass===1)r.hp-=truckHit(r,v);else{S.thud(r.x,r.z,1.6);G.shake=max(G.shake,.35);r.hp-=s*15*mass}blood(r,8);r.vx=v.x;r.vz=v.z;if(r.hp<=0){r.hp=1;hurtRaider(r,9,v.x*1.1,v.z*1.1,true,3)}else{alarm(r,true);knockR(r,v.x*1.15,2.6,v.z*1.15,2)}return}}}
  if(r.s==='grab'){poseGrab(r,d);return}if(r.s==='drag'){stepDrag(r,d);return}
  // infected bite raiders
  for(const m of M)if(m.b&&(m.s==='hunt'||m.s==='idle')&&!r.car&&!r.on){const e=hypot(m.x-r.x,m.z-r.z);if(e<11&&e<nd-1){if(m.s==='idle'){if(e<6)m.s='hunt';continue}m.goal??={x:0,z:0};m.goal.x=r.x;m.goal.z=r.z;m.gt=max(m.gt,2);if(e<1.35&&m.at<=0){m.at=1.2;m.reach=1;m.jaw=1;hurtRaider(r,m.t==='brute'?80:26,(r.x-m.x)*3,(r.z-m.z)*3,m.t==='brute',1.5);r.foe=m;if(!downable(r)||r.s==='rag')return}}}
