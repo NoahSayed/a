@@ -3,7 +3,7 @@ import {resetChase} from './chase.js';
 import {V,G,T,sin,cos,atan2,hypot,min,max,abs,PI,floor,clamp,lerp,smooth,wrap,rnd,pick} from './core.js';
 import {ground,los,inside,roadX,roadYaw,roadY,LOG_S,GATE_S,END,CHECK,STN,CAB,CHK,gate,genLamp,LAMPS,log,restore,stationSign} from './world.js';
 import {strike,burst,puff} from './look.js';import {TR,W,resetTruck,SEATS,clearRigs,parkRig} from './truck.js';import {S} from './sound.js';import {rumble} from './input.js';
-import * as World from './world.js';import {bag,save as saveKit,resetUse,note} from './gear.js';import {CARS,resetCars} from './cars.js';import {RA,clearRaiders,stageRaiders,raidCars} from './raiders.js';
+import * as World from './world.js';import {bag,save as saveKit,resetUse,note} from './gear.js';import {CARS,resetCars} from './cars.js';import {RA,clearRaiders,stageRaiders,raidCars,hurtRaider} from './raiders.js';
 import {litres} from './cargo.js';import {P,ID4,live,items,resetPlayer,seatFree,startGrab,hurt} from './players.js';import {regrow} from './breaks.js';import {M,spawn,stageM,clearM,noise,watched} from './monsters.js';
 const v=new V.Vector3();export const NAMES=['Desert','Forest','Snow','City'],LAST=CHECK.length-1;
 // a level place beside the road with nothing standing in it, long enough for a truck
@@ -57,7 +57,9 @@ export function stepStory(d){const s=-TR.p.z,L=live();if(G.over){G.overT-=d;if(G
  for(let i=M.length;i--;)if(M[i].s==='off'&&!M[i].b)M.splice(i,1);
  if(G.power&&G.gateK<1){G.gateK=min(1,G.gateK+d/9);gate.g.position.x=gate.x-G.gateK*9.6;if((G.gs=(G.gs||0)-d)<0){G.gs=.3;S.metal(gate.x,gate.z,.35)}if(G.gateK>=1){gate.c.off=true;say('The gate is open',4)}}
  for(const p of L){private_(p,d);if(p.calm<=0&&!p.gr&&p.mode!=='down'&&G.t>14)scare(p);if((p.hb=(p.hb||0)-d)<0){const e=min(99,...M.filter(m=>m.b&&m.s==='hunt').map(m=>hypot(m.x-p.x,m.z-p.z)));if(e<11){rumble(p,80,.2+.5*(1-e/11));p.hb=.4+e*.06}else p.hb=.4;if(p.hp<35)S.heart(.6)}}
- for(let i=G.fires.length;i--;){const f=G.fires[i];if(f.l!==undefined&&(f.l-=d)<2){f.k*=1-d;if(f.l<=0){G.fires.splice(i,1);continue}}for(const p of L)if(p.mode==='foot'&&hypot(p.x-f.x,p.z-f.z)<.55*f.k+.25&&(f.b=(f.b||0)-d)<0){f.b=.5;hurt(p,8)}if(f.hot)for(const m of M)if(m.b&&m.s!=='dead'&&m.s!=='off'&&hypot(m.x-f.x,m.z-f.z)<1)m.hp-=70*d}
+ // the fire dropper: a burning line on the road behind the truck
+ if(TR.spill>0){TR.spill-=d;const w=TR.toWorld(v.set((rnd()-.5)*1.1,.3,5.9),v),l=TR.spillAt;if((!l||hypot(w.x-l.x,w.z-l.z)>.55)&&G.fires.length<70){TR.spillAt={x:w.x,z:w.z};G.fires.push({x:w.x,y:World.ground(w.x,w.z),z:w.z,k:.55+rnd()*.35,l:6.5+rnd()*3.5,hot:true,oil:true});if(!l)S.noise(.8,900,.5,0,'lowpass',200)}if(TR.spill<=0)TR.spillAt=null}
+ for(let i=G.fires.length;i--;){const f=G.fires[i];if(f.l!==undefined&&(f.l-=d)<2){f.k*=1-d;if(f.l<=0){G.fires.splice(i,1);continue}}for(const p of L)if(p.mode==='foot'&&hypot(p.x-f.x,p.z-f.z)<.55*f.k+.25&&(f.b=(f.b||0)-d)<0){f.b=.5;hurt(p,8)}if(f.oil){for(const r of RA)if(r.b&&r.s!=='dead'&&r.s!=='off'&&!r.car&&!r.on&&hypot(r.x-f.x,r.z-f.z)<1&&(r.brn=(r.brn||0)-d)<0){r.brn=.5;hurtRaider(r,16)}for(const c of CARS)if(!c.dead&&c.oilT!==G.t&&hypot(c.p.x-f.x,c.p.z-f.z)<1.9){c.oilT=G.t;c.hurt(d*15);for(const w of c.wh)c.tyreHurt(w,d*55);if(c.hp<45&&!(c.fire>0))c.fire=.12;if(c.who[0]?.t==='raider')c.w.y+=(rnd()-.5)*d*5}}if(f.hot)for(const m of M)if(m.b&&m.s!=='dead'&&m.s!=='off'&&hypot(m.x-f.x,m.z-f.z)<1)m.hp-=70*d}
  // raiders come for the truck now and then
  if(G.stage!==1&&(G.raidT-=d*(abs(TR.spd)>3?1:.35))<0&&!RA.deal&&s<END-220){G.raidT=95+rnd()*70;if(!CARS.some(c=>c.who.some(w=>w?.t==='raider')))raidCars(n>2?2:1)}
  if(s>END-6&&!G.over){const left=L.filter(p=>hypot(p.x-TR.p.x,p.z-TR.p.z)<45).length;G.over=2;G.overT=2.2;G.left=left}}

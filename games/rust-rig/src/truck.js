@@ -11,7 +11,7 @@ const WH_=[],FREE=SUS-RAD+T.mass*GRAV/4/T.spring; // free spring length, so the 
 export const PARTS=['engine','fl','fr','rl','rr','doorL','doorR','lampL','lampR','bonnet','glass'];
 export const TR={g:new V.Group(),p:v3(),q:new V.Quaternion(),v:v3(),w:v3(),spd:0,yaw:0,gas:0,steer:0,hand:false,on:false,fuel:30,batt:100,lights:true,fire:0,mudded:0,
  parts:Object.fromEntries(PARTS.map(k=>[k,100])),door:[0,0],doorA:[0,0],search:{on:false,yaw:0,pitch:-.05},loose:[],geiger:0,x0:-1.3,x1:1.3,z0:-3.62,z1:5.45,
- acc:v3(),rpm:0,gear:1,load:0,wh:WH_,crank:0,heat:.1,slip:0,surf:'road',air:0,asleep:false,flame:{x:0,y:0,z:0,k:0},tank:100,up:{armor:0,engine:0,tyres:0,tank:0,ram:0,mount:0,lights:0}};
+ acc:v3(),rpm:0,gear:1,load:0,wh:WH_,crank:0,heat:.1,slip:0,surf:'road',air:0,asleep:false,flame:{x:0,y:0,z:0,k:0},tank:100,up:{armor:0,engine:0,tyres:0,chains:0,tank:0,rack:0,ram:0,spikes:0,fire:0,mount:0,lights:0}};
 // engines that can be found, carried and fitted. pull, top speed, petrol used, how loud, weight, note of the sound
 export const ENG={old:{n:'the old engine',pull:1,top:1,fuel:1,loud:1,m:0,hz:1,d:'tired but steady'},van:{n:'the van engine',pull:.88,top:.97,fuel:.6,loud:.6,m:-60,hz:1.25,d:'weak and quiet, uses little petrol'},
  diesel:{n:'the bus diesel',pull:1.42,top:.86,fuel:.8,loud:1.35,m:130,hz:.72,d:'slow but strong, pulls through mud and snow'},v8:{n:'the V8',pull:1.38,top:1.2,fuel:1.5,loud:1.5,m:40,hz:1.1,d:'fast, loud and thirsty'}};
@@ -19,7 +19,7 @@ export const ENG={old:{n:'the old engine',pull:1,top:1,fuel:1,loud:1,m:0,hz:1,d:
 export const RIG={hauler:{n:'the Hauler',d:'steady at everything',pull:1,top:1,hurt:1,fuel:1,tank:100,m:0,mud:1,ram:1,col:null},runner:{n:'the Sand Runner',d:'light and quick, breaks easily, small tank',pull:1.2,top:1.16,hurt:1.35,fuel:.85,tank:80,m:-140,mud:.6,ram:.8,col:'#a4501a'},breaker:{n:'the Breaker',d:'slow, heavy and very tough',pull:1.22,top:.88,hurt:.6,fuel:1.25,tank:140,m:420,mud:1.15,ram:1.6,col:'#27466b'}};
 TR.rig='hauler';TR.eng='old';TR.look={paint:0,front:0,back:0};
 export const MOUNT={x:0,y:2.88,z:1.62}; // where the gun sits when TR.up.mount is 1
-export const UPMAX={armor:2,engine:2,tyres:1,tank:1,ram:1,mount:1,lights:1};const UP=TR.up;
+export const UPMAX={armor:2,engine:2,tyres:1,chains:1,tank:1,rack:1,ram:1,spikes:1,fire:1,mount:1,lights:1};const UP=TR.up;
 export const ev={crash(){},broke(){},hitBreakable(){},sound(){}};
 const g=TR.g,P_=TR.parts;scene.add(g);
 export const SEATS=[{x:-.5,y:1.2,z:.24,eye:[-.5,1.94,.1],out:[-1.95,-.1],stand:false,side:-1},{x:.5,y:1.2,z:.24,eye:[.5,1.94,.1],out:[1.95,-.1],stand:false,side:1},{x:-.62,y:2.4,z:2.0,eye:[-.62,3.13,1.93],out:[-1.95,2.3],stand:true,side:-1},{x:.62,y:2.4,z:2.0,eye:[.62,3.13,1.93],out:[1.95,2.3],stand:true,side:1}];
@@ -38,7 +38,7 @@ const imp=(r,j)=>{TR.v.addScaledVector(j,1/T.mass);TR.w.add(iinv(t1.crossVectors
 const velAt=(r,o)=>o.crossVectors(TR.w,r).add(TR.v);
 const effm=(r,n)=>{t1.crossVectors(r,n);iinv(t1);t1.cross(r);return 1/(1/T.mass+t1.dot(n))};
 let SFMU=.9,time=0,sleep=0,steerA=0,drv=0,brk=0,miss=0,crankT=0,lastGas=0,tip=0,acts=0,mudIn=0,grace=0,quiet=false,squeal=0;
-const GRIP={mud:1.7,ice:1.75,snow:1.4,sand:1.22,dirt:1.18};
+const CHAIN={ice:2.1,snow:1.45,mud:1.12,road:.94};const GRIP={mud:1.7,ice:1.75,snow:1.4,sand:1.22,dirt:1.18};
 const wake=()=>{TR.asleep=false;sleep=0},snd=(n,k=1)=>{if(!quiet)ev.sound(n,k)};
 export function shove(at,x,y,z){wake();basis();imp(ra.copy(at).sub(TR.p),J.set(x,y,z))}
 // ---- damage ----
@@ -134,7 +134,7 @@ function sub(h){const v=TR.v,w=TR.w;v.y-=GRAV*h;basis();if(W.st==='fixed')rope(h
   const comp=min(.5,FREE-L);q.L=max(L,.24);ra.addScaledVector(ey,-(L+q.R));velAt(ra,vc);const rate=vc.dot(nn);let N=T.spring*comp-(rate<0?T.damp*.8:T.damp*1.15)*rate;if(comp>.25)N+=T.spring*5*(comp-.25)-4000*min(0,rate);N=clamp(N,0,T.mass*30);if(comp>.3&&rate<-2.6&&!quiet){hurt(q.k,-rate*1.5);snd('thud',-rate)}q.n=N;touch++;if(!N)continue;
   const a=(q.i<2?steerA+pull*min(1,sp/3):0)+(hp<45?sin(time*(6+abs(sp)*1.9)+q.i)*.0014*(45-hp)*min(1,abs(sp)/5):0);fw.copy(ez).multiplyScalar(-cos(a)).addScaledVector(ex,sin(a)).addScaledVector(nn,-nn.dot(fw)).normalize();fw.addScaledVector(nn,-nn.dot(fw)).normalize();sd.crossVectors(fw,nn);
   // the load of a tyre counts a little less the more there is of it, so weight moving across costs grip
-  const vl=vc.dot(fw),vs=vc.dot(sd),N0=T.mass*GRAV/4,cap=sf.mu*(UP.tyres?GRIP[sf.n]||1:1)*N*clamp(1.06-.06*N/N0,.75,1.05)*(flat?.62:hp<40?.85:1)*(mud?1-.5*TR.mudded:1)*(q.i>1&&!TR.hand?1.06:1);
+  const vl=vc.dot(fw),vs=vc.dot(sd),N0=T.mass*GRAV/4,cap=sf.mu*(UP.tyres?GRIP[sf.n]||1:1)*(UP.chains?CHAIN[sf.n]||1:1)*N*clamp(1.06-.06*N/N0,.75,1.05)*(flat?.62:hp<40?.85:1)*(mud?1-.5*TR.mudded:1)*(q.i>1&&!TR.hand?1.06:1);
   let Fb=brk*(q.i<2?.3:.2);if(hold)Fb=min(Fb,lerp(Fb,cap*.8,hold));if(q.i>1&&TR.hand)Fb+=16000;Fb+=GEAR.brake/max(1,acts);
   const nx_=q.i<2?n0:n1,Fd=drv*(q.i<2?s0:1-s0)*(nx_>50&&q.ln?clamp(q.ln/nx_,.12,.88):.5);tyre(q,vl,vs,cap,me,h,Fd,Fb);sl=max(sl,q.slip);let Fx=q.Fx;const Fy=q.Fy;
   const rr=N*(sf.roll*(UP.tyres&&sf.n!=='road'?.7:1)+(mud?.3*TR.mudded:0)+(flat?.07:0));Fx-=clamp((vl+Fx*h/me)*me/h*.7,-rr,rr);
@@ -163,7 +163,7 @@ function systems(d){const gas=clamp(TR.gas||0,-1,1),press=abs(gas)>.08,e=P_.engi
  gears(GEAR,d,press&&!rev&&miss<=0?gas:0,s,wv,TR.on,(1+.24*UP.engine)*ENG[TR.eng].pull*RIG[TR.rig].pull*(e<45?.72:1)*T.mass/(T.mass+LOAD.m),(1+.12*UP.engine)*ENG[TR.eng].top*RIG[TR.rig].top);if(TR.on&&GEAR.g!==TR.gear&&GEAR.g>0&&TR.gear>0&&abs(s)>1){snd('shift');TR.nod=GEAR.g>TR.gear?1:.5}drv=GEAR.out;TR.gear=GEAR.g;
  if(press&&rev)brk=BRAKE*abs(gas);else if(!press){const winching=W.st==='fixed'&&W.reeling>0&&!W.anchor?.log;if(!winching&&abs(s)<.9)brk=BRAKE}
  // people and cargo in the bed, plates and cans weigh something and sit where they sit
- {let m=0,x=0,z=0;const add=(k,a,b)=>{m+=k;x+=k*a;z+=k*b};for(const p of G.P)if(p.on&&p.mode==='seat'&&p.seat>=0){const q=SEATS[p.seat];add(85,q.x,q.z)}if(UP.armor)add(190*UP.armor,0,.3);if(UP.ram)add(150,0,-3.4);if(UP.mount)add(70,0,1.6);{const m=ENG[TR.eng].m+RIG[TR.rig].m;if(m>0)add(m,0,-.6)}if(TR.cargo)TR.cargo.forEach((c,i)=>{if(c)add(c.k==='can'?4+c.L*.75:c.k==='engine'?110:c.ob?.K.m||8,-.78+(i%4)*.52,i<4?4.12:4.86)});add(TR.fuel*.85,-.8,1.75);if(TR.load>0)add(TR.load,0,3.4);LOAD.m=m;if(m>0)LOAD.p.set(x/m,.82,z/m)}
+ {let m=0,x=0,z=0;const add=(k,a,b)=>{m+=k;x+=k*a;z+=k*b};for(const p of G.P)if(p.on&&p.mode==='seat'&&p.seat>=0){const q=SEATS[p.seat];add(85,q.x,q.z)}if(UP.armor)add(190*UP.armor,0,.3);if(UP.ram)add(150,0,-3.4);if(UP.mount)add(70,0,1.6);{const m=ENG[TR.eng].m+RIG[TR.rig].m;if(m>0)add(m,0,-.6)}if(TR.cargo)TR.cargo.forEach((c,i)=>{if(c)add(c.k==='can'?4+c.L*.75:c.k==='engine'?110:c.ob?.K.m||8,i<8?-.78+(i%4)*.52:0,i<4?4.12:i<8?4.86:5.75)});add(TR.fuel*.85,-.8,1.75);if(TR.load>0)add(TR.load,0,3.4);LOAD.m=m;if(m>0)LOAD.p.set(x/m,.82,z/m)}
  if(press&&sign(gas)!==lastGas&&lastGas&&TR.mudded>.05){TR.mudded=max(0,TR.mudded-.45);if(TR.mudded<.35)grace=8} // rocking back and forth works it loose, then there are a few seconds to drive out
  grace-=d;
  if(press)lastGas=sign(gas);else if(abs(s)<.05)lastGas=0;
@@ -279,7 +279,7 @@ export function swapRig(o){const at=wl(0,0,0,v3()),yaw=TR.yaw,k=TR.rig,look={...
 // ---- upgrades: k = armor engine tyres tank ram mount lights ----
 export function setUp(k,level=1){if(!(k in UP))return;const l=UP[k]=clamp(level|0,0,UPMAX[k]),on=(n,v)=>{for(const m of upM[n]||[])m.visible=v};wake();
  if(k==='armor'){on('armor1',l>0);on('armor2',l>1)}else if(k==='engine'){on('engine1',l===1);on('engine2',l>1||TR.eng==='v8')}else if(k==='tyres'){for(const w of wheels)w.s.geometry=wheelM[l];for(const o of looseG)o.children[0].geometry=wheelM[l]}
- else if(k==='tank'){on('tank1',l>0);TR.tank=RIG[TR.rig].tank+(l?50:0);TR.fuel=min(TR.fuel,TR.tank)}else if(k==='ram'){on('ram1',l>0);TR.z0=l?-3.98:-3.62}else on(k+'1',l>0);
+ else if(k==='tank'){on('tank1',l>0);TR.tank=RIG[TR.rig].tank+(l?50:0);TR.fuel=min(TR.fuel,TR.tank)}else if(k==='ram'){on('ram1',l>0);TR.z0=l?-3.98:-3.62}else on(k+'1',l>0);if(k==='mount'){const q=SEATS[2];q.x=q.eye[0]=l?0:-.62;q.z=l?2.12:2;q.eye[2]=l?2.08:1.93}
  for(const n in deb)for(const q of deb[n].g.children)q.visible=q.of.visible}
 const RS=22,RN=6;{const geo=new V.BufferGeometry(),I=[];ropeP=new Float32Array((RS+1)*RN*3);const N=new Float32Array(ropeP.length),uv=new Float32Array((RS+1)*RN*2);for(let i=0;i<=RS;i++)for(let j=0;j<RN;j++){const a=j/RN*PI*2;N.set([0,cos(a),sin(a)],(i*RN+j)*3);uv.set([j/RN,i*3],(i*RN+j)*2);if(i<RS){const b=i*RN+j,c=i*RN+(j+1)%RN;I.push(b,b+RN,c,c,b+RN,c+RN)}}geo.setAttribute('position',new V.BufferAttribute(ropeP,3));geo.setAttribute('normal',new V.BufferAttribute(N,3));geo.setAttribute('uv',new V.BufferAttribute(uv,2));geo.setIndex(I);ropeM=new V.Mesh(geo,new V.MeshStandardMaterial({color:'#8a7a5c',roughness:.8,side:V.DoubleSide}));ropeM.frustumCulled=false;ropeM.castShadow=true;ropeM.visible=false;scene.add(ropeM)}
 g.add(bodyG,cabG,engG,glassG,bonG);
