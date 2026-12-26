@@ -28,7 +28,7 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
 - [x] Fixes from the owner's first real play (26 Dec): invalid pixels at the rim of every light beam (glowing rings), crossed lumpy driver arms (now sleeves, upper arms and own legs), never see from inside a head, brighter road, steadier flashlight
 - [ ] Better materials for road, sand, cloth, metal: owner pointed at Fab; licence must allow use inside a game that is sold. Owner allowed fab.com, ambientcg.com and polyhaven.com on 26 Dec; the last two are CC0. Shrink to 512 or 1024 and keep the one-file size sane
 - [ ] W. OWNER'S NEW LIST (26 Dec evening), first of all:
-  - [ ] W1. Aiming: hold to look down the sights of every gun, sights in the middle of the view, less spread, slower walk, small zoom
+  - [x] W1. Aiming: hold to look down the sights of every gun, sights in the middle of the view, less spread, slower walk, small zoom
   - [ ] W2. Cans are real: each can holds its own litres; carry, pour, siphon into it, stow it in the truck, see it on the rack, take it out. No painted-on cans
   - [ ] W3. Other things (loot, wheels, bottles, junk) can be stowed in the truck and taken out, and stay where they are left, saved with the trip
   - [ ] W4. Pick up, drop, throw: same simple buttons on a controller and keys, with a clear prompt and a throw arc
@@ -37,6 +37,7 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
   - [ ] W7. AI: monsters and raiders flank, take cover, use height, search where they last saw you
   - [ ] W8. Graphics: go on with real surfaces, trees, light
   - [ ] W9. Upgrades for the cars too, at the garages; more kinds of guns; choose a starter truck, and find other trucks to swap to on the road
+  - [ ] W10. Customise the truck, each thing with a use: engines found in wrecks and fitted (small one saves petrol, big one is faster, diesel pulls and is loud), stripes and paint front or back (gang colours fool raiders from far away, reflective stripes are seen in the dark by friends and enemies), bumpers, tyres, racks, lamps, armour; all seen on the truck
 - [ ] FIRST: bug hunt by eye before anything new. Take pictures as a player and look at every one, fix what looks wrong, then picture it again:
   - every seat of the truck and of a gang car, looking ahead, down, left, right and back
   - on foot: stand, run, slide, jump, climb, crouch, kick, throw, carry, reload each gun, scanner, looking down at your own body

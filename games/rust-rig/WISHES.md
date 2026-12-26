@@ -83,3 +83,4 @@ Newest first inside each part. If two lines disagree, the newer one wins.
 - Add aiming down the guns.
 - Keep fixing. Stop at 85% usage, start again when it resets, until 85% again.
 - "Upgrade car, more guns, and make truck change you can sometimes, like starter truck as well": upgrade the cars too (not only the truck), more kinds of guns, and more than one truck: choose the starter truck, and change to another one found on the road.
+- The truck ("van"): change the engine if you find another one, add stripes on the front or back, and more customising that is actually useful, not only looks. "Write it all down so you keep making it."
