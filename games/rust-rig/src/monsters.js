@@ -28,7 +28,7 @@ export function hurtM(m,n,ix,iz,heavy,up=1.6){if(m.s==='off'||!m.b||m.dg?.under>
  if(m.t==='roofer'&&m.air>.2&&m.s!=='dead'){n*=2.2;m.air=0;m.lp=null;m.hp-=n;blood(m,6);if(m.hp>0){S.rasp(m.x,m.z,1.5);knockM(m,ix*1.1,1,iz*1.1,2.6);return}m.hp+=n}
  if(m.t==='roofer'&&m.s==='ride'&&m.hp>n){m.hp-=n;blood(m,4);knockM(m,ix,2.4,iz,2);return}
  if(m.t==='caller'&&m.s!=='dead'){if(m.sw>.05||heavy)n*=1.9;if(m.sw>0){m.sw=0;m.cd=9;m.st='run';m.rt2=5;S.gurgle(m.x,m.z)}}
- m.hp-=n;blood(m,heavy?7:2);S.thud(m.x,m.z,.6);const held=m.s==='grab'||m.s==='drag';if(m.s==='idle'||m.s==='stalk'&&m.t!=='watcher')m.s='hunt';m.gt=9;const big=HULK(m),f=hypot(ix,iz);
+ m.hp-=n;blood(m,heavy?7:2);S.thud(m.x,m.z,.6);const held=m.s==='grab'||m.s==='drag';if(m.s==='idle'||m.s==='hold'||m.s==='stalk'&&m.t!=='watcher')m.s='hunt';m.gt=9;const big=HULK(m),f=hypot(ix,iz);
  if(m.hp<=0&&m.s!=='dead'){m.s='dead';m.age=0;m.tgt=null;G.kills++;if(m.t==='lantern'){popLantern(m);ix*=.4;iz*=.4}m.sw=0;if(m.dg)m.dg.under=0;m.b.ragStart(m.vx+ix*(big?.35:.8),big?.4:up,m.vz+iz*(big?.35:.8),{i:rnd()<.5?1:rnd()<.5?3:6,x:ix*.9,y:1.5,z:iz*.9});cry(m,.7);return}
  if(m.s==='dead'){m.b.ragStart(ix*.5,1.2,iz*.5);return}
  if(m.t==='watcher'){m.b.flinch(ix,iz,.8);if(!held)flee(m);else{m.tgt=null;flee(m)}return}
@@ -177,7 +177,9 @@ function bring(t,n,p,goal,r0=27){let a0=rnd()*6.28,made=0;const L=live();for(let
 // ---------------------------------------------------------------- the hunt: long quiet, signs, silence, then all at once
 export const HU=G.hunt={ph:'calm',t:40,n:0,kind:''};
 function calmNow(t){HU.ph='calm';HU.t=t;HU.lampOff?.();HU.lampOff=null;S.hq=0;if(HU.fl){TR.flick=false;HU.fl=false}}
-function stepHunt(d){const L=live(),n=L.length;if(!n||G.over)return;HU.t-=d;const s=-TR.p.z;S.hq=lerp(S.hq,HU.ph==='quiet'?.92:HU.ph==='sign'?.35:0,ease(HU.ph==='quiet'?2.5:1,d));
+function stepHunt(d){ // raiders take bodies without asking, so the farthest of ours give theirs back
+ for(let k=used()-CAP;k>0;k--){let w=null,wd=14;for(const o of M)if(o.b&&!['grab','drag','ride','stand'].includes(o.s)&&!o.lp){const e=eyeD(o)+(o.s==='dead'?25:o.s==='idle'?8:0);if(e>wd){wd=e;w=o}}if(!w)break;drop(w);if(w.s==='dead')w.s='off'}
+ const L=live(),n=L.length;if(!n||G.over)return;HU.t-=d;const s=-TR.p.z;S.hq=lerp(S.hq,HU.ph==='quiet'?.92:HU.ph==='sign'?.35:0,ease(HU.ph==='quiet'?2.5:1,d));
  if(HU.ph==='calm'){if(HU.t<=0){const busy=M.filter(m=>m.b&&m.s==='hunt'&&m.t!=='digger').length;if(busy>1||G.gcd>0||L.some(p=>p.gr||p.mode==='down')||RA.some(r=>r.b&&(r.s==='hunt'||r.s==='cover'||r.s==='drive'))){HU.t=9;return}
    HU.ph='sign';HU.t=HU.len=6.5;HU.kind=pick(KINDS(s));HU.p=pick(L);S.omen(1);const near_=LAMPS.filter(l=>l.on!==false&&L.some(p=>hypot(p.x-l.x,p.z-l.z)<26)),old=near_.map(l=>l.flick);for(const l of near_)l.flick=.12;HU.lampOff=()=>near_.forEach((l,i)=>l.flick=old[i])
    // they are really out there from the first sign, so the meter tells the truth
