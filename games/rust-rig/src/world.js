@@ -99,7 +99,7 @@ function station(){const k=new Kit(),X=STN.x,Z=-150,Y=roadY(150),g=new V.Group()
  // forecourt
  for(const[x,z]of[[-11,-5],[-11,5],[-4.6,-5],[-4.6,5]]){k.box(M.paint,x,2.1,z,.3,4.2,.3);circ(X+x,Z+z,.22)}k.rb(M.conc,-7.8,4.4,0,9.4,.45,13,.05);k.box(M.rust,-7.8,4.4,0,9.5,.22,13.1);for(const z of[-2.6,2.6]){k.rb(M.conc,-7.8,.09,z,1.2,.18,2.8,.05);brk('fuel',X-7.8,Z+z,{y:Y+.12})}
  k.box(M.steel,-14.2,2.8,7.5,.2,5.6,.2);circ(X-14.2,Z+7.5,.2);k.done(g);
- stationSign=board(X-14.2,Y+5.4,Z+7.62,3,1.4,0,signTex('LAST FUEL','#2b0f0b','#ff9b6b'),true);
+ stationSign=board(X-14.2,Y+5.4,Z+7.62,3,1.4,0,signTex('LAST FUEL','#2b0f0b','#ff9b6b',256,120,50),true);
  tube=new V.Mesh(new V.BoxGeometry(.12,.05,1.3),new V.MeshBasicMaterial({color:'#cfe0d2'}));tube.position.set(X+4,Y+3.02,Z+1);root.add(tube);
  lamp(X+4,Y+2.7,Z+1,'#bcd6c4',14,13,{flick:.6,mesh:tube});lamp(X-9,Y+4,Z+3,'#ffb27a',26,17,{flick:.72,mesh:stationSign});
  BLD.push({x0:X+x0,x1:X+x1,z0:Z+z0,z1:Z+z1,y:Y+h,out:{x:X+x0-1.2,z:Z+1.6},in:{x:X+x0+1.2,z:Z+1.6}});
@@ -113,7 +113,7 @@ function forest(){const k=new Kit(),X=CAB.x,Z=-CAB.s,Y=roadY(474)+1.6,g=new V.Gr
  for(const q of[-1,1])k.box(M.plank,0,3.35,q*1.85,9.4,.1,4.3,q*.45);k.box(M.plank,-w,3,0,.12,1.6,4);k.box(M.plank,w,3,0,.12,1.6,4);
  k.rb(M.plank,-1.4,.75,1.9,1.8,.07,.9,.02);for(const a of[-2.2,-.6])for(const b of[1.55,2.25])k.box(M.plank,a,.37,b,.07,.75,.07);wl(-2.3,1.45,-.5,2.35,{tall:false});k.rb(M.canvas,-2.6,.35,-2,2.1,.3,1.2,.08);k.box(M.plank,-2.6,.15,-2,2.2,.25,1.3);wl(-3.7,-2.7,-1.5,-1.4,{tall:false});
  k.box(M.rock,-3.5,1.2,.6,.8,2.4,1.5);k.box(M.dark,-3.08,.55,.6,.05,.8,.9);wl(-4,-.2,-3,1.4);k.box(M.wood,2.9,1,-2.5,1.4,2,.7);wl(2.2,-2.9,3.6,-2.1);k.rb(M.wood,w+.75,1.05,1.05,1.05,2.05,.07,.02,0,.5);k.done(g);fire(X-2.85,Z+.6,.55,Y+.15,{home:1});
- BLD.push({x0:X-w,x1:X+w,z0:Z-e,z1:Z+e,y:Y+h,out:{x:X+w+1.2,z:Z},in:{x:X+w-1.2,z:Z}});ITEMS.push({k:'fuse',x:X-1.5,z:Z+1.8,h:.83},{k:'ammo',x:X-.8,z:Z+2,h:.83},{k:'can',x:X-3.2,z:Z-.9},{k:'scrap',x:X+2.6,z:Z+2.4});
+ BLD.push({x0:X-w,x1:X+w,z0:Z-e,z1:Z+e,y:Y+h,out:{x:X+w+1.2,z:Z},in:{x:X+w-1.2,z:Z}});ITEMS.push({k:'can',x:roadX(608)-7,z:-608},{k:'can',x:roadX(708)+6.4,z:-708},{k:'fuse',x:X-1.5,z:Z+1.8,h:.83},{k:'ammo',x:X-.8,z:Z+2,h:.83},{k:'can',x:X-3.2,z:Z-.9},{k:'scrap',x:X+2.6,z:Z+2.4});
  for(let i=0;i<9;i++){const u=(i+.5)/9*(TRAIL.length-1),a=u|0,f=u-a,x=lerp(TRAIL[a][0],TRAIL[a+1][0],f)+(i%2?1.7:-1.7),s=lerp(TRAIL[a][1],TRAIL[a+1][1],f),y=ground(x,-s);const kk=new Kit();kk.cyl(M.bark,0,.9,0,.05,.04,1.9);kk.box(M.steel,.18,1.75,0,.4,.03,.03);kk.box(M.steel,.34,1.42,0,.14,.03,.14);kk.box(M.steel,.34,1.66,0,.16,.03,.16);const q=new V.Group();q.position.set(x,y,-s);kk.done(q);const gl=new V.Mesh(new V.BoxGeometry(.09,.18,.09),new V.MeshBasicMaterial({color:'#ffb35c'}));gl.position.set(.34,1.54,0);q.add(gl);root.add(q);lamp(x+.34,y+1.55,-s,'#ff9a3c',9,11,{flick:.9,mesh:gl,trail:i})}
  SPAWN.push({t:'watcher',x:TRAIL[2][0]-6,z:-TRAIL[2][1]-12,yaw:0},{t:'runner',x:X+1.8,z:Z-1.6,yaw:-1.2},{t:'crawler',x:roadX(400)+7,z:-402,yaw:1.5},{t:'crawler',x:roadX(565)-7,z:-566,yaw:-1.5},{t:'runner',x:roadX(520)+12,z:-524,yaw:1},{t:'runner',x:roadX(520)+10,z:-527,yaw:1.4});
  // fallen tree across the road

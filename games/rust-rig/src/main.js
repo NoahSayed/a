@@ -1,8 +1,8 @@
 import {V,G,T,sin,cos,hypot,min,max,abs,floor,clamp,lerp,ease,PI} from './core.js';
-import {buildWorld,root,FIRES,LAMPS,roadX,ground,BLD,HOT,log,gate,route,CHECK} from './world.js';
+import {buildWorld,root,FIRES,LAMPS,roadX,ground,BLD,HOT,log,gate,route,CHECK,los,inside} from './world.js';
 import {scene,Q,ren,U,sizeLook,setQuality,drawViews,mood,useLamps,drawFires,flashL,moon,puff,burst,DUST} from './look.js';
-import {TR,W,stepTruck,drawTruck,stepLog} from './truck.js';
-import {P,makePlayer,stepPlayer,posePlayer,stepMeter,resetPlayer,itemsInit,items,live,inCab,hurt,knock,seated} from './players.js';
+import './rig.js';import {TR,W,stepTruck,drawTruck,stepLog} from './truck.js';
+import {P,startGrab,makePlayer,stepPlayer,posePlayer,stepMeter,resetPlayer,itemsInit,items,live,inCab,hurt,knock,seated} from './players.js';
 import {M,stepM,poolInit,noise,spawn} from './monsters.js';import {smash,stepShards,shards,boom} from './breaks.js';
 import {loadStage,stepStory,objective,NAMES,say} from './story.js';import {S} from './sound.js';import {read,none,keys,mouse,pads,nm,inp,rumble,NAME} from './input.js';
 const $=i=>document.getElementById(i),v1=new V.Vector3();
@@ -15,7 +15,7 @@ const LAB={km:'Keyboard and mouse',ar:'Arrow keys'},label=k=>k?LAB[k]||'Controll
 function menu(){$('slots').innerHTML=[0,1,2,3].map(i=>`<div class="${joined[i]?'in':''}"><b>Player ${i+1}</b>${label(joined[i])}</div>`).join('');$('info').textContent=inp.padErr?'Controllers are blocked on this page. Download the game file and open it in Chrome.':'Press a button on each controller to join. The arrow keys can join too.';[...$('stage').children].forEach((b,i)=>{b.setAttribute('aria-pressed',i===stage);b.disabled=i>G.best});[...$('qual').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===qual))}
 function joinSrc(k){if(joined.includes(k)||joined.length>3&&joined[0]!=='km')return;if(joined.length===1&&joined[0]==='km'&&k!=='ar'&&!joined.kept){joined=[k];joined.kept=true}else if(joined.length<4)joined.push(k);menu()}
 const spots=[];function people(){joined.forEach((k,i)=>{if(!P[i]){P[i]=makePlayer(i);scene.add(P[i].torch);spots.push(P[i].torch)}});P.forEach((p,i)=>{p.on=!!joined[i];p.src=joined[i]||null;p.torch.visible=p.on;if(!p.on){p.mode='dead';p.seat=-1;p.body.show(false);p.phan.show(false);p.wrong.show(false);p.wgun.visible=false}});setQuality(qual,[...TR.spots,...spots])}
-function start(k){S.init();people();loadStage(k,true);G.fires.push(...FIRES.map(f=>({...f})));G.mode='play';for(const i of['menu','end','pause'])$(i).hidden=true;$('fade').style.opacity=0;for(const p of P)p.rect={x:0,y:0,w:1,h:1,new:true};lock();size()}
+function start(k){S.init();people();loadStage(k,true);G.fires.push(...FIRES.map(f=>({...f})));G.mode='play';for(const i of['menu','end','pause'])$(i).hidden=true;$('obj').hidden=false;$('fade').style.opacity=0;for(const p of P)p.rect={x:0,y:0,w:1,h:1,new:true};lock();size()}
 const lock=()=>{if(joined.includes('km'))try{$('gl').requestPointerLock?.()?.catch?.(()=>{})}catch{}},unlock=()=>{try{document.exitPointerLock?.()}catch{}};
 function pause(){if(G.mode!=='play')return;G.mode='pause';$('pause').hidden=false;keys.clear();mouse.l=mouse.r=false;unlock();S.engine(false,0);for(const k of['wind','rain','roll','fire'])S.set(k,0)}
 function resume(){G.mode='play';$('pause').hidden=true;lock()}
@@ -24,7 +24,7 @@ G.finish=won=>{G.mode='end';unlock();G.best=max(G.best,G.stage);save();const m=f
 // ---- truck events ----
 Object.assign(TR.ev,{crash(v,p){S.metal(p.x,p.z,min(1.8,v/6));G.shake=max(G.shake,min(1,v/9));noise(p.x,p.z,40);for(const q of live())if(q.seat>=0){rumble(q,250,min(1,v/8));if(v>8.5&&q.seat>1&&q.mode==='seat')knock(q,TR.v.x+sin(TR.yaw)*-v*.7,3.8,TR.v.z-cos(TR.yaw)*v*.7,1.6);else if(v>7)hurt(q,(v-6)*2.6)}},
  broke(k){S.metal(TR.p.x,TR.p.z,1.4);const w={engine:'The engine is dead. Repair it with scrap',fl:'You lost a wheel',fr:'You lost a wheel',rl:'You lost a wheel',rr:'You lost a wheel',doorL:'The left door is gone',doorR:'The right door is gone',lampL:'A headlight is out',lampR:'A headlight is out',bonnet:'The bonnet flew off',glass:'The windscreen is gone'}[k];if(w)say(w,4);if(k==='glass')S.glass(TR.p.x,TR.p.z);else if(k!=='engine')shards('part',5,TR.p.x,TR.p.y,TR.p.z,TR.v.x*.6,TR.v.z*.6)},
- hitBreakable(b,vx,vz,s){smash(b,vx,vz,3)},sound(n,k=1){const x=TR.p.x,z=TR.p.z;n==='crank'?S.tone(74,58,.2,.32,0,'sawtooth',420):n==='start'?S.noise(1,500,.7,0,'lowpass',120):n==='bump'?S.thud(x,z,k):n==='rope'||n==='reel'?S.ratchet():n==='skid'?S.noise(.12,1500,.16*k,0,'bandpass'):n==='stall'?S.tone(60,28,.5,.35,0,'sawtooth',300):S.metal(x,z,.4*k)}});
+ hitBreakable(b,vx,vz,s){smash(b,vx,vz,3)},sound(n,k=1){const x=TR.p.x,z=TR.p.z;n==='ignite'?S.noise(.8,900,.5,0,'lowpass',200):n==='glass'||n==='crack'?S.glass(x,z):n==='door'?S.noise(.12,1500,.3,0,'bandpass',500):n==='click'||n==='hook'||n==='fixed'?S.ratchet():n==='miss'?S.noise(.1,300,.4,0,'lowpass'):n==='scrape'?S.noise(.1,2200,.14,0,'bandpass'):n==='crank'?S.tone(74,58,.2,.32,0,'sawtooth',420):n==='start'?S.noise(1,500,.7,0,'lowpass',120):n==='bump'?S.thud(x,z,k):n==='rope'||n==='reel'?S.ratchet():n==='skid'?S.noise(.12,1500,.16*k,0,'bandpass'):n==='stall'?S.tone(60,28,.5,.35,0,'sawtooth',300):S.metal(x,z,.4*k)}});
 // ---- one tick ----
 let q0=[];export function tick(raw,inputs){const n=max(1,Math.ceil(raw/.0167)),d=raw/n;for(const p of P)if(p.on){p.q=inputs?inputs[p.i]||none():read(p.src,raw);p.q.lx/=n;p.q.ly/=n}
  for(let i=0;i<n&&G.mode==='play';i++){G.t+=d;if(!P.some(p=>p.on&&p.seat===0&&p.mode==='seat')){TR.gas=0;TR.steer*=.95;TR.hand=true}if(!P.some(p=>p.on&&p.seat===1&&p.mode==='seat'))TR.search.on=false;for(const p of P)stepPlayer(p,d,true);stepTruck(d);stepLog(d);for(const m of M)stepM(m,d);stepStory(d);stepShards(d);for(const p of P)if(p.on)stepMeter(p,d);
@@ -48,7 +48,7 @@ let slowN=0;function size(){W0=innerWidth;H0=innerHeight;sizeLook(W0,H0,qual,aut
 export function render(n,d){const eyes=[];TR.geiger=0;drawTruck(n,d);for(const p of P){if(p.on)TR.geiger=max(TR.geiger,p.geig||0);posePlayer(p,n,d);if(p.on)eyes.push(p.cam.position)}if(!eyes.length)eyes.push(TR.p);
  for(const i of items){i.g.visible=!i.gone&&!i.by;if(i.g.visible)i.g.position.set(i.x,i.y,i.z)}
  flashL.intensity*=Math.exp(-20*d);mood(-TR.p.z,n,d);useLamps(LAMPS,eyes,n);for(const l of LAMPS)if(l.mesh){const m=l.mesh.material;l.c0??=m.color.clone();const f=l.on===false?.04:l.flick&&!G.calm?(sin(n*.011+l.x)*sin(n*.0027+l.z)>l.flick?.2:1):1;m.color.copy(l.c0).multiplyScalar(f*1.7)}
- drawFires(G.fires,eyes,d);let fd=99;for(const f of G.fires)for(const e of eyes)fd=min(fd,hypot(f.x-e.x,f.z-e.z));
+ const fl=TR.flame&&TR.fire>.03?[...G.fires,TR.flame]:G.fires;drawFires(fl,eyes,d);let fd=99;for(const f of G.fires)for(const e of eyes)fd=min(fd,hypot(f.x-e.x,f.z-e.z));
  // roofs that keep the rain out: the three nearest buildings and the cab
  BLD.forEach((b,i)=>{if(i<3)U.cover.value[i].set(b.x0,b.x1,b.z0,b.z1)});U.coverY.value.set(BLD[0].y,BLD[1].y,BLD[2].y);U.cab.value.copy(TR.g.matrixWorld).invert();
  const c=eyes[0];moon.target.position.set(c.x,c.y,c.z);if(eyes.length>1&&eyes.every(e=>hypot(e.x-c.x,e.z-c.z)<44)){let x=0,z=0;for(const e of eyes){x+=e.x;z+=e.z}moon.target.position.set(x/eyes.length,c.y,z/eyes.length)}const st=64/moon.shadow.mapSize.x*8;moon.target.position.x=Math.round(moon.target.position.x/st)*st;moon.target.position.z=Math.round(moon.target.position.z/st)*st;moon.position.copy(moon.target.position).add(v1.set(35,42,-52));
@@ -64,5 +64,5 @@ addEventListener('keydown',e=>{if(G.mode==='menu'){if(/^Arrow/.test(e.code)&&e.t
 addEventListener('keyup',e=>keys.delete(e.code));addEventListener('blur',()=>{keys.clear();mouse.l=mouse.r=false});let locked=false;document.addEventListener('pointerlockchange',()=>{if(!document.pointerLockElement&&G.mode==='play'&&locked)pause();locked=!!document.pointerLockElement});
 addEventListener('mousemove',e=>{if(G.mode==='play'){mouse.x+=e.movementX;mouse.y+=e.movementY}});addEventListener('mousedown',e=>{if(G.mode==='play'){if(joined.includes('km')&&!document.pointerLockElement)lock();if(e.button===0)mouse.l=true;if(e.button===2)mouse.r=true}});addEventListener('mouseup',e=>{if(e.button===0)mouse.l=false;if(e.button===2)mouse.r=false});addEventListener('contextmenu',e=>G.mode==='play'&&e.preventDefault());addEventListener('gamepadconnected',menu);addEventListener('resize',size);
 size();toMenu();$('go').disabled=false;$('go').textContent='Get in the truck';
-if(location.hash.startsWith('#debug')){G.best=2;menu();window.rig={V,G,P,M,TR,W,T,tick,render,start,items,route,log,gate,spawn,none,live,ground,roadX,LAMPS,ren,boom,smash,join:a=>{joined=a;joined.kept=true;menu()},get vis(){return vis}}}
+if(location.hash.startsWith('#debug')){G.best=2;menu();window.rig={grab:startGrab,settle(){for(let i=0;i<60;i++)layout(.05)},pose(n,d){drawTruck(n,d);for(const p of P)posePlayer(p,n,d)},los,inside,V,G,P,M,TR,W,T,tick,render,start,items,route,log,gate,spawn,none,live,ground,roadX,LAMPS,ren,boom,smash,join:a=>{joined=a;joined.kept=true;menu()},get vis(){return vis}}}
 if(!location.hash.includes('still'))requestAnimationFrame(loop);
