@@ -107,7 +107,7 @@ c*=1.-rut*road*(.16+.3*f+.22*w);g*=1.-rut*road*.4;c=mix(c,vec3(.045,.03,.018)*(.
 c=mix(c,vec3(.1,.17,.22)*(.6+.8*n1.r)+smoothstep(.45,.95,n2.b)*.07+(1.-smoothstep(0.,.02,abs(n1.b-n0.g*.5-.25)))*.09,ice*road*.88);gR=mix(gR,.1+.25*n1.b,ice*road);g*=1.-ice*road*.85;
 c=mix(c,vec3(.2,.19,.185)*(.7+.5*n2.r),ct*smoothstep(.4,.75,n1.r+n2.g*.3-.1)*.6);
 // water: everything darkens, low places fill
-float op=dry(vP+vec3(0.,.3,0.))?0.:1.,wet=uWet*(1.-w)*op;float low=smoothstep(.54,.64,n1.a*.55+n0.b*.4+rut*.08*f+mud*.14-h*.1+.02)*smoothstep(.93,.985,normalize(vN).y+road*.06);float pud=low*(road*.95+(1.-road)*.55*f)*(1.-w);pud*=max(wet,mud*.8*road);c*=1.-.42*wet;gR=mix(gR,gR*.5,wet);c=mix(c,c*.3+vec3(.004,.005,.006),pud);gR=mix(gR,.03,pud);g*=1.-pud*.97;
+float op=dry(vP+vec3(0.,.3,0.))?0.:1.,wet=uWet*(1.-w)*op;float low=smoothstep(.52,.72,(n3.a-.5)*.1+n1.a*.55+n0.b*.4+rut*.08*f+mud*.14-h*.1+.02)*smoothstep(.93,.985,normalize(vN).y+road*.06);float pud=low*(road*.95+(1.-road)*.55*f)*(1.-w);pud*=max(wet,mud*.8*road);c*=1.-.42*wet;gR=mix(gR,gR*.5,wet);c=mix(c,c*.3+vec3(.004,.005,.006),pud);gR=mix(gR,.03,pud);g*=1.-pud*.97;
 if(pud>.02){vec2 r1=fract(vP.xz*2.3)-.5,ri=floor(vP.xz*2.3);float t=fract(uT*1.3+hash_(ri)),rr=length(r1-(vec2(hash_(ri+3.),hash_(ri+7.))-.5)*.5);g+=normalize(r1+1e-4)*sin(rr*70.-t*30.)*exp(-abs(rr-t*.4)*18.)*(1.-t)*.35*pud*wet*smoothstep(25.,6.,dist);}
 // snow glitters when a light moves over it
 if(w>.4){vec2 q=floor(vP.xz*90.);float sp=step(.9965,hash_(q))*smoothstep(9.,2.,dist);gR=mix(gR,.12,sp*w);g+=(vec2(hash_(q+1.),hash_(q+2.))-.5)*1.6*sp*w;}

@@ -41,7 +41,9 @@ const seesM=(p,m)=>{const dx=m.x-p.x,dz=m.z-p.z,e=hypot(dx,dz);if(e>min(42,(G.vi
 export const watched=m=>P.some(p=>p.on&&p.mode!=='dead'&&p.mode!=='down'&&seesM(p,m));
 function moveTo(m,g,v,d){if(!g)return 99;const to=route(m,g);let dx=to.x-m.x,dz=to.z-m.z,e=hypot(dx,dz);if(e<.12)return 0;dx/=e;dz/=e;if(m.stuck>0){m.stuck-=d;const s=m.side;[dx,dz]=[dx*.25-dz*s,dz*.25+dx*s]}for(const o of M)if(o!==m&&o.b&&o.s==='hunt'){const ax=m.x-o.x,az=m.z-o.z,l=hypot(ax,az);if(l<1&&l>.01){dx+=ax/l*.6;dz+=az/l*.6}}const ox=m.x,oz=m.z;m.x+=dx*v*d;m.z+=dz*v*d;const w=collide(m,TY[m.t].r);if(w?.brk&&(HULK(m)||w.brk.kind==='pane'&&m.s==='hunt'))smash(w.brk,dx*4,dz*4,HULK(m)?3:1);m.yaw+=wrap(atan2(-dx,-dz)-m.yaw)*ease(8,d);const real=hypot(m.x-ox,m.z-oz);if(real<v*d*.35&&m.stuck<=0){m.stuck=.75;m.side=rnd()<.5?1:-1}m.spd=v;return e}
 const side=(i,o)=>TR.toWorld(o.set(SEATS[i].out[0]*1.02,0,SEATS[i].out[1]),o);
-export function stepM(m,d){if(lastT!==G.t){lastT=G.t;stepHunt(d);stepChunks(d)}if(m.s==='off')return;const Y=m.Y||TY[m.t];stepM1(m,d,Y);if(m.b){const q=m.b;if(m.t!=='digger'||m.dg)dress(q,m.t,m,d);m.lk=(m.lk||rnd()*.3)-d;if(m.lk<0){m.lk=.3;const f=eyeD(m)>(q.isFar?14:17);if(f!==q.isFar){q.isFar=f;q.far(f)}}}}
+// nobody stands inside anybody: monsters stop an arm's length from the player
+const NOPUSH=new Set(['grab','drag','ride','rag','dead','away','off','stand']);
+export function stepM(m,d){if(lastT!==G.t){lastT=G.t;stepHunt(d);stepChunks(d)}if(m.s==='off')return;const Y=m.Y||TY[m.t];stepM1(m,d,Y);if(m.b&&!NOPUSH.has(m.s)&&m.t!=='digger')for(const p of G.P){if(!p.on||p.mode!=='foot'||p.gr)continue;const x=m.x-p.x,z=m.z-p.z,e=hypot(x,z),r=Y.r+.6;if(e<r&&abs((m.y??p.y??0)-(p.y??0))<1.6){const k=e>.01?(r-e)/e:0;m.x+=e>.01?x*k:r;m.z+=z*k}}if(m.b){const q=m.b;if(m.t!=='digger'||m.dg)dress(q,m.t,m,d);m.lk=(m.lk||rnd()*.3)-d;if(m.lk<0){m.lk=.3;const f=eyeD(m)>(q.isFar?14:17);if(f!==q.isFar){q.isFar=f;q.far(f)}}}}
 let lastT=-1;
 function stepM1(m,d,Y){
  if(!m.b){let e=1e9;for(const p of live())e=min(e,hypot(p.x-m.x,p.z-m.z));if(e<(M.length>40?60:72)&&m.s!=='away')bind(m);if(m.s==='away'&&(m.away-=d)<0)m.s='stalk';return}
