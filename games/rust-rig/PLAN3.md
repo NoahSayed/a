@@ -33,7 +33,7 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
   - [x] W3. Other things (loot, wheels, bottles, junk) can be stowed in the truck and taken out, and stay where they are left, saved with the trip
   - [ ] W4. (arc and same buttons done; left: test with a real controller) Pick up, drop, throw: same simple buttons on a controller and keys, with a clear prompt and a throw arc
   - [ ] W5. Words: go through every menu and prompt
-  - [ ] W6. Driving: weight, steering, camera, sound, rumble; test on a pad mapping
+  - [x] W6. (done: tyre tracks, gear nod and sound, view into bends, wider view with speed, rumble per ground) Driving: weight, steering, camera, sound, rumble; test on a pad mapping
   - [ ] W7. AI: monsters and raiders flank, take cover, use height, search where they last saw you
   - [ ] W8. Graphics: go on with real surfaces, trees, light
   - [ ] W9. More kinds of guns; upgrades for raider cars you take, at the garages. (Done: three trucks, Hauler, Sand Runner and Breaker, picked in the menu or swapped with ones parked at s 176, about 625, 1218)

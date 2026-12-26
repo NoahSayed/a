@@ -160,7 +160,7 @@ function systems(d){const gas=clamp(TR.gas||0,-1,1),press=abs(gas)>.08,e=P_.engi
  if(miss>0)miss-=d;else if(TR.on&&e<30&&rnd()<d*(1.1+(30-e)*.07)){miss=.12+rnd()*.35;snd('miss')}
  if(TR.fire>0){TR.fire=min(1,TR.fire+d*.07);if(e>0)hurt('engine',d*(.5+TR.fire*.9));if(TR.fire>.6){hurt('bonnet',d*1.5);hurt('glass',d*1.2)}}
  const s=TR.spd,rev=gas*s<0&&abs(s)>.7;brk=0;acts=WH.reduce((a,w)=>a+(P_[w.k]>0),0);const wv=(WH[2].sp+WH[3].sp)/2*(acts>3?1:0);
- gears(GEAR,d,press&&!rev&&miss<=0?gas:0,s,wv,TR.on,(1+.24*UP.engine)*ENG[TR.eng].pull*RIG[TR.rig].pull*(e<45?.72:1)*T.mass/(T.mass+LOAD.m),(1+.12*UP.engine)*ENG[TR.eng].top*RIG[TR.rig].top);drv=GEAR.out;TR.gear=GEAR.g;
+ gears(GEAR,d,press&&!rev&&miss<=0?gas:0,s,wv,TR.on,(1+.24*UP.engine)*ENG[TR.eng].pull*RIG[TR.rig].pull*(e<45?.72:1)*T.mass/(T.mass+LOAD.m),(1+.12*UP.engine)*ENG[TR.eng].top*RIG[TR.rig].top);if(TR.on&&GEAR.g!==TR.gear&&GEAR.g>0&&TR.gear>0&&abs(s)>1){snd('shift');TR.nod=GEAR.g>TR.gear?1:.5}drv=GEAR.out;TR.gear=GEAR.g;
  if(press&&rev)brk=BRAKE*abs(gas);else if(!press){const winching=W.st==='fixed'&&W.reeling>0&&!W.anchor?.log;if(!winching&&abs(s)<.9)brk=BRAKE}
  // people and cargo in the bed, plates and cans weigh something and sit where they sit
  {let m=0,x=0,z=0;const add=(k,a,b)=>{m+=k;x+=k*a;z+=k*b};for(const p of G.P)if(p.on&&p.mode==='seat'&&p.seat>=0){const q=SEATS[p.seat];add(85,q.x,q.z)}if(UP.armor)add(190*UP.armor,0,.3);if(UP.ram)add(150,0,-3.4);if(UP.mount)add(70,0,1.6);{const m=ENG[TR.eng].m+RIG[TR.rig].m;if(m>0)add(m,0,-.6)}if(TR.cargo)TR.cargo.forEach((c,i)=>{if(c)add(c.k==='can'?4+c.L*.75:c.k==='engine'?110:c.ob?.K.m||8,-.78+(i%4)*.52,i<4?4.12:4.86)});add(TR.fuel*.85,-.8,1.75);if(TR.load>0)add(TR.load,0,3.4);LOAD.m=m;if(m>0)LOAD.p.set(x/m,.82,z/m)}
