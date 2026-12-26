@@ -34,8 +34,8 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
   - [ ] W4. (arc and same buttons done; left: test with a real controller) Pick up, drop, throw: same simple buttons on a controller and keys, with a clear prompt and a throw arc
   - [ ] W5. Words: go through every menu and prompt
   - [x] W6. (done: tyre tracks, gear nod and sound, view into bends, wider view with speed, rumble per ground) Driving: weight, steering, camera, sound, rumble; test on a pad mapping
-  - [ ] W7. AI: monsters and raiders flank, take cover, use height, search where they last saw you
-  - [ ] W8. Graphics: go on with real surfaces, trees, light
+  - [x] W7. AI: infected spread out, climb after you and pull you down (dogs and diggers cannot reach you up there); raiders search corners, throw fire at people who sit still, flank, break and run; bosses carry the heavy machine gun after the desert
+  - [ ] W8. Graphics: go on with real surfaces, light. (Done: real fir branches, snow firs, ferns, rounder glow, jet of fire). Next: far trees, bushes, grass, desert plants, close look at sand and road
   - [ ] W9. (done: crossbow, flare gun, heavy machine gun, flamethrower; one at each garage) Left: upgrades for raider cars you take, at the garages. (Done: three trucks, Hauler, Sand Runner and Breaker, picked in the menu or swapped with ones parked at s 176, about 625, 1218)
   - [ ] W10. Done: engines lie in the four garages (van, bus diesel, V8), are carried, stored in the truck and fitted at the nose; paint (sand and black hide from raiders, red passes for a raider until you shoot, white halves roadblock prices), front and back stripes, teeth. Left: engines in wrecks by chance, more bumpers and racks, the same for raider cars
 - [ ] FIRST: bug hunt by eye before anything new. Take pictures as a player and look at every one, fix what looks wrong, then picture it again:
@@ -60,7 +60,7 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
   - Fallout: irradiated places with a kind of mutant each, big mutants with weapons, glowing ones that leak radiation, bloated animals, notes and small stories in places, junk crafting
   - The six new kinds are described in `MONSTERS.md`: Lantern, Caller, Roofer, Hauler, Strays, Digger
 - [x] J. Movement: jump, slide, vault, climb, kick, carry and throw 286 loose things (`objects.js`)
-  - [ ] Monsters and raiders should use the height a player stands at; two climbs that fail (29.6, 289 and 34.3, -159.4)
+  - [ ] (monsters use height now) two climbs that fail (29.6, 289 and 34.3, -159.4)
 - [x] K. Light: real flashlight and headlight beams, darker night, everyone sees less
   - [x] Cars that players drive light the road
 - [x] L. Paper map of the road in the bag

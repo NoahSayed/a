@@ -153,7 +153,7 @@ function step1(r,d){r.age+=d;r.wait-=d;r.at-=d;r.voice-=d;r.hush-=d;r.pt-=d;r.su
  r.tk-=d;if(r.tk<=0&&r.s!=='surrender'&&r.s!=='flee'){r.tk=.16+rnd()*.1;think(r)}
  const f=ST[r.s]||ST.hunt;f(r,d,Y);
  // somebody sits tight behind the same wall: burn them out, and send one round the side
- if(r.tgt&&r.tgt.ht>6&&!inTruck(r.tgt)&&G.t>(RA.flush||0)&&r.cs&&r.rank!=='thrower'&&(r.role==='hold'||r.role==='sup')&&(r.s==='cover'&&!r.pk||r.s==='hunt')){const t=r.tgt,e=hypot(t.x-r.x,t.z-r.z);if(e>7&&e<22&&!inside(t.x,t.z)){RA.flush=G.t+(nP()>1?13:19);t.ht=0;r.reach=1;lob(r,t,e);shout(r);say(pick(['"Burn them out!"','"Fire! Make them move!"']),2);const o=r.cs.squad.find(q=>q!==r&&q.b&&q.role==='hold'&&downable(q));if(o){o.role='flank';if(o.cov)o.cov.bad=true}}}
+ if(r.tgt&&r.tgt.stay>6&&!inTruck(r.tgt)&&G.t>(RA.flush||0)&&r.cs&&r.rank!=='thrower'&&(r.role==='hold'||r.role==='sup')&&(r.s==='cover'&&!r.pk||r.s==='hunt')){const t=r.tgt,e=hypot(t.x-r.x,t.z-r.z);if(e>7&&e<22&&!inside(t.x,t.z)){RA.flush=G.t+(nP()>1?13:19);t.stay=0;r.reach=1;lob(r,t,e);shout(r);say(pick(['"Burn them out!"','"Fire! Make them move!"']),2);const o=r.cs.squad.find(q=>q!==r&&q.b&&q.role==='hold'&&downable(q));if(o){o.role='flank';if(o.cov)o.cov.bad=true}}}
  if(r.rank==='thrower'&&(r.thr-=d)<0&&(r.tgt||G.t-r.lsT<4&&r.last)&&r.b&&(r.s==='cover'||r.s==='hunt'||r.s==='ride')){const t=r.tgt||r.last,e=hypot(t.x-r.x,t.z-r.z);if(e>5&&e<24&&!inside(t.x,t.z)){r.thr=(nP()>1?6:9)+rnd()*4;r.reach=1;lob(r,t,e);shout(r)}}}
 const push2=(p,r)=>{TR.pushPoint(p,r)};
 const holdLoose=r=>{const b=r.b,g=r.gm;g.position.copy(b.p[8]);v1.subVectors(b.p[8],b.p[7]).normalize();g.quaternion.setFromUnitVectors(v2.set(0,0,-1),v1)};
@@ -332,7 +332,7 @@ function stepTorches(){const dark=(G.vis??60)<=63||(G.storm||0)>.3;let n=0;for(c
 export function stepRaiders(d){stepHazards(d);if(!RA.length&&!RA.camps.length){director(d);return}FR++;
  // gunfire and the horn carry
  if(G.shots!==RA.shots0){if(G.shots>(RA.shots0||0))for(const p of live())if(p.kick>.7)hearRaiders(p.x,p.z,60);RA.shots0=G.shots}if(G.horn>1.2)hearRaiders(TR.p.x,TR.p.z,70);
- for(const p of live()){if(p.hx===undefined||hypot(p.x-p.hx,p.z-p.hz)>2.5){p.hx=p.x;p.hz=p.z;p.ht=0}else p.ht+=d}
+ for(const p of live()){if(p.hx===undefined||hypot(p.x-p.hx,p.z-p.hz)>2.5){p.hx=p.x;p.hz=p.z;p.stay=0}else p.stay+=d}
  for(const cs of RA.camps)campStep(cs,d);stepChase(d);for(const c of carsOf())if(c.who?.[0]?.t==='raider')driveCar(c,d);
  for(let i=0;i<RA.length;i++){const r=RA[i];const was=r.s;step1(r,d);
   // pushed off the truck: keep the truck's speed
