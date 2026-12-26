@@ -1,5 +1,7 @@
 # Rust Rig: where it stands and what is next
 
+Live link version: `1798305929-f926` (26 Dec, 17:25 UTC). Same as `index.html` in this folder.
+
 Read `WISHES.md` first, then this. `PLAN.md` and `PLAN2.md` hold the module contracts and still apply.
 
 ## Rules for every session
