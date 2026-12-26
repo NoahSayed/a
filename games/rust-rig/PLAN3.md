@@ -43,4 +43,5 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
 - [x] N. Guns again: 13 weapons from about 30 to 150 modelled parts each, moving parts, reloads by hand, empty cases, visible upgrades (`guns.js`)
 - [x] O. Three raider gangs with own people, ranks and cars, better road fights
   - [ ] Check boarding, drums and fire bottles against the truck, cars getting stuck in chases, torch beams
-- [ ] P. Speed: four players in the city is 1,056 draw calls and 4.6 million triangles. Aim for half (shadow passes, far versions, tighter hiding by distance)
+- [ ] P. Speed: four players in the city. Lamp shadows cost 60% less now. Next: the views themselves (719 calls, 2.7 million triangles)
+- [ ] Q. Scanner or gun in the hands, one button to switch, several guns to switch between

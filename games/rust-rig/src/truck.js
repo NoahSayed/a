@@ -248,9 +248,9 @@ const upM={};export const STAT={};
  // parts that fly off are drawn with the same geometry, dents and all
  const reg=(n,src,c,nr)=>{const o=new V.Group();for(const m of src.children){const q=new V.Mesh(m.geometry,m.material);q.castShadow=q.receiveShadow=true;q.of=m;o.add(q)}o.visible=false;scene.add(o);deb[n]={g:o,src,c,n:nr,v:v3(),w:v3(),on:false,still:false}};
  reg('doorL',doorG[0],v3(0,1.3,.8),v3(1,0,0));reg('doorR',doorG[1],v3(0,1.3,.8),v3(1,0,0));reg('bonnet',bonG,v3(0,0,-.88),v3(0,1,0));
- headL=spot('#ffe3b8',95,.8,1);headL.fk=.019;headL.position.set(0,1.22,-4.75);headL.target.position.set(0,.05,-25);headL.shadow.camera.near=.4;g.add(headL,headL.target);headL.decay=1.4;
+ headL=spot('#ffe3b8',95,.8,1);headL.fk=.019;headL.reach=34;headL.position.set(0,1.22,-4.75);headL.target.position.set(0,.05,-25);headL.shadow.camera.near=.4;g.add(headL,headL.target);headL.decay=1.4;
  beams=lampX.map(x=>{const b=beam(15,3,.055);b.position.set(x,1.3,-3.2);b.rotation.x=-.05;g.add(b);return b});
- searchL=spot('#e8f0ff',110,.3,.6);searchL.position.set(0,.17,-.3);searchL.target.position.set(0,.17,-12);sBeam=beam(22,3.2,.06,'#d5e2ff');sBeam.position.set(0,.17,-.1);searchL.decay=1.6;searchL.fk=.15;searchG.add(searchL,searchL.target,sBeam);g.add(searchG);spots.push(headL,searchL);
+ searchL=spot('#e8f0ff',110,.3,.6);searchL.position.set(0,.17,-.3);searchL.target.position.set(0,.17,-12);sBeam=beam(22,3.2,.06,'#d5e2ff');sBeam.position.set(0,.17,-.1);searchL.decay=1.6;searchL.fk=.15;searchL.reach=30;searchG.add(searchL,searchL.target,sBeam);g.add(searchG);spots.push(headL,searchL);
  dashL=new V.PointLight('#e8b070',0,2.6,1.6);dashL.position.set(.05,1.78,-.62);g.add(dashL)}
 // ---- upgrades: k = armor engine tyres tank ram mount lights ----
 export function setUp(k,level=1){if(!(k in UP))return;const l=UP[k]=clamp(level|0,0,UPMAX[k]),on=(n,v)=>{for(const m of upM[n]||[])m.visible=v};wake();

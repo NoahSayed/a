@@ -43,6 +43,7 @@ Newest first inside each part. If two lines disagree, the newer one wins.
 - Animations for getting in and out, changing seats, being dragged out.
 
 ## Game
+- NEW: you hold either the scanner (radiation meter) or a gun, never both at once. One button switches between them. Carry several guns and switch between them too. Better guns.
 - 1 to 4 people on one split screen, controllers, easy aim. PC first.
 - Road trip: desert, dense forest, snow, cities. Petrol pumps, buildings, garages.
 - Scary monsters, jump scares that scare and need a button to escape, several kinds.
