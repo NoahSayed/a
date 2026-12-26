@@ -19,6 +19,7 @@ export const RT={hp:100,walk:1.5,run:4.5,r:.3,
 export const RW={pistol:{d:13,sp:.03,rate:.3,burst:[1,3],rest:1.3,mag:8,rel:1.7,rg:34,long:false,v:1},revolver:{d:22,sp:.028,rate:.62,burst:[1,2],rest:1.7,mag:6,rel:2.5,rg:36,long:false,v:1.1},
  shotgun:{d:8,n:7,sp:.075,rate:.95,burst:[1,2],rest:1.9,mag:4,rel:2.6,rg:19,long:true,v:1.3},sawn:{d:8,n:7,sp:.11,rate:.5,burst:[1,2],rest:2.2,mag:2,rel:2.2,rg:13,long:false,v:1.4},
  smg:{d:7.5,sp:.045,rate:.1,burst:[4,8],rest:1.7,mag:24,rel:2.3,rg:30,long:true,v:.9},rifle:{d:20,sp:.017,rate:.7,burst:[1,3],rest:1.6,mag:6,rel:2.6,rg:60,long:true,v:1.3},
+ lmg:{d:8.5,sp:.06,rate:.11,burst:[9,16],rest:2.5,mag:60,rel:4.2,rg:44,long:true,v:1.5},
  sniper:{d:38,sp:.007,rate:1.6,burst:[1,1],rest:2.8,mag:4,rel:3,rg:90,long:true,v:1.6}};
 const GUNS=['rifle','shotgun','pistol','smg','revolver','rifle','sawn','smg'];
 export const RA=[];Object.assign(RA,{deal:null,auto:true,light:null,camps:[],chase:null,pay,refuse});
@@ -37,7 +38,7 @@ const newBody=(i,gang='salt',rank='normal')=>{const b=makeBody('raider',{tint:i%
 export function poolRaiders(n=8){warmGangs();for(let i=bodies.length;i<n;i++){const b=newBody([0,1,3][i%3]);b.far(true);b.far(false)}for(const id in RW){const g=gunOf(id);g.visible=false}
  if(!spotL){spotL=new V.SpotLight('#ffe6b8',0,70,.16,.55,1.1);spotL.castShadow=false;Look.scene.add(spotL,spotL.target);if(Look.beam){beamL=Look.beam(26,2.1,.05);beamL.visible=false;Look.scene.add(beamL)}}}
 let serial=0;
-export function spawnRaider(x,z,o={}){const n=serial++,gang=o.gang||gangAt(-z),rank=o.rank||'normal',gun=rank==='heavy'?'shotgun':rank==='boss'?'rifle':o.gun||GUNS[(n*5+3)%GUNS.length],w=RW[gun]||RW.pistol,r={t:'raider',x,z,yaw:o.yaw||0,s:o.s||(o.car?(o.seat?'ride':'drive'):'idle'),hp:HP[rank],thr:3+rnd()*5,vx:0,vz:0,spd:0,ph:rnd()*6,b:null,gun,gm:null,looted:false,look:rank==='heavy'?1:rank==='boss'?2:rank==='thrower'?3:[0,1,3][n%3],
+export function spawnRaider(x,z,o={}){const n=serial++,gang=o.gang||gangAt(-z),rank=o.rank||'normal',gun=rank==='heavy'?'shotgun':rank==='boss'?(-z>345?'lmg':'rifle'):o.gun||GUNS[(n*5+3)%GUNS.length],w=RW[gun]||RW.pistol,r={t:'raider',x,z,yaw:o.yaw||0,s:o.s||(o.car?(o.seat?'ride':'drive'):'idle'),hp:HP[rank],thr:3+rnd()*5,vx:0,vz:0,spd:0,ph:rnd()*6,b:null,gun,gm:null,looted:false,look:rank==='heavy'?1:rank==='boss'?2:rank==='thrower'?3:[0,1,3][n%3],
   post:o.post||null,home:{x,z,yaw:o.yaw||0},cs:o.cs||null,car:o.car||null,seat:o.seat??-1,tgt:null,tk:rnd()*.2,wait:0,at:0,age:0,mag:w.mag,burst:0,cd:0,rel:-1,rec:0,warm:0,seen:0,gt:0,goal:null,role:'hold',cov:null,pk:0,pkT:0,stuck:0,side:1,low:1,cr:0,kn:0,up:0,nerve:rnd()*(TR.look.front===4?.6:1),voice:2+rnd()*4,bang:0,hits:0,rt:0,jaw:0,fuel:0,on:false,lx:0,lz:0,pt:0,hush:0,...o,w,gang,rank};
  if(r.car){r.car.who??=[];r.car.who[r.seat]=r;r.x=r.car.p.x;r.z=r.car.p.z}RA.push(r);return r}
 function bind(r){const key=r.gang+r.rank+r.look;let b=bodies.find(q=>!q.by&&q.look===key);if(!b){if(bodies.length>=RT.awake+6){const i=bodies.findIndex(q=>!q.by);if(i<0)return false;Look.scene.remove(bodies[i].mesh);bodies.splice(i,1)}b=newBody(r.look,r.gang,r.rank)}b.by=r;r.b=b;b.show(true);b.far(false);r.gm=gunOf(r.gun);r.gm.by=r;r.gm.fall=0;b.anim({x:r.x,y:ground(r.x,r.z),z:r.z,yaw:r.yaw});return true}
@@ -57,7 +58,7 @@ export function hurtRaider(r,n,ix=0,iz=0,heavy=false,up=1.4,at=-1){if(!r.b||r.s=
  if(r.s==='surrender'){r.up=1;r.b.flinch(ix,iz,.7,at);return}
  if(r.car&&(r.s==='drive'||r.s==='ride')){r.b.flinch(ix,iz,.9,at);r.hush=1.2;return}
  if(held||heavy&&f>3.6&&rnd()<.7){knockR(r,ix*.7,up,iz*.7,1.5);return}
- r.b.flinch(ix,iz,heavy?1.1:.8,at<0?pick([1,1,0,4,7,10,13]):at);r.wait=max(r.wait,heavy?.7:.4);r.warm=min(r.warm,.3);r.burst=0;
+ r.b.flinch(ix,iz,heavy?1.1:.8,at<0?pick([1,1,0,4,7,10,13]):at);r.wait=max(r.wait,heavy?.7:.4);r.warm=min(r.warm,.3);r.burst=0;if(r.cov&&r.s==='cover'&&rnd()<.5)r.cov.bad=true;
  if(!r.on&&!r.morale&&r.hp<HP[r.rank]*RT.hurtAt&&r.rank!=='boss'){r.morale=true;const left=r.cs?r.cs.squad.filter(q=>downable(q)&&q.s!=='flee'&&q.s!=='surrender').length:1;if(r.nerve<RT.surrender*(left<3?1:.45)&&nearest(r,16))give(r);else if(r.nerve<RT.surrender+RT.fleeChance*(left<3?1:.6)){r.s='flee';r.gt=20}else r.role='hold'}}
 function die(r,ix,iz,up,at){leaveCar(r);const vx=r.on?TR.v.x:r.vx,vz=r.on?TR.v.z:r.vz,big=min(1,hypot(ix,iz)/5);r.on=false;if(r.s==='grab'&&r.tgt?.gr)r.tgt=null;r.s='dead';r.age=0;r.tgt=null;G.kills=(G.kills||0)+1;r.b.pin(11,null);r.b.ragStart(vx+ix*.55,up*.7+.3,vz+iz*.55,{i:at>=0?at:rnd()<.5?1:pick([3,6]),x:ix*(.6+big*.5),y:1,z:iz*(.6+big*.5)});fallGun(r);S.growl(r.x,r.z,.45);
  if(r.fuel>0){r.b.carryFuel=0}}
@@ -84,7 +85,7 @@ function think(r){let best=null,bs=0;for(const p of live()){if(p.mode==='down'||
  let inf=null,id=13;for(const m of M){if(!m.b||m.s==='dead'||m.s==='off'||m.s==='idle'&&m.t!=='runner')continue;const e=hypot(m.x-r.x,m.z-r.z);if(e<id&&los(r.x,r.z,m.x,m.z)){id=e;inf=m}}
  r.inf=inf;const calm=r.s==='idle'&&(!r.cs||r.cs.st==='calm');if(calm){r.seen=best?min(1.2,r.seen+bs*.5):max(0,r.seen-.06);if(r.seen<.45&&!(r.cs&&best&&inTruck(best)))best=null}
  if(!best&&r.tgt&&!calm&&!r.car&&r.voice<3){r.voice=6+rnd()*5;shout(r);if(rnd()<.6)say(pick(['"Where did they go?"','"Spread out! Find them!"','"Check behind the wrecks!"','"I lost them!"']),2)}
- if(inf&&(!best||id<7||r.calmly)){r.foe=inf}else r.foe=null;if(best!==r.tgt){if(best&&best!==r.last)r.warm=min(r.warm,.5);r.tgt=best;if(best)r.last=best}if(best){r.lsT=G.t;r.gt=9;r.goal??={x:0,z:0};r.goal.x=best.x;r.goal.z=best.z}}
+ if(inf&&(!best||id<7||r.calmly)){r.foe=inf}else r.foe=null;if(best!==r.tgt){if(best&&best!==r.last)r.warm=min(r.warm,.5);r.tgt=best;if(best)r.last=best}if(best){r.lsT=G.t;r.srch=0;r.gvx=best.vx||0;r.gvz=best.vz||0;r.gt=9;r.goal??={x:0,z:0};r.goal.x=best.x;r.goal.z=best.z}}
 // ---- cover ----
 const SP={x:0,z:0,sc:-1,px:0,pz:0,low:false};let cR=null,cT=null;
 function tryC(x,z,cx,cz,low){const r=cR,t=cT,e=hypot(x-r.x,z-r.z),f=hypot(x-t.x,z-t.z);if(e>15||f<5.5||f>max(12,min(26,r.w.rg*.8)))return;for(const o of RA)if(o!==r&&o.cov&&o.b&&hypot(o.cov.x-x,o.cov.z-z)<1.3)return;if(TR.near(x,z,.5)||inside(x,z)!==inside(r.x,r.z))return;let sc=1-e/16-abs(f-min(15,r.w.rg*.55))/30+rnd()*.15+(low?.12:0);if(r.role==='flank')sc+=.25*abs(wrap(atan2(-(x-t.x),-(z-t.z))-atan2(-(r.x-t.x),-(r.z-t.z))))-.1;if(sc<=SP.sc)return;if(!low&&los(x,z,t.x,t.z))return;SP.sc=sc;SP.x=x;SP.z=z;SP.low=low;
@@ -151,6 +152,8 @@ function step1(r,d){r.age+=d;r.wait-=d;r.at-=d;r.voice-=d;r.hush-=d;r.pt-=d;r.su
  for(const m of M)if(m.b&&(m.s==='hunt'||m.s==='idle')&&!r.car&&!r.on){const e=hypot(m.x-r.x,m.z-r.z);if(e<11&&e<nd-1){if(m.s==='idle'){if(e<6)m.s='hunt';continue}m.goal??={x:0,z:0};m.goal.x=r.x;m.goal.z=r.z;m.gt=max(m.gt,2);if(e<1.35&&m.at<=0){m.at=1.2;m.reach=1;m.jaw=1;hurtRaider(r,m.t==='brute'?80:26,(r.x-m.x)*3,(r.z-m.z)*3,m.t==='brute',1.5);r.foe=m;if(!downable(r)||r.s==='rag')return}}}
  r.tk-=d;if(r.tk<=0&&r.s!=='surrender'&&r.s!=='flee'){r.tk=.16+rnd()*.1;think(r)}
  const f=ST[r.s]||ST.hunt;f(r,d,Y);
+ // somebody sits tight behind the same wall: burn them out, and send one round the side
+ if(r.tgt&&r.tgt.ht>6&&!inTruck(r.tgt)&&G.t>(RA.flush||0)&&r.cs&&r.rank!=='thrower'&&(r.role==='hold'||r.role==='sup')&&(r.s==='cover'&&!r.pk||r.s==='hunt')){const t=r.tgt,e=hypot(t.x-r.x,t.z-r.z);if(e>7&&e<22&&!inside(t.x,t.z)){RA.flush=G.t+(nP()>1?13:19);t.ht=0;r.reach=1;lob(r,t,e);shout(r);say(pick(['"Burn them out!"','"Fire! Make them move!"']),2);const o=r.cs.squad.find(q=>q!==r&&q.b&&q.role==='hold'&&downable(q));if(o){o.role='flank';if(o.cov)o.cov.bad=true}}}
  if(r.rank==='thrower'&&(r.thr-=d)<0&&(r.tgt||G.t-r.lsT<4&&r.last)&&r.b&&(r.s==='cover'||r.s==='hunt'||r.s==='ride')){const t=r.tgt||r.last,e=hypot(t.x-r.x,t.z-r.z);if(e>5&&e<24&&!inside(t.x,t.z)){r.thr=(nP()>1?6:9)+rnd()*4;r.reach=1;lob(r,t,e);shout(r)}}}
 const push2=(p,r)=>{TR.pushPoint(p,r)};
 const holdLoose=r=>{const b=r.b,g=r.gm;g.position.copy(b.p[8]);v1.subVectors(b.p[8],b.p[7]).normalize();g.quaternion.setFromUnitVectors(v2.set(0,0,-1),v1)};
@@ -174,6 +177,9 @@ function stand(r,d,x){turn(r,atan2(-(r.foe.x-r.x),-(r.foe.z-r.z)),d,8);r.kn=lerp
 const seenBy=r=>{for(const p of live())if(p.mode!=='down'&&hypot(p.x-r.x,p.z-r.z)<vis()&&los(p.x,p.z,r.x,r.z)&&abs(wrap(atan2(-(r.x-p.x),-(r.z-p.z))-(p.wyaw||0)))<.9)return true;return false};
 const doorPt=(r,o)=>{TR.toWorld(o.set(SEATS[0].out[0]*1.05,0,SEATS[0].out[1]),o);const a=hypot(o.x-r.x,o.z-r.z);TR.toWorld(v3.set(SEATS[1].out[0]*1.05,0,SEATS[1].out[1]),v3);if(hypot(v3.x-r.x,v3.z-r.z)<a-2)o.copy(v3);return o};
 // moving from cover to cover, suppressing, flanking, closing in
+// lost them: first where they were heading, then the corners nobody has looked at yet
+function nextLook(r){if((r.srch|0)>=4){r.gt=min(r.gt,1.5);return}const n=r.srch=(r.srch|0)+1,gx=r.goal.x,gz=r.goal.z;let bx=0,bz=0,bs=-1;for(let i=0;i<6;i++){const a=rnd()*6.28,e=5+rnd()*6,x=n===1&&!i&&hypot(r.gvx||0,r.gvz||0)>1?gx+r.gvx*2:gx+cos(a)*e,z=n===1&&!i&&hypot(r.gvx||0,r.gvz||0)>1?gz+r.gvz*2:gz+sin(a)*e;if(inside(x,z)!==inside(gx,gz)&&rnd()<.6)continue;let sc=rnd()*3+(los(x,z,r.x,r.z)?0:4)+(n===1&&!i?6:0);for(const o of RA)if(o!==r&&o.goal&&o.b&&!o.tgt)sc+=min(6,hypot(o.goal.x-x,o.goal.z-z))*.5;if(sc>bs){bs=sc;bx=x;bz=z}}
+ if(bs<0){r.gt=min(r.gt,1.5);return}r.goal={x:bx,z:bz};r.gt=max(r.gt,5);r.wait=.35+rnd()*.7}
 function fight(r,d){const t=r.tgt,f=r.foe;r.up=0;if(r.wait>0&&!r.hurry){stop(r,d);r.warm=max(0,r.warm-d);pose(r,d);return}
  if(r.voice<0){r.voice=5+rnd()*7;if(t&&rnd()<.55){shout(r);if(rnd()<.4&&G.msgT<=0)say(pick(r.role==='flank'?['"Going round!"','"Keep them busy!"']:['"Keep them down!"','"Hit the tyres!"','"They\'re not stopping!"','"Reload! Cover me!"']),1.8)}}
  if(f){stop(r,d);stand(r,d);r.low=lerp(r.low,0,ease(9,d));r.cr=lerp(r.cr,.1,ease(6,d));const e=hypot(f.x-r.x,f.z-r.z);if(e<2.6){r.dest??={x:0,z:0};r.dest.x=r.x*2-f.x;r.dest.z=r.z*2-f.z;go(r,r.dest,2.4,d,r.yaw)}trigger(r,d,true,.4);pose(r,d);return}
@@ -181,7 +187,7 @@ function fight(r,d){const t=r.tgt,f=r.foe;r.up=0;if(r.wait>0&&!r.hurry){stop(r,d
  // somebody sitting in a slow truck: go and get them
  if(t&&inTruck(t)&&abs(TR.spd)<3.2&&(r.role==='push'||e<5)&&e<22&&r.hp>45&&G.gcd<=6){pull(r,t,d);return}r.atTruck=false;
  if(t&&inTruck(t)&&abs(TR.spd)>4&&r.nerve>.35)r.tyre??=pick(['fl','fr','rl','rr']);else r.tyre=null;
- if(!t){r.gt-=d;r.warm=0;if(r.goal&&r.gt>0&&r.role!=='hold'){r.low=.35;r.kn=lerp(r.kn,0,ease(6,d));if(go(r,r.goal,RT.run*.6,d)<1.5)r.gt=min(r.gt,1.5)}else{stop(r,d);r.low=.4;if(r.goal)turn(r,atan2(-(r.goal.x-r.x),-(r.goal.z-r.z))+.5*sin(G.t*.8+r.ph),d,2);if(r.gt<-8){r.s='idle';r.tgt=null;if(r.cs){const h=r.home;if(hypot(h.x-r.x,h.z-r.z)>1){r.s='hunt';go(r,h,RT.walk,d)}}}}pose(r,d);return}
+ if(!t){r.gt-=d;r.warm=0;if(r.goal&&r.gt>0&&r.role!=='hold'){r.low=.35;r.kn=lerp(r.kn,0,ease(6,d));if(go(r,r.goal,RT.run*(r.srch?.42:.6),d)<1.5||r.srch&&r.stuck>.6)nextLook(r)}else{stop(r,d);r.low=.4;if(r.goal)turn(r,atan2(-(r.goal.x-r.x),-(r.goal.z-r.z))+.5*sin(G.t*.8+r.ph),d,2);if(r.gt<-8){r.s='idle';r.tgt=null;if(r.cs){const h=r.home;if(hypot(h.x-r.x,h.z-r.z)>1){r.s='hunt';go(r,h,RT.walk,d)}}}}pose(r,d);return}
  const face=atan2(-(t.x-r.x),-(t.z-r.z));if(r.w.rg<20&&e>r.w.rg*.8&&r.role==='hold')r.role='push';
  if(r.role==='push'&&e>r.w.rg*.6&&e<40&&r.warm<.2&&r.rel<0){r.low=.3;r.cr=lerp(r.cr,.15,ease(6,d));r.kn=lerp(r.kn,0,ease(6,d));go(r,t,RT.run*.9,d);pose(r,d);return}
  // pick a spot
@@ -276,7 +282,7 @@ function campStep(cs,d){const c=cs.camp;cs.t+=d;if(cs.st==='done'){return}let up
   if(v>4.5&&(dist<11||to<-3)||cs.t>RT.stopTime&&v>1.3&&dist<40){say(to<4&&v>9?'"They\'re going through! Shoot!"':'"Light them up!"',2.4);startFight(cs)}return}
  if(cs.st==='deal'){const D=RA.deal;if(!D||D.camp!==c)return;D.t-=d;if(v>3.4){cs.run=(cs.run||0)+d;if(cs.run>.6){say('"They\'re running!"',2);startFight(cs)}}else cs.run=0;if(D.t<=0){say('"Time\'s up."',2);startFight(cs)}return}
  if(cs.st==='paid'){const b=c.bar;if(b){b.up=min(1,(b.up||0)+d/1.6);if(b.c)b.c.off=b.up>.3;if(b.g){b.rz??=b.g.rotation.z;b.g.rotation.z=b.rz+b.up*1.25}}if(to<-25&&dist>40||cs.t>120&&dist>70){cs.st='calm';for(const r of cs.squad)r.seen=0;if(to<0)cs.st='done'}return}
- if(cs.st==='fight'){cs.rl=(cs.rl||6)-d;if(cs.rl<0){cs.rl=7+rnd()*4;roles(cs)}const any=cs.squad.some(r=>r.b&&r.tgt);cs.lost=any?0:cs.lost+d;
+ if(cs.st==='fight'){cs.max=max(cs.max||0,up);if(!cs.broke&&cs.max>2&&up<=1+(cs.max>6)&&!cs.squad.some(r=>r.rank==='boss'&&downable(r))){cs.broke=true;say(pick(['"Fall back! Fall back!"','"Forget it, run!"']),2.4);for(const r of cs.squad)if(downable(r)&&r.b&&r.s!=='surrender'&&r.s!=='flee'&&!r.on&&!r.car&&r.s!=='grab'&&r.s!=='drag'){r.morale=true;if(r.nerve<.4&&nearest(r,16))give(r);else{r.s='flee';r.gt=20;r.cov=null}}}cs.rl=(cs.rl||6)-d;if(cs.rl<0){cs.rl=7+rnd()*4;roles(cs)}const any=cs.squad.some(r=>r.b&&r.tgt);cs.lost=any?0:cs.lost+d;
   // they give chase in their own cars once if you break through
   if(!cs.sent&&to<-18&&v>5&&Cars.addCar&&!RA.chase&&up>1){cs.sent=true;const a=c.cars?.length?1+(nP()>2&&c.cars.length>1):0;if(a)raidCars(a,{behind:true})}if(cs.lost>25&&dist>60){cs.st='calm';cs.lost=0;cs.foot=false}}}
 function offer(cs){const n=nP(),scrap=G.bag?G.bag.scrap||0:G.scrap||0;let k='fuel',a=Math.round(RT.fuelWant*(.7+.1*n));if(TR.fuel<a+9){if(scrap>=1){k='scrap';a=min(scrap,RT.scrapWant+(n>2?1:0))}else a=max(3,floor(TR.fuel*.3))}else if(rnd()<.35&&scrap>=RT.scrapWant){k='scrap';a=RT.scrapWant+(n>2?1:0)}
@@ -326,6 +332,7 @@ function stepTorches(){const dark=(G.vis??60)<=63||(G.storm||0)>.3;let n=0;for(c
 export function stepRaiders(d){stepHazards(d);if(!RA.length&&!RA.camps.length){director(d);return}FR++;
  // gunfire and the horn carry
  if(G.shots!==RA.shots0){if(G.shots>(RA.shots0||0))for(const p of live())if(p.kick>.7)hearRaiders(p.x,p.z,60);RA.shots0=G.shots}if(G.horn>1.2)hearRaiders(TR.p.x,TR.p.z,70);
+ for(const p of live()){if(p.hx===undefined||hypot(p.x-p.hx,p.z-p.hz)>2.5){p.hx=p.x;p.hz=p.z;p.ht=0}else p.ht+=d}
  for(const cs of RA.camps)campStep(cs,d);stepChase(d);for(const c of carsOf())if(c.who?.[0]?.t==='raider')driveCar(c,d);
  for(let i=0;i<RA.length;i++){const r=RA[i];const was=r.s;step1(r,d);
   // pushed off the truck: keep the truck's speed
