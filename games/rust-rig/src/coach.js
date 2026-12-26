@@ -86,9 +86,11 @@ const VERT=s=>s.replace('#include <common>',`#include <common>
 attribute vec4 aC,aM;attribute vec2 aT;attribute vec3 aO;uniform float uEm[${NG}];varying vec4 vC,vK;varying vec3 vO,vQ;varying vec2 vT;varying float vG;`).replace('#include <begin_vertex>',`#include <begin_vertex>
 vC=vec4(pow(aC.rgb,vec3(2.2)),aC.a);vK=vec4(aM.x,aM.y/255.,aM.z/255.,aM.w);vO=aO;vQ=normal;vT=aT;{int i=int(aM.w+.5);vG=aM.x>1.5&&aM.x<2.5?0.:uEm[i];if(i>0&&vG<-.5)transformed=vec3(0.);}`);
 const HEAD=`#include <common>
-varying vec4 vC,vK;varying vec3 vO,vQ;varying vec2 vT;varying float vG;uniform sampler2D tN,uAt;uniform vec3 uDC,uSeed;uniform float uDA,uSn,uWet,uRust,uChar,uDirt;uniform vec4 uDash;float cH,cR,cM,cA;vec3 cE;
+varying vec4 vC,vK;varying vec3 vO,vQ;varying vec2 vT;varying float vG;uniform sampler2D tN,uAt;uniform vec3 uDC,uSeed;uniform float uDA,uSn,uWet,uRust,uChar,uDirt;uniform vec4 uDash,uEye;float cH,cR,cM,cA;vec3 cE;
 vec3 bmp(vec3 p,vec3 n,float h,float f){vec3 sx=dFdx(p),sy=dFdy(p),r1=cross(sy,n),r2=cross(n,sx);float d=dot(sx,r1)*f;vec3 g=sign(d)*(dFdx(h)*r1+dFdy(h)*r2);return normalize(abs(d)*n-g);}`;
-const BODY=`{vec3 an=abs(vQ),px=dFdx(vO),py=dFdy(vO);vec2 q,dx,dy;if(an.x>an.y&&an.x>an.z){q=vO.zy;dx=px.zy;dy=py.zy;}else if(an.y>an.z){q=vO.xz;dx=px.xz;dy=py.xz;}else{q=vO.xy;dx=px.xy;dy=py.xy;}q+=uSeed.xy;
+// uEye: whoever sits inside looks through a clear window. Bars and engines in front of the eye are left out, but only for them
+const BODY=`if(uEye.w!=0.){vec3 q=vO-uEye.xyz;if(q.z<-.2){vec2 d=q.xy/-q.z;d.x*=uEye.w;if(d.y>-.2&&d.y<.5&&d.x>-.72&&d.x<1.5)discard;}}
+{vec3 an=abs(vQ),px=dFdx(vO),py=dFdy(vO);vec2 q,dx,dy;if(an.x>an.y&&an.x>an.z){q=vO.zy;dx=px.zy;dy=py.zy;}else if(an.y>an.z){q=vO.xz;dx=px.xz;dy=py.xz;}else{q=vO.xy;dx=px.xy;dy=py.xy;}q+=uSeed.xy;
 #define TN(s) textureGrad(tN,q*(s),dx*(s),dy*(s))
 #define TA(a,b) textureGrad(tN,q*vec2(a,b),dx*vec2(a,b),dy*vec2(a,b))
 vec4 n0=TN(.47),n1=TN(2.6),n2=TN(12.);float ty=floor(vK.x+.5),e=vC.a,ao=vK.z,up=clamp(vQ.y,0.,1.),side=1.-an.y,low=smoothstep(1.25,.45,vO.y);vec3 col=vC.rgb;float ro=vK.y,me=0.,h=0.;cE=vec3(0.);cA=ao;
@@ -116,7 +118,7 @@ const FRAG=s=>s.replace('#include <common>',HEAD).replace('#include <map_fragmen
  .replace('#include <aomap_fragment>','reflectedLight.indirectDiffuse*=cA*.95+.05;reflectedLight.indirectSpecular*=min(1.,cA*cA*1.25);reflectedLight.directDiffuse*=.45+.55*cA;reflectedLight.directSpecular*=.3+.7*cA;');
 let mats=[];
 // one material per vehicle, one program for all of them
-export function coachMat(o={}){const u={uEm:{value:new Float32Array(NG)},tN:U.tN,uAt:{value:o.atlas||BLANK()},uDC:DIRT.c,uDA:DIRT.a,uSn:DIRT.snow,uWet:U.wet||{value:0},uSeed:{value:v3(...(o.seed||[0,0,0]))},uRust:{value:o.rust||0},uChar:{value:0},uDirt:{value:o.dirt??1},uDash:{value:new V.Vector4(0,1.4,-.5,0)}},m=new V.MeshStandardMaterial({color:'#fff',roughness:1,metalness:0,envMap:envMap()});m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader=VERT(s.vertexShader);s.fragmentShader=FRAG(s.fragmentShader)};m.customProgramCacheKey=()=>'coach';m.u=u;mats.push(m);return m}
+export function coachMat(o={}){const u={uEm:{value:new Float32Array(NG)},tN:U.tN,uAt:{value:o.atlas||BLANK()},uDC:DIRT.c,uDA:DIRT.a,uSn:DIRT.snow,uWet:U.wet||{value:0},uSeed:{value:v3(...(o.seed||[0,0,0]))},uRust:{value:o.rust||0},uChar:{value:0},uDirt:{value:o.dirt??1},uDash:{value:new V.Vector4(0,1.4,-.5,0)},uEye:{value:new V.Vector4()}},m=new V.MeshStandardMaterial({color:'#fff',roughness:1,metalness:0,envMap:envMap()});m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader=VERT(s.vertexShader);s.fragmentShader=FRAG(s.fragmentShader)};m.customProgramCacheKey=()=>'coach';m.u=u;mats.push(m);return m}
 let blank;const BLANK=()=>blank||=(()=>{const t=new V.DataTexture(new Uint8Array(4),1,1);t.needsUpdate=true;return t})();
 // dirty glass. Outside it reflects, from the seats only the dirt shows. Slots work as in the body (below 0 = broken out)
 export function glassMat(em,o={}){const u={uEm:em,tN:U.tN,uAt:{value:BLANK()},uDC:DIRT.c,uDA:DIRT.a,uSn:DIRT.snow,uSeed:{value:v3(...(o.seed||[3,1,0]))},uChar:{value:0},uRn:{value:v3(0,0,0)}},m=new V.MeshStandardMaterial({color:'#fff',roughness:.05,metalness:0,transparent:true,depthWrite:false,side:V.DoubleSide,envMap:envMap()});m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.vertexShader=VERT(s.vertexShader);s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
