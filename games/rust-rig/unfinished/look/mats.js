@@ -1,0 +1,129 @@
+// Surfaces. Real photos (CC0, see assets/CREDITS.md) are mixed with paint, rust, dirt and wear on the graphics card while loading.
+import {V,G,rng,floor,sin,cos,PI} from './core.js';
+import {ren,U,pass,FV,HASH,COVER} from './stage.js';import * as WD from './world.js';
+import sand from '../assets/sand.webp';import gravel from '../assets/gravel.webp';import moss from '../assets/moss.webp';import snow from '../assets/snow.webp';import rock from '../assets/rock.webp';import cracks from '../assets/cracks.webp';import bark from '../assets/bark.webp';import planks from '../assets/planks.webp';import siding from '../assets/siding.webp';import wood from '../assets/wood.webp';import concrete from '../assets/concrete.webp';import stain from '../assets/stain.webp';import brick from '../assets/brick.webp';import brick2 from '../assets/brick2.webp';import tiles from '../assets/tiles.webp';import green from '../assets/green.webp';import plate from '../assets/plate.webp';import leather from '../assets/leather.webp';
+const R=rng(9),SRC={sand,gravel,moss,snow,rock,cracks,bark,planks,siding,wood,concrete,stain,brick,brick2,tiles,green,plate,leather},PH=Object.keys(SRC),mean=PH.map(()=>new V.Vector3(.5,.5,.5)),PS=1024;
+export const loadPic=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+// ---- the mixer ----
+const BAKE=`precision highp sampler2DArray;uniform sampler2DArray P;uniform sampler2D tN;varying vec2 u;
+uniform vec4 la,lb,sf,ms,ht,x1;uniform vec3 c1,c2,c3,mA,mB;uniform int pat;uniform float e;${HASH}
+float lum(vec3 c){return dot(c,vec3(.3,.6,.1));}
+vec3 ph(float l,vec2 p){return texture(P,vec3(p,l)).rgb;}
+vec2 cell(vec2 p,float n){vec2 i=floor(p*n),f=fract(p*n);float a=9.,b=9.;for(int y=-1;y<=1;y++)for(int x=-1;x<=1;x++){vec2 o=vec2(x,y),q=mod(i+o,n);vec2 r=o+vec2(hs(q+3.1),hs(q+17.7))-f;float d=dot(r,r);if(d<a){b=a;a=d;}else b=min(b,d);}return sqrt(vec2(a,b));}
+void surf(vec2 p,out vec3 c,out float h,out float ro,out float me){
+ vec4 n=texture2D(tN,p*ms.w),n2=texture2D(tN,p*3.+.37);
+ vec3 A=la.x<0.?vec3(1.):ph(la.x,p*la.y)/mA;float a=lum(A);A=mix(vec3(a),A,la.z);
+ vec3 B=lb.x<0.?vec3(1.):ph(lb.x,p*lb.y)/mB;float b=lum(B);B=mix(vec3(b),B,lb.z);
+ float m1=smoothstep(.25,.75,n.r+(n2.g-.5)*.5);c=mix(c1,c2,m1)*mix(vec3(1.),A,la.w);
+ float nb=mix(n.g*.55+n2.r*.3+n2.b*.15,texture2D(tN,vec2(p.x*9.,p.y+.3)).g*.6+n.r*.4,x1.z)+(1.-min(a,1.6))*.12;
+ float m=smoothstep(ms.x-ms.y,ms.x+ms.y,nb);vec3 cb=c3*mix(vec3(1.),B,lb.w);
+ h=(a-1.)*ht.x;ro=sf.x+(n2.a-.5)*sf.w+(1.-a)*.12;me=sf.z;
+ float rim=m*(1.-m)*4.;c=mix(c,cb,m);h=mix(h,(b-1.)*ht.y-ht.z,m);ro=mix(ro,sf.y+(b-1.)*.1,m);me*=1.-m*.85;c*=1.-rim*.25;
+ if(pat==1){vec2 q=abs(fract(p*x1.x)-.5);float g=smoothstep(.485,.495,max(q.x,q.y));vec2 id=floor(p*x1.x);c*=(1.-g*.7)*(.82+.36*hs(id));h-=g*.03;ro=mix(ro,.95,g);}
+ if(pat==2){float w=sin(p.x*x1.x*6.2832);h+=w*x1.y;c*=.8+.2*w;}
+ if(pat==3){float q=0.;for(int i=0;i<5;i++){float an=float(i)*1.26+.3;vec2 dv=vec2(floor(cos(an)*7.+.5),floor(sin(an)*7.+.5));float t=dot(p,dv);float l=abs(fract(t*3.+n.r*.08*0.)-.5);float on=step(.63,texture2D(tN,p*2.+float(i)*.21).g);q=max(q,on*(1.-smoothstep(.0,.012,l)));}c*=1.+q*x1.y;ro=clamp(ro-q*.15,.05,1.);h-=q*.003;}
+ if(pat==4){vec2 q=p*x1.x;float w=sin(q.x*6.2832)*sin(q.y*6.2832+3.14159*mod(floor(q.x*2.),2.));h+=w*x1.y;c*=.85+.2*w;}
+ if(pat==5){vec2 d=cell(p+(n2.rg-.5)*.03,5.),d2=cell(p+(n.gr-.5)*.05+.31,3.);float k=(1.-smoothstep(.0,.035,d.y-d.x))*smoothstep(.45,.6,n.b*.5+n.r*.5)+(1.-smoothstep(.0,.03,d2.y-d2.x))*smoothstep(.5,.62,n.g);k=min(k,1.);float st=smoothstep(.55,.95,texture2D(tN,p*9.).a)*.8+smoothstep(.6,1.,texture2D(tN,p*13.+.5).b)*.5;c*=(.75+st*.7)*(1.-k*.8);h+=st*.008-k*.03;ro=mix(ro+st*.04-.03,.98,k);}
+ if(pat==6){float q=smoothstep(.1,.5,fract(p.y*x1.x))*smoothstep(1.,.6,fract(p.y*x1.x));h+=q*x1.y;}
+ c*=1.-x1.w*smoothstep(.45,.85,texture2D(tN,p*2.+.13).r)*(.6+.4*n2.g);}
+void main(){vec3 c,t;float h,hx,hy,ro,me,r2,m2;surf(u,c,h,ro,me);surf(u+vec2(e,0.),t,hx,r2,m2);surf(u+vec2(0.,e),t,hy,r2,m2);vec2 g=vec2(hx-h,hy-h)*ht.w/(e*1024.);vec3 n=normalize(vec3(-g*160.,1.));float ao=clamp(1.+h*6.,.35,1.);c=clamp(c*mix(1.,ao,.6),0.,1.);ro=clamp(ro,.04,1.);`;
+const uni=()=>({P:{value:null},tN:U.tN,la:{value:new V.Vector4()},lb:{value:new V.Vector4()},sf:{value:new V.Vector4()},ms:{value:new V.Vector4()},ht:{value:new V.Vector4()},x1:{value:new V.Vector4()},c1:{value:new V.Color()},c2:{value:new V.Color()},c3:{value:new V.Color()},mA:{value:new V.Vector3()},mB:{value:new V.Vector3()},pat:{value:0},e:{value:1/512},wh:{value:0}});
+const bu=uni(),mk=(head,tail)=>new V.ShaderMaterial({glslVersion:V.GLSL3,uniforms:bu,depthTest:false,depthWrite:false,vertexShader:FV,fragmentShader:head+BAKE+tail});
+const bm=mk('layout(location=0) out vec4 o0;layout(location=1) out vec4 o1;layout(location=2) out vec4 o2;','o0=vec4(c,1.);o1=vec4(n*.5+.5,1.);o2=vec4(ao,ro,me,1.);}'),b1=mk('uniform int wh;out vec4 o0;','o0=wh==0?vec4(c,clamp(h*7.+.5,0.,1.)):vec4(n.xy*.5+.5,ro,ao);}');
+const PAT={none:0,tile:1,corr:2,scratch:3,tread:4,asphalt:5,groove:6};
+const setBake=(a,b,o,size)=>{const i=PH.indexOf(o.photo),j=PH.indexOf(o.photo2);bu.la.value.set(i,o.n1??1,o.keep??.6,o.mix??1);bu.lb.value.set(j,o.n2??1,o.keep2??.6,o.mix2??1);if(i>=0)bu.mA.value.copy(mean[i]);if(j>=0)bu.mB.value.copy(mean[j]);bu.sf.value.set(o.rough??.92,o.rough2??.9,o.metal||0,o.rv??.25);bu.ms.value.set(o.cut===undefined?9:.5+(o.cut-.5)*1.4,o.soft??.05,0,o.s??1);bu.ht.value.set(o.h??.05,o.h2??.05,o.step??0,o.bump??1);bu.x1.value.set(o.px??4,o.py??.05,o.streak||0,o.grime??.25);bu.c1.value.set(a);bu.c2.value.set(b);bu.c3.value.set(o.c3||b);bu.pat.value=PAT[o.pat]||0;bu.e.value=1/size};
+const jobs=[];
+// ---- weather on things: rain darkens and shines, snow lies on top, dust settles ----
+const dress=m=>{m.onBeforeCompile=dressFn;return m};
+function dressFn(s){Object.assign(s.uniforms,{tN:U.tN,uWet:U.wet,cover:U.cover,coverY:U.coverY,cab:U.cab});
+ s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWP,vOb;').replace('#include <project_vertex>','#include <project_vertex>\n{vec4 q=vec4(transformed,1.);\n#ifdef USE_INSTANCING\nq=instanceMatrix*q;\n#endif\nvWP=(modelMatrix*q).xyz;vOb=position;}');
+ s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>\nvarying vec3 vWP,vOb;uniform sampler2D tN;uniform float uWet;${COVER}`).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+{vec3 wn=inverseTransformDirection(normal,viewMatrix);float s=-vWP.z;vec4 q=texture2D(tN,vOb.xz*.13+vOb.y*vec2(.09,.11)),q2=texture2D(tN,vOb.xz*.9+vOb.y*vec2(.7,.83));float op=dry(vWP)?0.:1.;
+diffuseColor.rgb*=.8+.4*q.r;roughnessFactor=clamp(roughnessFactor+(q.g-.5)*.16,.04,1.);
+float du=(1.-smoothstep(330.,400.,s))*op*smoothstep(.35,.95,wn.y+(q2.r-.5)*.5)*.5*q.b+(smoothstep(1010.,1060.,s))*op*smoothstep(.5,.9,wn.y)*.35*q.g;diffuseColor.rgb=mix(diffuseColor.rgb,s>700.?vec3(.16,.155,.15):vec3(.3,.2,.12),du);roughnessFactor=mix(roughnessFactor,.95,du);metalnessFactor*=1.-du;
+float we=uWet*op;diffuseColor.rgb*=1.-.35*we*(1.-metalnessFactor)*(.6+.4*q2.g);roughnessFactor=mix(roughnessFactor,roughnessFactor*.38,we*(.35+.65*q2.a)*smoothstep(-.6,.5,wn.y));
+float sn=smoothstep(655.,705.,s)*(1.-smoothstep(1000.,1040.,s))*op*smoothstep(.5,.72,wn.y+(q2.r-.5)*.55+(q.g-.5)*.3);diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.6,.66,.74),sn);roughnessFactor=mix(roughnessFactor,.75,sn);metalnessFactor*=1.-sn;normal=normalize(mix(normal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz,sn*.4));}`)}
+// surface(colour1, colour2, options). Options: photo and photo2 (picture names), keep (0 uses only the light and dark of the photo), n1 n2 (tiles per side), cut and c3 (second layer: where and what colour), streak, step (chip depth), rough rough2 metal, h h2 bump, pat px py, grime, r (repeats per metre), size, side
+export function surface(a,b,o={}){const size=o.size||512,rt=new V.WebGLRenderTarget(size,size,{count:3,depthBuffer:false,generateMipmaps:true,minFilter:V.LinearMipmapLinearFilter});rt.textures.forEach((t,i)=>{t.wrapS=t.wrapT=V.RepeatWrapping;t.repeat.setScalar(o.r||.6);t.anisotropy=8;t.colorSpace=i?V.NoColorSpace:V.SRGBColorSpace});
+ const m=new V.MeshStandardMaterial({map:rt.textures[0],normalMap:rt.textures[1],roughnessMap:rt.textures[2],metalnessMap:rt.textures[2],roughness:1,metalness:1,side:o.side||V.FrontSide});jobs.push(()=>{setBake(a,b,o,size);pass(bm,rt)});if(G.lookReady)jobs.at(-1)();return o.plain?m:dress(m)}
+const flat=(c,o={})=>dress(new V.MeshStandardMaterial({color:c,roughness:.85,...o}));
+const RUST={photo2:'rock',c3:'#6e3a1e',keep2:.75,rough2:.95,h2:.12,step:.02},metal=(a,b,o={})=>surface(a,b,{photo:'green',keep:.25,mix:.9,h:.05,cut:.58,soft:.035,metal:.25,rough:.5,rv:.3,bump:.8,streak:.35,grime:.45,...RUST,...o});
+export const M={
+ rust:surface('#6b3a20','#8a4f2a',{photo:'rock',keep:.8,n1:1,h:.12,cut:.6,c3:'#4a5054',photo2:'plate',rough2:.6,metal:.25,rough:.88,bump:.9,grime:.5}),
+ paint:metal('#3f4d50','#4f5f60'),steel:surface('#3a3c3f','#5b5e61',{photo:'plate',keep:.1,mix:.7,h:.03,metal:.85,rough:.42,rv:.35,cut:.74,...RUST,pat:'scratch',py:.5,bump:.6,grime:.5}),busy:metal('#7a6326','#8f762e',{cut:.52}),
+ wall:surface('#8f8674','#a89d86',{photo:'stain',keep:.8,h:.05,r:.3,size:1024,cut:.72,c3:'#6d6456',photo2:'concrete',step:.05,rough:.93,bump:1.2,grime:.45}),
+ conc:surface('#5f5f5e','#7d7c78',{photo:'concrete',keep:1,mix:1.1,h:.12,r:.35,size:1024,photo2:'stain',cut:.63,soft:.12,c3:'#4b463e',streak:.6,rough:.9,bump:1.1,grime:.5}),
+ floor:surface('#6e6a62','#8a8478',{photo:'tiles',keep:1,h:.03,r:.5,size:1024,rough:.42,rv:.4,photo2:'gravel',cut:.64,soft:.1,c3:'#3b352c',grime:.6}),
+ floorw:surface('#5a412b','#6d5036',{photo:'planks',keep:.9,h:.1,r:.5,rough:.68,grime:.5,size:1024}),wood:surface('#4f3420','#6b4a2e',{photo:'wood',keep:.8,h:.05,rough:.6,r:.8,grime:.4}),
+ plank:surface('#5b4a38','#756049',{photo:'planks',keep:.9,h:.12,r:.7,bump:1.2,grime:.4}),siding:surface('#6a6259','#857b70',{photo:'siding',keep:.9,h:.14,r:.45,bump:1.3,size:1024,grime:.4}),
+ bark:surface('#41372d','#574a3c',{photo:'bark',keep:.7,h:.2,r:.55,bump:1.5,grime:.2}),rock:surface('#5b564f','#7a736a',{photo:'rock',keep:.55,h:.18,r:.4,size:1024,bump:1.6,cut:.66,soft:.1,photo2:'moss',c3:'#3d4128',grime:.4}),
+ snow:surface('#b9c4d0','#d5dde6',{photo:'snow',keep:.8,h:.12,r:.4,rough:.72,bump:1.2,grime:.05}),
+ rubber:surface('#151517','#1f1f21',{photo:'leather',keep:0,n1:3,h:.05,rough:.88,bump:.8,photo2:'gravel',cut:.68,soft:.12,c3:'#3a3128'}),canvas:surface('#544f3b','#6a644b',{photo:'leather',keep:0,n1:2,h:.05,r:1.2,rough:.95,bump:.7,grime:.5}),
+ leather:surface('#3a2618','#4c3322',{photo:'leather',keep:.6,n1:2,h:.06,r:1.2,rough:.62,grime:.4}),
+ red:metal('#7d221a','#942c21',{cut:.6,metal:.15}),yellow:metal('#92701f','#ab8629',{cut:.6,metal:.15}),blue:metal('#27415a','#33526c',{cut:.6,metal:.15}),white:metal('#8f9089','#a5a69e',{cut:.58,metal:.1}),green:metal('#39482f','#47583a',{cut:.6,metal:.15}),
+ brick:surface('#7a4a38','#8c5a45',{photo:'brick',keep:.9,h:.14,r:.45,size:1024,bump:1.4,photo2:'concrete',cut:.72,soft:.1,c3:'#57524b',grime:.5}),brick2:surface('#5f3a2a','#71452f',{photo:'brick2',keep:.9,h:.12,r:.3,size:1024,bump:1.4,grime:.5}),
+ plaster:surface('#94897a','#a89c8a',{photo:'concrete',keep:.6,h:.05,r:.3,size:1024,photo2:'brick',c3:'#75493a',cut:.68,soft:.03,step:.09,h2:.14,rough:.95,bump:1.1,grime:.5}),
+ asphalt:surface('#26272a','#34353a',{pat:'asphalt',r:.4,size:1024,rough:.88,rv:.1,bump:1,grime:.3}),corr:metal('#5d6162','#767a7a',{pat:'corr',px:12,py:.05,r:.55,cut:.54,streak:.85,metal:.5,size:1024}),tread:surface('#4a4d50','#606468',{photo:'plate',keep:.1,pat:'tread',px:14,py:.04,metal:.8,rough:.45,cut:.68,...RUST,r:.9}),
+ dark:flat('#070707',{roughness:.3}),glass:dress(new V.MeshStandardMaterial({color:'#9fb2b6',transparent:true,opacity:.17,roughness:.06,metalness:.5,depthWrite:false})),mesh:new V.MeshStandardMaterial({color:'#5a5e63',transparent:true,opacity:.35,roughness:.5,metalness:.6,side:V.DoubleSide,depthWrite:false}),
+ goods:['#6d2c22','#39525c','#7a6a3a','#4a5a3b','#57504a'].map(c=>flat(c,{roughness:.6})),shell:flat('#b03524',{roughness:.45}),brass:flat('#b08d3e',{metalness:.9,roughness:.3})};
+// the fence mesh: real wires instead of a grey sheet
+{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.lineWidth=5;for(const[a,b]of[['#3a3d40',2],['#9a9fa3',0]]){x.strokeStyle=a;x.lineWidth=b?7:3;for(let i=-4;i<8;i++){x.beginPath();x.moveTo(i*32,0);x.lineTo(i*32+128,128);x.moveTo(i*32+128,0);x.lineTo(i*32,128);x.stroke()}}const t=new V.CanvasTexture(c);t.colorSpace=V.SRGBColorSpace;t.wrapS=t.wrapT=V.RepeatWrapping;t.repeat.setScalar(2.4);t.anisotropy=8;Object.assign(M.mesh,{map:t,alphaTest:.35,transparent:false,depthWrite:true,opacity:1,color:new V.Color('#b8bcc0'),alphaToCoverage:true})}
+// ---- terrain: six ground layers in two array textures ----
+const GL_=[['#8a6e4c','#a5875f',{photo:'sand',keep:.5,h:.1,rough:.95,rv:.1,bump:1.1,grime:.15}],['#4d4031','#655540',{photo:'gravel',keep:.9,h:.16,rough:.93,rv:.15,bump:1.5,grime:.2}],['#4a4a2c','#5c5834',{photo:'moss',keep:.8,h:.2,rough:.95,rv:.1,bump:1.6,photo2:'gravel',cut:.52,soft:.12,c3:'#46382a',h2:.16}],['#c3ccd6','#d6dde5',{photo:'snow',keep:.8,h:.14,rough:.7,rv:.2,bump:1.3,grime:0}],['#2e2f32','#3d3e42',{pat:'asphalt',rough:.86,rv:.1,bump:1.1,grime:.3}],['#7c6650','#92785c',{photo:'cracks',keep:.6,h:.16,rough:.93,rv:.1,bump:1.6,grime:.25}]];
+const arr=s=>{const t=new V.WebGLArrayRenderTarget(1024,1024,GL_.length,{depthBuffer:false,minFilter:V.LinearMipmapLinearFilter,magFilter:V.LinearFilter,generateMipmaps:false});t.texture.wrapS=t.texture.wrapT=V.RepeatWrapping;t.texture.anisotropy=8;t.texture.colorSpace=s;t.texture.format=V.RGBAFormat;return t},tA=arr(V.SRGBColorSpace),tB=arr(V.NoColorSpace);
+const roadTex=()=>{const n=1024,d=new Float32Array(n);const s0=(WD['START']??0)-80,s1=WD.END+80;for(let i=0;i<n;i++)d[i]=WD.roadX(s0+(s1-s0)*i/(n-1));const t=new V.DataTexture(d,n,1,V.RedFormat,V.FloatType);t.needsUpdate=true;return{t,v:new V.Vector3(s0,(n-1)/(s1-s0),n)}};
+export const terrainMat=new V.MeshStandardMaterial({roughness:1});
+terrainMat.onBeforeCompile=s=>{const rt=roadTex();Object.assign(s.uniforms,{tN:U.tN,uWet:U.wet,uT:U.t,tA:{value:tA.texture},tB:{value:tB.texture},tR:{value:rt.t},rR:{value:rt.v},cover:U.cover,coverY:U.coverY,cab:U.cab});
+ s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float trail;varying vec3 vP,vN;varying float vTr;').replace('#include <begin_vertex>','#include <begin_vertex>\nvP=position;vN=normal;vTr=trail;');
+ s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+precision highp sampler2DArray;varying vec3 vP,vN;varying float vTr;uniform sampler2D tN,tR;uniform sampler2DArray tA,tB;uniform vec3 rR;uniform float uWet,uT;float gR;vec3 gN;${COVER}
+float rdX(float s){float x=clamp((s-rR.x)*rR.y,0.,rR.z-1.01);int i=int(x);return mix(texelFetch(tR,ivec2(i,0),0).r,texelFetch(tR,ivec2(i+1,0),0).r,fract(x));}
+float band(float a,float b,float e,float s){return smoothstep(a-e,a+e,s)*(1.-smoothstep(b-e,b+e,s));}`)
+ .replace('#include <map_fragment>',`float s=-vP.z,dist=length(vViewPosition);vec4 n0=texture2D(tN,vP.xz*.011),n1=texture2D(tN,vP.xz*.09),n2=texture2D(tN,vP.xz*.47),n3=texture2D(tN,vP.xz*1.9);
+float f=smoothstep(325.,365.,s+(n0.r-.5)*50.),w=smoothstep(650.,695.,s+(n0.g-.5)*60.)*(1.-smoothstep(985.,1030.,s+(n0.g-.5)*40.)),ct=smoothstep(990.,1030.,s+(n0.r-.5)*30.);f*=1.-ct;
+float ox=vP.x-rdX(s),ax=abs(ox),rd=ax+((n1.r-.5)*1.5+(n2.g-.5)*.5)*(1.-ct),road=1.-smoothstep(3.7,4.4,rd),edge=smoothstep(3.2,4.4,rd)*(1.-smoothstep(4.6,6.5,rd));road=mix(road,1.,ct*(1.-smoothstep(5.,6.,ax)));
+float steep=1.-smoothstep(.78,.93,normalize(vN).y+(n1.g-.5)*.12),rut=exp(-pow((ax-1.05)*2.6,2.));
+float mud=max(band(392.,408.,2.,s),band(556.,570.,2.,s)),ice=band(736.,784.,4.,s);
+// how much of each layer: sand gravel moss snow asphalt cracked
+float W[6];W[0]=(1.-f)*(1.-w)*(1.-ct);W[1]=edge*.8*(1.-w)+vTr*1.5*f+f*smoothstep(.55,.75,n1.g)*.8;W[2]=f*(1.-w)*1.05*(1.-vTr);W[3]=w*(1.1-steep*.9);W[4]=0.;W[5]=steep*1.3+(1.-f)*(1.-w)*smoothstep(.56,.72,n0.b*.6+n1.b*.4)*.95;
+float tar=(1.-f)*(1.-w);W[1]+=ct*(.6+.4*n1.r);W[4]=ct*smoothstep(.45,.6,n1.b)*.9;
+float sandy=smoothstep(.56,.78,n1.g*.7+n1.r*.3+edge*.2)*(1.-ct);
+float Z=1.-road;for(int i=0;i<6;i++)W[i]*=Z;W[4]+=road*tar*(1.-sandy*.85);W[0]+=road*tar*sandy*.8;W[1]+=road*f*(1.-w);W[3]+=road*w*1.1;
+int a=0,b=1;float wa=-1.,wb=-1.;for(int i=0;i<6;i++){if(W[i]>wa){b=a;wb=wa;a=i;wa=W[i];}else if(W[i]>wb){b=i;wb=W[i];}}
+vec2 p=vP.xz*.42;p+=(n1.rg-.5)*.03;vec2 dx=dFdx(vP.xz)*.42,dy=dFdy(vP.xz)*.42;
+vec4 A=textureGrad(tA,vec3(p,float(a)),dx,dy),An=textureGrad(tB,vec3(p,float(a)),dx,dy);
+// further off a second, larger scale hides the repeat
+float far=smoothstep(7.,30.,dist);if(far>.02){vec2 q=vP.zx*.097;A=mix(A,textureGrad(tA,vec3(q,float(a)),dx.yx*.23,dy.yx*.23),far*.65);}
+if(wb>.03){vec4 B=textureGrad(tA,vec3(p,float(b)),dx,dy),Bn=textureGrad(tB,vec3(p,float(b)),dx,dy);float ka=wa+A.a*.7,kb=wb+B.a*.7,t=max(ka,kb)-.16,x=max(ka-t,0.),y=max(kb-t,0.);float k=y/(x+y);A=mix(A,B,k);An=mix(An,Bn,k);}
+vec3 c=A.rgb;float h=A.a;vec2 g=An.xy*2.-1.;gR=An.z;c*=.72+.56*n0.r*.5+.28*n1.r;c=mix(c,c*vec3(1.08,.97,.86),n0.a*.5);
+// wind ripples on open sand and drifted snow, long and soft
+float rk=(1.-road)*(1.-steep)*(W[0]>.4||W[3]>.4?1.:0.)*smoothstep(55.,12.,dist),ra=(vP.x*.5+vP.z*1.2)*mix(4.6,2.1,w)+n0.r*34.+n1.r*8.,rs=sin(ra+.6*sin(ra));g-=normalize(vec2(.5,1.2))*cos(ra+.6*sin(ra))*mix(.2,.14,w)*rk*(1.-ct)*(1.-f*(1.-w));c*=1.+rs*.07*rk;
+// painted lines, tyre ruts, mud, ice
+float ln=(1.-smoothstep(.055,.075,ax))*step(.5,fract(s/6.)),eg=1.-smoothstep(.05,.08,abs(ax-3.35));float worn=smoothstep(.38,.62,n2.g*.5+n3.b*.5+.08);c=mix(c,vec3(.42,.33,.12)*(.6+.6*n3.a),ln*tar*road*worn*(1.-sandy));c=mix(c,vec3(.4,.4,.38)*(.6+.6*n3.a),eg*tar*road*worn*(1.-sandy)*.8);
+c*=1.-rut*road*(.16+.3*f+.22*w);g*=1.-rut*road*.4;c=mix(c,vec3(.045,.03,.018)*(.6+n2.r),mud*road);gR=mix(gR,.35,mud*road);
+c=mix(c,vec3(.1,.17,.22)*(.6+.8*n1.r)+smoothstep(.62,.7,n2.b)*.1,ice*road*.88);gR=mix(gR,.1+.25*n1.b,ice*road);g*=1.-ice*road*.85;
+c=mix(c,vec3(.2,.19,.185)*(.7+.5*n2.r),ct*smoothstep(.4,.75,n1.r+n2.g*.3-.1)*.6);
+// water: everything darkens, low places fill
+float op=dry(vP+vec3(0.,.3,0.))?0.:1.,wet=uWet*(1.-w)*op;float low=smoothstep(.54,.64,n1.a*.55+n0.b*.4+rut*.08*f+mud*.14-h*.1+.02)*smoothstep(.93,.985,normalize(vN).y+road*.06);float pud=low*(road*.95+(1.-road)*.55*f)*(1.-w);pud*=max(wet,mud*.8*road);c*=1.-.42*wet;gR=mix(gR,gR*.5,wet);c=mix(c,c*.3+vec3(.004,.005,.006),pud);gR=mix(gR,.03,pud);g*=1.-pud*.97;
+if(pud>.02){vec2 r1=fract(vP.xz*2.3)-.5,ri=floor(vP.xz*2.3);float t=fract(uT*1.3+hash_(ri)),rr=length(r1-(vec2(hash_(ri+3.),hash_(ri+7.))-.5)*.5);g+=normalize(r1+1e-4)*sin(rr*70.-t*30.)*exp(-abs(rr-t*.4)*18.)*(1.-t)*.35*pud*wet*smoothstep(25.,6.,dist);}
+// snow glitters when a light moves over it
+if(w>.4){vec2 q=floor(vP.xz*90.);float sp=step(.9965,hash_(q))*smoothstep(9.,2.,dist);gR=mix(gR,.12,sp*w);g+=(vec2(hash_(q+1.),hash_(q+2.))-.5)*1.6*sp*w;}
+gN=vec3(g.x,0.,g.y)*(1.-smoothstep(25.,70.,dist)*.7);diffuseColor.rgb=c;`).replace('float gR;','float gR;float hash_(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}').replace('#include <roughnessmap_fragment>','float roughnessFactor=clamp(gR,.03,1.);').replace('#include <normal_fragment_maps>',`{vec3 wn=inverseTransformDirection(normal,viewMatrix);wn=normalize(wn+gN);normal=normalize((viewMatrix*vec4(wn,0.)).xyz);}`)};
+// ---- plants that move in the wind ----
+const sway=(m,k)=>{m.onBeforeCompile=s=>{s.uniforms.uT=U.t;s.uniforms.uW=U.wind;s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nuniform float uT,uW;').replace('#include <begin_vertex>',`#include <begin_vertex>
+#ifdef USE_INSTANCING
+float sp=instanceMatrix[3].x*.7+instanceMatrix[3].z*.4;float a=(sin(uT*1.4+sp)+.5*sin(uT*3.7+sp*2.+position.x*2.)+.25*sin(uT*9.+sp*5.+position.z*3.))*min(uW,3.5)*${k}*position.y;transformed.x+=a;transformed.z+=a*.6;
+#endif`)}; return m};
+const leafTex=(c1,c2,w,h,draw)=>{const c=document.createElement('canvas');c.width=w*2;c.height=h*2;const x=c.getContext('2d');x.scale(2,2);const a=new V.Color(c1),b=new V.Color(c2),q=new V.Color();draw(x,k=>'#'+q.copy(a).lerp(b,k===undefined?R():k*.7+R()*.3).getHexString());const t=new V.CanvasTexture(c);t.colorSpace=V.SRGBColorSpace;t.anisotropy=8;return t};
+// a fir branch: side twigs hung with needles, dark inside and lighter at the tips
+const needles=(x,col)=>{x.lineCap='round';const twig=(x0,y0,a,l,d)=>{const x1=x0+cos(a)*l,y1=y0+sin(a)*l;x.strokeStyle='#241a12';x.lineWidth=2.4-d*.8;x.beginPath();x.moveTo(x0,y0);x.lineTo(x1,y1);x.stroke();const n=floor(l*2.2);for(let i=0;i<n;i++){const u=i/n,px=x0+(x1-x0)*u,py=y0+(y1-y0)*u;for(const q of[-1,1]){const na=a+q*(.75+R()*.5),nl=(5+R()*5)*(1-u*.35);x.strokeStyle=col(u*.6+.2*d);x.lineWidth=.9+R()*.6;x.beginPath();x.moveTo(px,py);x.lineTo(px+cos(na)*nl,py+sin(na)*nl);x.stroke()}}};twig(0,64,0,236,0);for(let i=0;i<15;i++){const u=i/15,l=(1-u)*52+10;for(const q of[-1,1])twig(8+u*215,64,q*(.75-.1*R()),l*(.8+R()*.3),1)}};
+const blades=(x,col)=>{for(let i=0;i<95;i++){const px=14+R()*100,l=30+R()*85,b=(R()-.5)*62;x.fillStyle=col(1-i/95*.0-R()*.6);const w=.9+R()*1.3;x.beginPath();x.moveTo(px-w,128);x.quadraticCurveTo(px-w*.6+b*.25,128-l*.6,px+b,128-l);x.quadraticCurveTo(px+w*.8+b*.25,128-l*.6,px+w,128);x.fill()}};
+const card=(t,k)=>sway(new V.MeshStandardMaterial({map:t,alphaTest:.3,alphaToCoverage:true,side:V.DoubleSide,roughness:.85}),k);
+export const leafMat={green:card(leafTex('#16200f','#3f4f2a',256,128,needles),.0035),snow:card(leafTex('#48555a','#dfe7ee',256,128,needles),.003)},grassMat={green:card(leafTex('#1f2814','#56632f',128,128,blades),.09),dry:card(leafTex('#594a2e','#a08a5a',128,128,blades),.07)};
+// ---- load the photos, bake, let the big pictures go ----
+export const ready=(async()=>{const pics=await Promise.all(PH.map(k=>loadPic(SRC[k]))),data=new Uint8Array(PS*PS*4*PH.length),c=document.createElement('canvas');c.width=c.height=PS;const x=c.getContext('2d',{willReadFrequently:true});x.setTransform(1,0,0,-1,0,PS);const lin=v=>Math.pow(v/255,2.2);
+ pics.forEach((p,i)=>{x.drawImage(p,0,0,PS,PS);const d=x.getImageData(0,0,PS,PS).data;data.set(d,i*d.length);let r=0,g=0,b=0,n=0;for(let j=0;j<d.length;j+=4*97){r+=lin(d[j]);g+=lin(d[j+1]);b+=lin(d[j+2]);n++}mean[i].set(r/n,g/n,b/n)});
+ const P=new V.DataArrayTexture(data,PS,PS,PH.length);P.colorSpace=V.SRGBColorSpace;P.wrapS=P.wrapT=V.RepeatWrapping;P.minFilter=V.LinearMipmapLinearFilter;P.magFilter=V.LinearFilter;P.generateMipmaps=true;P.needsUpdate=true;bu.P.value=P;
+ for(const j of jobs)j();
+ const gl=ren.getContext();GL_.forEach(([a,b,o],i)=>{setBake(a,b,o,1024);bu.wh.value=0;pass(b1,tA,i);bu.wh.value=1;pass(b1,tB,i)});for(const t of[tA,tB]){ren.state.bindTexture(gl.TEXTURE_2D_ARRAY,ren.properties.get(t.texture).__webglTexture);gl.generateMipmap(gl.TEXTURE_2D_ARRAY)}ren.state.unbindTexture();
+ ren.setRenderTarget(null);P.dispose();P.image.data=null;bu.P.value=null;G.lookReady=true})();
