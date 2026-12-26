@@ -120,4 +120,5 @@ export function carNear(x,z,r=1.5){let b=null,bd=r;for(const c of CARS){lo(c.box
 const sv={x:0,z:0,car:null};
 export function pushOutCars(o,r){for(const c of CARS){if(abs(o.x-c.p.x)>4.5||abs(o.z-c.p.z)>4.5||!hitC(c.box,o.x,o.z,r))continue;o.x-=con.nx*con.pen;o.z-=con.nz*con.pen;sv.x=c.v.x+c.w.y*(o.z-c.p.z);sv.z=c.v.z-c.w.y*(o.x-c.p.x);sv.car=c;return sv}return null}
 /** build all four models while loading, so the first chase does not stutter */
-export function warmCars(){for(const k in CAR)for(const g in GANG){carModel(k,g);carModel(k,g,true)}}
+// one model at a time, so the menu never freezes
+export function warmCars(){const a=[];for(const g in GANG)for(const k in CAR)a.push([k,g],[k,g,true]);const go=()=>{const m=a.shift();if(m){carModel(...m);setTimeout(go,40)}};go()}

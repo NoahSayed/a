@@ -18,10 +18,11 @@ vec3 fogMix(vec3 c,vec3 w,vec3 cam,vec3 fcol,float dens){float l=length(w)+1e-4,
 float a0=fogX[0].z-dot(cam.xz,fogX[0].xy),a1=a0-dot(w.xz,fogX[0].xy),so=fogX[0].w*l*(stormIn(a0)+2.*stormIn((a0+a1)*.5)+stormIn(a1))*.25;
 vec3 fc=mix(fcol,fogX[1].rgb,so/(so+od+1e-4));fc+=fogX[2].rgb*pow(max(dot(w/l,fogX[3].xyz),0.),3.);return mix(fc,c,exp(-od-so));}`;
 // how lamps throw light. Flashlights: small hot centre, wide dim spill, faint ring. Lamps with penumbra 1 are headlights:
+// (people and things in the beam get less than the road, or they would burn out white)
 // a low flat-topped beam, brightest just under the edge so the far road is lit and the near road is not burnt out
 {const c=V.ShaderChunk.lights_pars_begin,a='float spotAttenuation = getSpotAttenuation( spotLight.coneCos, spotLight.penumbraCos, angleCos );';if(!c.includes(a))throw Error('light chunk changed');V.ShaderChunk.lights_pars_begin=c.replace(a,`float spotAttenuation = 0.;
 if(angleCos>spotLight.coneCos){if(spotLight.penumbraCos>.99999){vec3 up=viewMatrix[1].xyz,ax=-spotLight.direction,dd=-light.direction,sd=normalize(cross(ax,up));float h=dot(dd,up)-dot(ax,up),x=dot(dd,sd),b=max(0.,-h);
-spotAttenuation=((1.-smoothstep(-.012,.03,h))*(.94/(1.+b*b*190.)+.06*exp(-b*3.))*(1.+.35*exp(-pow((abs(x)-.13)*13.,2.)))+.035)*exp(-x*x*4.2)*smoothstep(spotLight.coneCos,mix(spotLight.coneCos,1.,.4),angleCos);
+spotAttenuation=((1.-smoothstep(-.012,.03,h))*(.94/(1.+b*b*190.)+.06*exp(-b*3.))*(1.+.35*exp(-pow((abs(x)-.13)*13.,2.)))+.035)*exp(-x*x*4.2)*smoothstep(spotLight.coneCos,mix(spotLight.coneCos,1.,.4),angleCos)*mix(.22,1.,smoothstep(.45,1.,dot(lVector,up)));
 }else{float r=sqrt(max(0.,(1.-angleCos)/(1.-spotLight.coneCos)));spotAttenuation=exp(-r*r*8.)+.17*(1.-smoothstep(.62,1.,r))+.045*exp(-pow((r-.6)*13.,2.));}}`)}
 V.ShaderChunk.fog_pars_vertex='#ifdef USE_FOG\nvarying vec3 vFogV;\n#endif';V.ShaderChunk.fog_vertex='#ifdef USE_FOG\nvFogV=mvPosition.xyz;\n#endif';
 V.ShaderChunk.fog_pars_fragment=`#ifdef USE_FOG\nuniform vec3 fogColor;varying vec3 vFogV;uniform float fogDensity;\n${FOGFN}\n#endif`;
