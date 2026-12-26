@@ -3,8 +3,8 @@ import {V,G,sin,cos,hypot,min,max,abs,PI,floor,clamp,lerp,smooth,fbm,vn,rng,rnd,
 import {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUtils.js';
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {M,terrainMat,leafMat,grassMat} from './look.js';
-import {buildPlaces,X,XC,small,car as wreckCar,At} from './places.js';
-export {GARAGES,CAMPS,INTER,cull,setFog,stationSign,tube as stationTube} from './places.js';
+import {buildPlaces,finale,X,XC,small,car as wreckCar,At} from './places.js';
+export {hold,GARAGES,CAMPS,INTER,cull,setFog,stationSign,tube as stationTube} from './places.js';
 const R=rng(11);
 export const START=-420,END=1660,LOG_S=482,GATE_S=905,CHECK=[-400,345,668,1040];
 const rx0=s=>s<0?smooth(95,170,-s)*(1-smooth(330,380,-s))*(13*sin(s*.0165)+5*sin(s*.037)):smooth(20,90,s)*(16*sin(s*.0125)+7*sin(s*.031));
@@ -64,7 +64,7 @@ export const root=new V.Group();
 export function buildWorld(){
  for(let j0=0;j0<NZ-1;j0+=20){const n=min(20,NZ-1-j0),P=[],N=[],Tr=[],I=[];const v=new V.Vector3();for(let j=0;j<=n;j++)for(let i=0;i<NX;i++){const x=X0+i*C,z=Z0-(j0+j)*C;P.push(x,H[(j0+j)*NX+i],z);normal(x,z,v);N.push(v.x,v.y,v.z);Tr.push(1-smooth(.6,3,trailD(x,-z)))}for(let j=0;j<n;j++)for(let i=0;i<NX-1;i++){const a=j*NX+i;I.push(a,a+1,a+NX,a+1,a+NX+1,a+NX)}
   const g=new V.BufferGeometry();g.setAttribute('position',new V.Float32BufferAttribute(P,3));g.setAttribute('normal',new V.Float32BufferAttribute(N,3));g.setAttribute('trail',new V.Float32BufferAttribute(Tr,1));g.setIndex(I);const m=new V.Mesh(g,terrainMat);m.receiveShadow=true;m.matrixAutoUpdate=false;root.add(m);XC.push({g:m,s0:-Z0+j0*C,s1:-Z0+(j0+n)*C})}
- plants();buildPlaces();forest();snow();wrecks();
+ plants();buildPlaces();forest();snow();wrecks();finale();
  // the rain and snow shader shelters the first three: station, cabin, guard house
  const st=BLD.findIndex(b=>b.id==='stn');BLD.unshift(...BLD.splice(st,1));for(const[i,id]of[[1,'cab'],[2,'chk']]){const j=BLD.findIndex(b=>b.id===id);BLD.splice(i,0,...BLD.splice(j,1))}}
 const clear=(x,s,r)=>abs(x-roadX(s))>r&&trailD(x,s)>2.6&&!PADS.some(p=>abs(x-p.x)<p.rx+2&&abs(s-p.s)<p.rs+2);
