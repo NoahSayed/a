@@ -221,6 +221,8 @@ export function lift(o,p){o.by=p;o.on=null;wakeNear(o)}
 /** keep a carried thing in somebody's hands */
 export function carry(o,x,y,z,yaw){o.p.set(x,y,z);dq.setFromAxisAngle(UP,yaw);o.q.slerp(o.K.k==='plank'||o.K.k==='pallet'?dq:o.K.k==='tyre'?dq.multiply(qT):dq,.35);axes(o);o.pp.copy(o.p);o.pq.copy(o.q);o.v.set(0,0,0);o.w.set(0,0,0);reb(o)}
 const qT=new V.Quaternion().setFromAxisAngle(v3(1,0,0),1.25);
+/** held exactly here, turned like the truck it rides in */
+export function pin(o,p,_,q){o.p.copy(p);o.q.copy(q);axes(o);o.pp.copy(o.p);o.pq.copy(o.q);o.v.set(0,0,0);o.w.set(0,0,0);reb(o)}
 export function letGo(o,p,vx,vy,vz,thrown){o.by=null;o.thr=thrown?p:null;o.tt=0;o.hitN=0;o.v.set(vx,vy,vz);o.w.set((rnd()-.5)*3+vz*.5*thrown,(rnd()-.5)*3,(rnd()-.5)*3-vx*.5*thrown);wake(o);
  // never leave it inside something
  for(let i=0;i<6;i++){let hit=false;axes(o);near(o.p.z-1.5,o.p.z+1.5,c=>{const s=fixed(c,o);if(sat(o,s)){hit=true;o.p.addScaledVector(bn,bp+.01)}});for(const b of LOOSE)if(b!==o&&!b.off&&!b.by&&abs(b.p.z-o.p.z)<2&&sat(o,b)){hit=true;o.p.y+=min(.3,bp+.02)}const g=floorY(o.p.x,o.p.z)+ext(o).y;if(o.p.y<g){o.p.y=g+.005;hit=true}if(!hit)break}o.pp.copy(o.p);reb(o)}

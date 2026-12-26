@@ -1,0 +1,28 @@
+// What is really in the back of the truck: 8 places for fuel cans and loose things. Nothing here is painted on.
+import {V,G,sin,cos,hypot,abs,min,PI} from './core.js';
+import {TR} from './truck.js';import {S} from './sound.js';
+import {KIND,LOOSE,addLoose,pin,lift} from './objects.js';
+import {addItem,items,canMesh} from './players.js';
+export const CAN=20,DECK=1.02;
+export const SLOT=[];for(const z of[4.12,4.86])for(const x of[-.78,-.26,.26,.78])SLOT.push([x,z]);
+export const cargo=TR.cargo=Array(8).fill(null);
+const HOLD={truck:true},v=new V.Vector3(),w=new V.Vector3(),q=new V.Quaternion(),up=new V.Vector3(0,1,0),mesh=[];
+/** small enough for one place in the truck */
+export const fits=o=>o.k==='can'||!!o.ob&&(o.ob.K.r||Math.max(o.ob.K.s[0],o.ob.K.s[2]))<=.37;
+export const full=()=>cargo.every(Boolean);
+export const litres=()=>cargo.reduce((n,c)=>n+(c?.k==='can'?c.L:0),0);
+/** take petrol out of the cans in the truck, for trades. Gives back how much there was */
+export function drain(n){let g=0;for(const c of cargo)if(c?.k==='can'){const a=min(c.L,n-g);c.L-=a;g+=a}return g}
+const local=p=>TR.toLocal(v.set(p.x,p.y??0,p.z),v);
+export const atBed=p=>{const l=local(p);return abs(TR.spd)<2.5&&abs(l.x)<2.3&&l.z>2.7&&l.z<6.8};
+/** the place the player looks at: an empty one, or one with something in it */
+export function look(p,empty,lim){let b=-1,ba=lim;const c=p.cam.position,f=p.cam.getWorldDirection(w).clone();for(let i=0;i<8;i++){if(!cargo[i]!==empty)continue;TR.toWorld(v.set(SLOT[i][0],DECK+.2,SLOT[i][1]),v).sub(c);const d=v.length();if(d>2.6)continue;const a=v.angleTo(f)+d*.05;if(a<ba){ba=a;b=i}}return b}
+export function putIn(i,o){if(o.k==='can'){o.by=null;o.gone=true;o.g.visible=false;cargo[i]={k:'can',L:o.L||0}}else{const b=o.ob;b.by=HOLD;cargo[i]={k:'ob',o:b.k,ob:b}}S.thud(TR.p.x,TR.p.z,.7)}
+/** out of the truck and into the hands: gives back the thing to carry */
+export function takeOut(i,p){const c=cargo[i];cargo[i]=null;S.thud(TR.p.x,TR.p.z,.4);if(c.k==='can'){const it=items.find(o=>o.k==='can'&&o.gone&&o.temp&&!o.by)||addItem('can',p.x,p.z,{temp:true});it.gone=false;it.L=c.L;it.by=p;it.g.visible=false;return it}live(c);lift(c.ob,p);return{ob:c.ob}}
+function live(c){if(!c.ob||LOOSE[c.ob.id]!==c.ob){if(!KIND[c.o])return false;c.ob=addLoose(c.o,TR.p.x,TR.p.y,TR.p.z);c.ob.by=HOLD}return true}
+export const nameOf=c=>c.k==='can'?'the fuel can. '+(c.L<.5?'Empty':Math.round(c.L)+' of '+CAN+' L'):KIND[c.o].n;
+export const kept=()=>cargo.map(c=>c&&(c.k==='can'?{k:'can',L:Math.round(c.L*10)/10}:{k:'ob',o:c.o}));
+export function restore(a){a??=[{k:'can',L:12},{k:'can',L:0}];for(let i=0;i<8;i++){const c=a[i];cargo[i]=c&&(c.k==='can'||KIND[c.o])?{...c}:null}}
+/** draw: everything rides with the truck */
+export function poseCargo(){for(let i=0;i<8;i++){const c=cargo[i],[x,z]=SLOT[i];if(c?.k==='can'&&!mesh[i]){const g=mesh[i]=canMesh();g.position.set(x,DECK+.215,z);g.rotation.y=[.06,-.05,.03,-.08,-.04,.07,-.03,.05][i];TR.g.add(g)}if(mesh[i])mesh[i].visible=c?.k==='can';if(c?.k==='ob'&&live(c)){const K=c.ob.K,h=K.r?K.h:K.s[1];TR.toWorld(v.set(x,DECK+h,z),v);pin(c.ob,v,w.set(0,0,0),q.copy(TR.q))}}}

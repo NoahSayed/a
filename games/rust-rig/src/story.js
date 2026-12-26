@@ -4,16 +4,16 @@ import {V,G,T,sin,cos,atan2,hypot,min,max,abs,PI,floor,clamp,lerp,smooth,wrap,rn
 import {ground,los,inside,roadX,roadY,LOG_S,GATE_S,END,CHECK,STN,CAB,CHK,gate,genLamp,LAMPS,log,restore,stationSign} from './world.js';
 import {strike,burst,puff} from './look.js';import {TR,W,resetTruck,SEATS} from './truck.js';import {S} from './sound.js';import {rumble} from './input.js';
 import * as World from './world.js';import {bag,save as saveKit,resetUse,note} from './gear.js';import {CARS,resetCars} from './cars.js';import {RA,clearRaiders,stageRaiders,raidCars} from './raiders.js';
-import {P,ID4,live,items,resetPlayer,seatFree,startGrab,hurt} from './players.js';import {regrow} from './breaks.js';import {M,spawn,stageM,clearM,noise,watched} from './monsters.js';
+import {litres} from './cargo.js';import {P,ID4,live,items,resetPlayer,seatFree,startGrab,hurt} from './players.js';import {regrow} from './breaks.js';import {M,spawn,stageM,clearM,noise,watched} from './monsters.js';
 const v=new V.Vector3();export const NAMES=['Desert','Forest','Snow','City'],LAST=CHECK.length-1;
 export function loadStage(k,fresh){resetChase();const s=CHECK[k];if(fresh)Object.assign(G,{t:0,shots:0,kills:0,rkills:0,cans:0});const fuel=fresh?[World.START!==undefined?44:17,60,58,60][k]:max(TR.fuel,45);clearM();clearRaiders();resetCars();G.fires.length=0;Object.assign(G,{stage:k,heat:0,spawnT:26,shake:0,horn:0,gcd:0,second:false,bolt:9,cue:{},over:0,raidT:70+rnd()*50,deal0:null,brute:false,gen:0,power:false,gateK:0,fuse:k>1,logDone:k>1,calm0:8});
  resetTruck(s+6,{fuel,fuse:k>1});gate.g.position.x=gate.x;gate.c.off=false;if(k>2){G.power=true;G.gateK=1;gate.c.off=true;gate.g.position.x=gate.x-9.6}for(const l of genLamp)l.on=k>2;for(const l of LAMPS)if(l.trail!==undefined)l.on=true;restore(s);regrow();
- for(const i of items){if(i.temp){i.gone=true;i.g.visible=false;continue}if(i.s>s-40){i.gone=false;i.by=null;i.x=i.home.x;i.z=i.home.z;i.y=i.home.y;i.g.visible=true}}
+ for(const i of items){if(i.temp){i.gone=true;i.g.visible=false;continue}if(i.s>s-40){i.gone=false;i.by=null;i.x=i.home.x;i.z=i.home.z;i.y=i.home.y;i.g.visible=true;i.vy=undefined;if(i.L0!==undefined)i.L=i.L0}}
  let n=0;for(const p of P)if(p.on)resetPlayer(p,n++);stageM(s-10,END+50);stageRaiders(s-10);resetUse(s);
  say(['The convoy leaves from the city bridge at dawn. Drive north','The forest road. Use your scanner to see what is near','The mountain pass. Snow and ice ahead','The city. Raiders hold the bridge'][k],6);G.cue.start=G.t}
 export const say=G.say=(t,k=5)=>{G.msg=t;G.msgT=k};
 export function objective(){const s=-TR.p.z;if(RA.deal)return RA.deal.t>0?'Raiders want '+RA.deal.want.n+(RA.deal.want.k==='petrol'?' L of petrol':' '+RA.deal.want.k)+'. Pay, refuse, or drive through them':'The raiders are losing patience';
- if(TR.fuel<=0)return bag.petrol>=1?'The tank is empty. Pour petrol in on the left side of the truck':'The tank is empty. Look for petrol in cans, pumps and wrecks';
+ if(TR.fuel<=0)return litres()>=1?'The tank is empty. Take a can from the back and pour it in on the left side':'The tank is empty. Look for petrol in cans, pumps and wrecks';
  if(s>CHECK[2]&&s<GATE_S+30&&(G.gateK>=1||G.power))return G.gateK>=1?'The gate is open. Drive through':'The gate is opening. Get back in the truck';
  if(s>112&&s<215&&TR.fuel<26)return'Fill the tank at the petrol station';
  if(CHECK[3]&&s>=CHECK[3]-40)return s>END-170?'Cross the bridge':'Drive through the city to the bridge';
