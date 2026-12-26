@@ -33,8 +33,11 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
   - every light and every weather in all four places; menus, bag, map, garage, pause, end screen
   - 2, 3 and 4 player split screen; being grabbed, down, dragged, healed
   - also force invalid pixels and other things only a real graphics card shows
-- [ ] Hunting runners can stand right inside a player on foot (head at the eye): push them apart
-- [ ] FIRST after the reset: make the city fairer for four players (test trip: three of four down within 40 s around s=1240)
+  - Done 26 Dec, all pictured before and after: torch white-out, road edge, blue guns, gun smoke, own legs when looking down, kick, view from raider cars, knocked-down view, white-burnt monsters, big prompts, text size per window, map button, insides of all 21 buildings, cactus, snow trees, rings in the snow, orb in the windscreen
+  - Still to look at: weathers again, climbing, carrying, throwing, garage menu, end screen, dragged and healed, raiders up close
+- [x] Hunting runners can stand right inside a player on foot (head at the eye): push them apart
+- [x] City fairer for four players: 40% less damage while a friend is down; three test trips, at most one down
+- [x] Real photos on walls, floors, bricks, boards, stone and iron (`SHOTS` in `places.js`, CC0). More need the hosts acg-download.struffelproductions.com and dl.polyhaven.org allowed
 - [ ] E. Join all four, simulated trips for 1 to 4 players, fix, tune difficulty
 - [ ] F. Lighting pass over the whole trip: readable nights, warm and cold light, shadows, light shafts, speed on a normal PC
 - [x] G. First big update is on the game link (city, cars, raiders, guns, map, lights). Update it again after the next round

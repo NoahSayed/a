@@ -70,3 +70,4 @@ Newest first inside each part. If two lines disagree, the newer one wins.
 - Slid, then sat in the truck looking at the inside of a head with goggles: "I slide, now I'm out of character, wtf, fix this".
 - Use better materials: asked to look at https://www.fab.com/category/material (check each licence, the game may be sold later).
 - Keep going after the reset until 80%, and keep testing: "I see so many issues bro, so many". Test by looking at the game the way a player sees it, not only by checking for errors.
+- 26 Dec: "keep going after the reset and fix everything bro okay".
