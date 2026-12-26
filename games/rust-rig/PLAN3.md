@@ -25,7 +25,7 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
 - [x] D. Guns and items models, explosions and breaking, sounds (nobody has listened to the sounds yet)
 - [ ] E. Join all four, simulated trips for 1 to 4 players, fix, tune difficulty
 - [ ] F. Lighting pass over the whole trip: readable nights, warm and cold light, shadows, light shafts, speed on a normal PC
-- [ ] G. Build `index.html`, update the game link, tell the owner what to try
+- [x] G. First big update is on the game link (city, cars, raiders, guns, map, lights). Update it again after the next round
 - [ ] H. Raids and roadblocks tuned in the real world, more scares, sound pass, real controller feedback
 - [ ] I. Monsters and mutants with more depth. What to learn from, and what we make of it (own designs, own names):
   - Mad Max: raider crews with a look per gang, spiked and welded cars, harpoons and boarding, war drums and flares, sandstorm chases
@@ -41,3 +41,4 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
 - [ ] M. Fixing cars, not only the truck
 - [ ] N. Guns again: many more parts and shape, moving parts, visible upgrades (`RAIDERS_AND_CARS.md`)
 - [ ] O. Three raider gangs with their own people and cars, bosses, better road fights (`RAIDERS_AND_CARS.md`)
+- [ ] P. Speed: four players in the city is 1,056 draw calls and 4.6 million triangles. Aim for half (shadow passes, far versions, tighter hiding by distance)

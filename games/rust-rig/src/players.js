@@ -39,7 +39,7 @@ export function resetPlayer(p,seat){Object.assign(p,{mode:'seat',seat,x:0,y:0,z:
 export const seatFree=()=>[0,1,2,3].find(i=>!seatP(i));
 const eyeW=(i,o)=>TR.toWorld(o.set(...SEATS[i].eye),o);
 // ---- damage ----
-export function hurt(p,n,rad=0){if(!p.on||p.mode==='dead'||p.mode==='down')return;p.menu=null;p.hl=null;if(P.filter(q=>q.on).length<2)n*=G.stage?.62:.45;p.hp-=n;p.rads=min(100,p.rads+rad);p.ht=0;p.kick=max(p.kick,.35);rumble(p,260,.9);S.thud(p.x,p.z,.9);if(p.hp<=0){p.hp=0;goDown(p)}}
+export function hurt(p,n,rad=0){if(!p.on||p.mode==='dead'||p.mode==='down')return;p.menu=null;p.hl=null;if(P.filter(q=>q.on).length<2)n*=G.stage?.62:.45;else if(!G.stage)n*=.72;p.hp-=n;p.rads=min(100,p.rads+rad);p.ht=0;p.kick=max(p.kick,.35);rumble(p,260,.9);S.thud(p.x,p.z,.9);if(p.hp<=0){p.hp=0;goDown(p)}}
 function goDown(p){leaveCar(p);dropCarry(p);if(p.gr)endGrab(p,true);if(p.mode!=='rag')knock(p,0,0,0,9);p.mode='down';p.bleed=T.bleed;G.onDown?.(p)}
 export function knock(p,vx,vy,vz,t=1.3){if(p.mode==='dead')return;leaveCar(p);dropCarry(p);const s=p.mode==='seat'||p.mode==='grab'&&p.seat>=0;if(s){const w=TR.toWorld(v1.set(SEATS[p.seat].out[0],1.1,SEATS[p.seat].out[1]),v1);p.x=w.x;p.z=w.z;for(const q of p.body.p)q.add(v2.set(w.x-p.body.p[0].x,0,w.z-p.body.p[0].z))}p.seat=-1;p.body.ragStart(vx,vy,vz);if(p.mode!=='down')p.mode='rag';p.rt=t;rumble(p,350,1)}
 export function dropCarry(p){const c=p.carry;if(!c)return;p.carry=null;if(c.hook){winchStow();return}c.by=null;const x=p.x-sin(p.yaw)*.7,z=p.z-cos(p.yaw)*.7;if(c.p){c.p.set(x,ground(x,z)+.5,z);if(c.g)c.g.visible=true}else{c.x=x;c.z=z;c.y=ground(x,z)+.22;c.vy=0}S.thud(p.x,p.z,.5)}
@@ -112,7 +112,7 @@ function swap(p){for(let k=1;k<4;k++){const i=(p.seat+k)%4;if(seatP(i))continue;
 // raiders at a roadblock ask for something first
 function dealHere(p,hit){const q=RA.deal;if(!q)return false;p.ms='{use}: pay '+words(q.want.k,q.want.n)+'. {light}: refuse';if(hit('use')&&!p.lock){p.lock=true;if((bag[q.want.k]||0)>=q.want.n||q.want.k==='petrol'&&TR.fuel>q.want.n+8){if((bag[q.want.k]||0)>=q.want.n)bag[q.want.k]-=q.want.n;else TR.fuel-=q.want.n;RA.pay?.();note(p,'Paid')}else note(p,'You do not have that')}else if(hit('light')){RA.refuse?.();G.say?.('You said no',2)}return true}
 // ---- one step for one person ----
-export function stepPlayer(p,d,act){if(!p.on)return;const q=p.q;p.cd-=d;p.ht+=d;p.safe-=d;p.shove-=d;p.gcd-=d;p.kick=max(0,p.kick-d*3.2);p.sc=max(0,p.sc-d*.9);p.show=0;p.ms='';p.calm-=d;if(p.bite)p.bite=min(1,p.bite+d/260);if(p.rads>70&&p.mode!=='dead'&&p.mode!=='down'&&p.hp>12)p.hp-=1.1*d;p.rads=max(0,p.rads-.12*d);p.lookT+=d;p.sw=max(0,(p.sw||0)-d);p.swg=max(0,(p.swg||0)-d);if(!q.use&&!q.fire)p.lock=false;const hit=k=>q[k]&&!p.pr[k];
+export function stepPlayer(p,d,act){if(!p.on)return;const q=p.q;p.cd-=d;p.ht+=d;p.safe-=d;p.shove-=d;p.gcd-=d;p.kick=max(0,p.kick-d*3.2);p.sc=max(0,p.sc-d*.9);p.show=0;p.ms='';p.calm-=d;if(p.ht>9&&p.hp<55&&p.hp>0&&p.mode!=='dead'&&p.mode!=='down'&&!p.gr)p.hp=min(55,p.hp+1.6*d);if(p.bite)p.bite=min(1,p.bite+d/260);if(p.rads>70&&p.mode!=='dead'&&p.mode!=='down'&&p.hp>12)p.hp-=1.1*d;p.rads=max(0,p.rads-.12*d);p.lookT+=d;p.sw=max(0,(p.sw||0)-d);p.swg=max(0,(p.swg||0)-d);if(!q.use&&!q.fire)p.lock=false;const hit=k=>q[k]&&!p.pr[k];
  if(p.mode==='dead'){p.x=TR.p.x;p.z=TR.p.z;p.ms='You are gone. You come back at the next stop';fin(p);return}
  if(p.rel>0){p.rel-=d;if(p.rel<=0){const g=curGun(p),w=WPN[g.id];if(w.a){const a=min(magOf(g)-g.n,floor(bag[w.a]));g.n+=a;bag[w.a]-=a}S.noise(.08,1800,.3,0,'bandpass')}}
  stepHeal(p,d);
