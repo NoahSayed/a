@@ -29,9 +29,9 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
 - [ ] Better materials for road, sand, cloth, metal: owner pointed at Fab; licence must allow use inside a game that is sold. Owner allowed fab.com, ambientcg.com and polyhaven.com on 26 Dec; the last two are CC0. Shrink to 512 or 1024 and keep the one-file size sane
 - [ ] W. OWNER'S NEW LIST (26 Dec evening), first of all:
   - [x] W1. Aiming: hold to look down the sights of every gun, sights in the middle of the view, less spread, slower walk, small zoom
-  - [ ] W2. Cans are real: each can holds its own litres; carry, pour, siphon into it, stow it in the truck, see it on the rack, take it out. No painted-on cans
-  - [ ] W3. Other things (loot, wheels, bottles, junk) can be stowed in the truck and taken out, and stay where they are left, saved with the trip
-  - [ ] W4. Pick up, drop, throw: same simple buttons on a controller and keys, with a clear prompt and a throw arc
+  - [x] W2. Cans are real: each can holds its own litres; carry, pour, siphon into it, stow it in the truck, see it on the rack, take it out. No painted-on cans
+  - [x] W3. Other things (loot, wheels, bottles, junk) can be stowed in the truck and taken out, and stay where they are left, saved with the trip
+  - [ ] W4. (arc and same buttons done; left: test with a real controller) Pick up, drop, throw: same simple buttons on a controller and keys, with a clear prompt and a throw arc
   - [ ] W5. Words: go through every menu and prompt
   - [ ] W6. Driving: weight, steering, camera, sound, rumble; test on a pad mapping
   - [ ] W7. AI: monsters and raiders flank, take cover, use height, search where they last saw you
