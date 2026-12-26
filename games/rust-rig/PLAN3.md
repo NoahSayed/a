@@ -27,7 +27,7 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
 - [ ] F. Lighting pass over the whole trip: readable nights, warm and cold light, shadows, light shafts, speed on a normal PC
 - [x] G. First big update is on the game link (city, cars, raiders, guns, map, lights). Update it again after the next round
 - [ ] H. Raids and roadblocks tuned in the real world, more scares, sound pass, real controller feedback
-- [ ] I. Monsters and mutants with more depth. What to learn from, and what we make of it (own designs, own names):
+- [x] I. Old four infected rebuilt, six new mutants (Lantern, Caller, Roofer, Hauler, Strays, Digger), hunts with warning signs (`monsters.js`, `mutants.js`)
   - Mad Max: raider crews with a look per gang, spiked and welded cars, harpoons and boarding, war drums and flares, sandstorm chases
   - Dying Light: night is far more dangerous than dusk, fast climbers that chase over roofs, one that screams and calls others, safe lit places, noise draws them
   - Phasmophobia: hunts with warning signs (lights flicker, breath, meter), clues that tell you what is near, long quiet stretches, lights and doors that act on their own

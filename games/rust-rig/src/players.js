@@ -218,7 +218,7 @@ function assist(p,q,d,yaw,turn){if(p.carry||p.src==='km')return;let a0=T.assist,
 function fin(p){for(const k in p.q)p.pr[k]=p.q[k]}
 // ---- meter reading: only what is really there ----
 const i0=p=>p.i;
-const STR={runner:.8,crawler:.66,watcher:1,brute:1.15};
+const STR={runner:.8,crawler:.66,watcher:1,brute:1.15,lantern:1.5,caller:.7,roofer:.85,hauler:1.1,stray:.5,digger:.75};
 export function stepMeter(p,d){let r=.03;const yaw=p.wyaw,fx=-sin(yaw),fz=-cos(yaw);for(const m of G.M){if(m.s==='off'||m.s==='dead')continue;const dx=m.x-p.x,dz=m.z-p.z,e=hypot(dx,dz);if(e>48)continue;const c=max(0,(dx*fx+dz*fz)/max(e,.5));r=max(r,STR[m.t]*(.32+.68*c*c)/(1+(e/11)**2))}for(const h of HOT){const e=hypot(h.x-p.x,h.z-p.z);if(e<h.r*2.2){const k=1-smooth(h.r*.4,h.r*2.2,e);r=max(r,k*.62);if(e<h.r&&p.mode==='foot')p.rads=min(100,p.rads+1.6*d)}}
  p.geig=lerp(p.geig,clamp(r+(rnd()-.5)*.05,0,1),ease(5,d));p.clk-=d;if(p.clk<=0){p.clk=(-Math.log(rnd()+.001))/(1.2+p.geig*p.geig*42);S.click(p.scan?1:inCab(p)?p.seat===1?.5:.25:.22)}}
 // ---- cameras, bodies, first-person hands ----
