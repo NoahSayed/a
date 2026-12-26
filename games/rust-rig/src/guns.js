@@ -351,12 +351,61 @@ const GUNS={
   for(const y of[.046,-.052])b.lat('r',BLACK,[[y-.014,.0385],[y-.013,.0415],[y+.013,.0415],[y+.014,.0385]],0,0,{rx:PI/2,open:1,n:b.hi?20:9});b.rb('b','#b3271b',0,-.006,.049,.054,.066,.028,.005);b.rb('r',BLACK,-.006,-.02,.0635,.034,.018,.003,.001);b.mark(1,GREENLIT,-.006,-.02,.0655,.022,.018,4);b.box('x','#ff2a10',.014,.012,.0645,.009,.009,.005);b.cy('m',BRIGHT,-.012,.012,.066,.005,.005,.01,8,PI/2);
   for(const[c,x]of[[YEL,-.021],[ '#2f86c8',.019],[RED,.006]])b.rod('r',c,[[x,.024,.05],[x*1.2,.05,.056],[x*1.4,.074,.05],[x*1.1,.094,.046],[x*.6,.12,.03],[x*.3,.132,.008]],.0026);for(let i=0;i<(b.hi?18:0);i++){const a=i*PI/9;b.sph('m',i%3?BRIGHT:RUST,cos(a)*.0425,-.076,sin(a)*.0425,.0042)}b.wrap(TAPE,0,0,-.052,-.03,.0435,1,1,'c',{rx:PI/2,tail:0});b.wrap(TAPE,0,0,.03,.05,.0435,1,1,'c',{rx:PI/2,tail:0});
   cord(b,CLOTH,[[0,.13,0],[.006,.15,.004],[.026,.162,.004],[.044,.15,.0],[.058,.148,-.002]],.0036);b.sph('x','#ffb030',.062,.149,-.002,.008);b.mark(8,WHITE,-.0385,.0,.0,.04,.06);return[[0,.17,0],[0,0,0],null]}};
+Object.assign(GUNS,{
+ // Whisper: a crossbow bent from a leaf spring, wound back with a door handle
+ crossbow(b){const{dmg,rel}=b.L,U=.052;
+  b.pro('w',WOOD,[[-.07,-.108,.014],[-.022,-.11,.016],[.012,-.034,.02],[.06,-.006,.02],[.36,.004,.02],[.392,.014,.008],[.392,.044,.004],[-.03,.044,.01],[-.1,.03,.04],[-.27,.036,.014],[-.29,.02,.01],[-.286,-.082,.012],[-.262,-.09,.016],[-.15,-.03,.05],[-.09,-.02,.02]],.044,.015,{dep:.017,seg:3,holes:[]});b.pro('r',BLACK,[[-.286,-.088,.008],[-.304,-.08,.01],[-.308,.02,.012],[-.286,.034,.006]],.046,.006,{seg:2});b.wrap(CLOTH,0,-.004,-.13,-.085,.027,3,1.2);
+  b.pro('m',DARK,[[.0,.042],[.4,.042],[.4,.05,.003],[.0,.05,.003]],.034,.0025);for(const s of[-1,1])b.pro('m',STEEL,[[.03,.049],[.392,.049],[.388,.055,.002],[.03,.055,.002]],.0075,.001,{x:s*.0085});
+  b.pro('m',STEEL,[[-.036,.04],[.05,.04],[.05,.066,.006],[.03,.076,.008],[-.03,.076,.008]],.04,.005,{seg:2});b.pin('m',BRIGHT,0,.058,-.03,.005,.05);b.pin('m',BRASS,0,.05,.015,.004,.05);
+  // the spring: three leaves, bolted through a clamp
+  for(const[k,L]of[[0,.34],[1,.23],[2,.13]])for(const s of[-1,1])b.rod('m',k?STEEL:RUST,Array.from({length:7},(_,i)=>{const t=i/6;return[s*L*t,.03-k*.009,-(.378-.1*t*t*(L/.34)-k*.002)]}),0,{flat:1,sec:[[-.004,-.0135],[.004,-.0135],[.004,.0135],[-.004,.0135]].map(([x,y])=>[x,y])});
+  b.pro('m',DARK,[[.35,-.004,.006],[.4,-.004,.006],[.41,.04,.006],[.35,.044,.004]],.062,.006);for(const s of[-1,1])for(const f of[.362,.392])b.bolt(.031,.02,-f,.006,s);for(const s of[-1,1])b.wrap('#3a2a1c',s*.33,.03,.276,.296,.013,2,1.4);
+  b.ring('m',DARK,0,.018,-.44,.04,.0055,PI/2,0,0,PI*2,16);b.rb('m',DARK,0,.018,-.405,.03,.014,.024,.003);
+  // winder: a window crank on the side
+  b.cy('m',STEEL,.03,.02,.02,.022,.022,.02,b.hi?16:8,0,0,PI/2);b.rod('m',BRIGHT,[[.04,.02,.02],[.05,.02,.02],[.055,-.02,.04],[.056,-.046,.052]],.006);b.sph('r',BLACK,.066,-.048,.053,.013,1.4,1,1);for(const s of[-1,1])b.rod('o',TAPE,[[s*.018,.056,.02],[s*.016,.058,-.04]],.002,{raw:1});
+  guard(b,[[.066,-.002],[.066,-.026],[.05,-.04],[.026,-.042],[.006,-.034]],.012,BRASS);trig(b,.032,.0,BRIGHT,1);notch(b,-.012,.078,1);post(b,.386,.05,.026);b.mark(2,'#e0b483',-.0226,.012,-.2,.07,.035);
+  const N=[[-.335,.032,-.283],[-.012,.056,-.045],[.012,.056,-.045],[.335,.032,-.283]];
+  b.part('cocked',[0,0,0]).rod('o','#cfc6ad',N,.0034,{raw:1,n:b.hi?6:4});b.body();b.part('slack',[0,0,0]).rod('o','#cfc6ad',[N[0],[0,.05,-.288],N[3]],.0034,{raw:1,n:b.hi?6:4});b.body();
+  b.part('bolt',[0,.063,-.05]);b.tube('w','#9a7a4a',0,.063,.05,.4,.0048,b.hi?8:5);b.lat('m',BRIGHT,[[.4,.0055],[.404,.011],[.44,0]],0,.063,{n:4});for(let i=0;i<3;i++){const a=PI/2+i*PI*2/3;b.rb('c',i?YEL:RED,cos(a)*.011,.063+sin(a)*.011,-.085,.0016,.016,.06,.0005,0,0,a-PI/2)}b.body();
+  if(rel)spare(b,-.03,.004,.14,2+rel,f=>b.tube('w','#9a7a4a',0,0,0,.16,.0045,6,.0045,{rx:PI/2,x:-.037,y:-.09,z:-f}),.02);if(dmg)for(let i=0;i<dmg;i++)b.pro('m',BRASS,[[.33-i*.02,.02],[.34-i*.02,.02],[.34-i*.02,.05],[.33-i*.02,.05]],.048,.002);
+  return[[0,.063,-.47],[.04,.06,-.05],[0,-.002,-.24]]},
+ // Morning Star: a fat signal pistol
+ flaregun(b){const{dmg}=b.L,U=.06,O='#d1521c';
+  b.pro('r','#1d1b1a',[[-.064,-.1,.014],[-.014,-.104,.016],[.018,-.02,.012],[.012,.022],[-.05,.03,.012],[-.05,-.02,.016]],.034,.013,{seg:3,dep:.014});b.ring('m',BRASS,0,-.112,.036,.012,.0025,0,PI/2,0);cord(b,TAPE,[[0,-.118,.036],[.014,-.16,.03],[-.006,-.19,.045],[-.012,-.15,.05],[0,-.122,.04]],.0026);
+  b.pro('m',BRASS,[[-.05,.012],[.05,.004],[.05,.03,.004],[-.005,.09,.012],[-.035,.088,.012],[-.056,.04,.01]],.038,.006,{seg:2});b.screw(.0195,.03,.0,.0055);b.screw(.0195,.064,.018,.004);b.pro('m',DARK,[[-.05,.06,.004],[-.036,.062,.004],[-.044,.1,.006],[-.066,.104,.006],[-.064,.094,.004]],.012,.003);
+  guard(b,[[.058,.006],[.056,-.026],[.04,-.038],[.018,-.034]],.012,BRASS);trig(b,.026,.0,DARK,1);
+  b.part('barrels',[0,.016,-.05]);b.lat('g',O,[[.0,.027],[.004,.0295],[.05,.0295],[.055,.026],[.17,.0245],[.175,.0285],[.2,.0295],[.2,.0205],[.12,.0205]],0,U,{n:b.hi?22:9,open:1});b.lat('m',BRASS,[[.09,.0275],[.092,.029],[.104,.029],[.106,.0275]],0,U,{n:b.hi?20:8});b.pro('m',DARK,[[.045,.012],[.07,.012],[.075,.034],[.045,.034]],.024,.003);b.pin('m',BRIGHT,0,.016,-.05,.0055,.036);post(b,.185,U+.026,.012);b.lat('g',RED,[[-.001,0],[-.001,.019],[.003,.021]],0,U,{n:14});b.mark(9,WHITE,-.0262,U,-.13,.05,.026).mark(9,WHITE,.0262,U,-.13,.05,.026,1);b.body();
+  if(dmg)wire(b,COPPER,0,U,.14,.16,.0262,4);return[[0,U,-.225],[0,.09,.02],null]},
+ // Last Word: a heavy gun from a fallen helicopter, with a drum and a carrying handle
+ lmg(b){const{dmg,mag,rel}=b.L,U=.05;
+  b.pro('r',BLACK,[[-.056,-.112,.012],[-.012,-.112,.012],[.012,-.03,.014],[.008,.01],[-.046,.01],[-.042,-.02,.014]],.037,.013,{seg:2});
+  b.pro('b',OLIVE,[[-.07,.0,.006],[.24,-.002,.006],[.25,.03,.006],[.25,.076,.006],[-.07,.08,.006]],.062,.006,{seg:2});b.pro('m',DARK,[[-.05,.076],[.19,.074],[.18,.096,.01],[-.03,.1,.012]],.054,.006,{seg:2});for(let i=0;i<5;i++)b.rb('r',BLACK,.031,.056,-.02-i*.03,.004,.012,.02,.002);for(const f of[-.05,.05,.15,.225])for(const u of[.012,.066])b.bolt(.031,u,-f,.0052);b.mark(8,WHITE,-.0318,.04,-.09,.08,.04).mark(3,YEL,.0318,.02,-.18,.035,.03,1);
+  for(const s of[-1,1])b.rod('m',STEEL,[[s*.022,.06,.06],[s*.022,.056,.2],[s*.022,.03,.29]],.0085,{raw:1});b.pro('r',BLACK,[[-.276,-.07,.012],[-.3,-.066,.014],[-.304,.07,.014],[-.276,.074,.012]],.05,.008,{seg:2});b.wrap(CLOTH,0,.057,-.2,-.12,.03,5,.62);
+  b.part('bolt',[0,.05,-.1]);b.rod('m',BRIGHT,[[.03,.052,-.1],[.05,.052,-.1],[.062,.056,-.096]],.0055);b.sph('q',DARK,.066,.057,-.095,.0095);b.body();
+  guard(b,[[.064,.0],[.063,-.024],[.048,-.036],[.026,-.037],[.008,-.03]]);trig(b,.032,.0);
+  // barrel in a pierced jacket, two legs folded back
+  b.barrel('m',STEEL,0,U,.25,.5,.027,.0145);if(b.hi)for(let r=0;r<7;r++)for(let i=0;i<6;i++){const a=(i+r%2*.5)*PI/3;b.rb('r',BLACK,cos(a)*.0268,U+sin(a)*.0268,-.275-r*.031,.002,.011,.017,.001,0,0,a)}b.barrel('b',BLUE,0,U,.5,.6,.0145,.008);b.lat('m',DARK,[[.6,.0145],[.604,.019],[.62,.021],[.66,.0275],[.66,.021],[.63,.012]],0,U,{n:b.hi?18:8,open:1});post(b,.52,U+.012,.03,1);notch(b,.17,.098,1.1);
+  for(const s of[-1,1]){b.rod('m',DARK,[[s*.012,.022,-.5],[s*.026,.004,-.46],[s*.03,-.002,-.3]],.006,{raw:1});b.rb('r',BLACK,s*.03,-.002,-.29,.016,.018,.022,.004)}b.pro('m',DARK,[[.49,.016],[.512,.016],[.512,.08,.004],[.49,.08,.004]],.05,.008);
+  b.rod('m',DARK,[[-.02,.088,-.17],[-.06,.112,-.165],[-.066,.114,-.12],[-.066,.114,-.06],[-.022,.09,-.05]],.006);b.wrap(TAPE,-.066,.114,.07,.155,.0125,6,1,'r',{tail:0});b.pro('w',WOOD2,[[.26,-.012,.012],[.36,-.014,.014],[.36,.012,.006],[.26,.014,.006]],.046,.012,{seg:2});b.wrap(BLACK,0,.0,.275,.345,.026,5,.7,'r');
+  b.part('mag',[0,-.02,-.1]);const D=.072+mag*.006;b.cy('m',DARK,0,-.07,-.1,D,D,.075,b.hi?28:12,0,0,PI/2);for(const s of[-1,1]){b.cy('m',OLIVE,s*.039,-.07,-.1,D*.82,D*.86,.006,b.hi?26:12,0,0,PI/2);b.cy('m',BRASS,s*.0435,-.07,-.1,.014,.016,.006,14,0,0,PI/2);if(b.hi)for(let i=0;i<8;i++){const a=i*PI/4;b.rb('m',STEEL,s*.0425,-.07+sin(a)*D*.55,-.1+cos(a)*D*.55,.003,.01,D*.42,.001,-a)}}b.rb('m',DARK,0,-.004,-.1,.05,.03,.07,.004);if(mag)b.wrap(YEL,0,-.07,.09,.11,D+.002,1,1,'c',{ry:PI/2,x:.1,z:-.1,tail:0});b.body();
+  if(rel){b.strip('c',rel>1?YEL:TAPE,[[.09,-.13],[.1,-.165],[.12,-.165],[.125,-.13]],.02,.004)}
+  const m=muz(b,.66,U,.021,dmg,.012);return[[0,U,-m-.015],[.036,.06,-.1],[0,.0,-.31]]},
+ // Dragon's Breath: a pressure washer that was taught bad manners. Burns petrol from the truck's cans
+ flamer(b){const{dmg,mag}=b.L,U=.045,R_='#b3261a';
+  b.pro('r',BLACK,[[-.056,-.112,.012],[-.012,-.112,.012],[.012,-.03,.014],[.008,.016],[-.046,.016],[-.042,-.02,.014]],.037,.013,{seg:2});b.pro('b',YEL,[[-.12,.012,.01],[.1,.004,.008],[.13,.03,.01],[.12,.08,.012],[-.09,.086,.016],[-.13,.05,.01]],.058,.01,{seg:2});b.mark(13,BLACK,-.0298,.046,.0,.08,.05).mark(13,BLACK,.0298,.046,.0,.08,.05,1);for(const[f,u]of[[-.09,.03],[.09,.02],[.09,.066],[-.07,.07]])b.screw(.0292,u,-f,.005);
+  b.barrel('m',STEEL,0,U,.12,.52,.0135,.009);b.tube('m',COPPER,.0,U-.03,.1,.53,.0065);b.rod('m',COPPER,[[0,U-.03,-.53],[0,U-.026,-.555],[0,U-.012,-.565]],.0055);wire(b,COPPER,0,U,.38,.46,.0155,9);for(const f of[.2,.33,.48])b.pro('m',DARK,[[f,.0,.004],[f+.012,.0,.004],[f+.012,.064,.006],[f,.064,.006]],.034,.006);
+  b.lat('m',RUST,[[.5,.016],[.51,.022],[.54,.026],[.6,.034],[.6,.029],[.54,.02]],0,U,{n:b.hi?20:9,open:1});b.lat('x','#4aa8ff',[[.566,.004],[.575,.006],[.6,0]],0,U-.012,{n:7});for(let i=0;i<4;i++){const a=i*PI/2+.4;b.rb('r',BLACK,cos(a)*.029,U+sin(a)*.029,-.565,.006,.012,.022,.001,0,0,a)}
+  b.pro('m',DARK,[[.245,-.05,.01],[.27,-.05,.01],[.272,.02],[.243,.02]],.03,.01,{seg:2});b.wrap('#5c3b22',0,0,.0,.05,.018,4,1,'r',{rx:-PI/2,y:-.052,z:-.258,tail:0});b.cy('m',BRASS,.034,.05,-.06,.02,.02,.012,b.hi?18:9,0,0,PI/2);b.cy('g',WHITE,.041,.05,-.06,.0165,.0165,.002,16,0,0,PI/2);b.rb('g',RED,.0425,.054,-.063,.0015,.011,.002,.0004,.7);
+  guard(b,[[.062,.006],[.062,-.02],[.048,-.034],[.026,-.036],[.008,-.028]]);trig(b,.032,.004,RED,1);
+  b.part('mag',[0,-.03,.03]);for(const s of[-1,1]){b.lat('g',R_,[[-.2,0],[-.197,.018],[-.186,.03],[-.06,.0335+mag*.002],[.02,.0335+mag*.002],[.04,.026],[.046,.012],[.046,0]],s*.036,-.012,{n:b.hi?18:8,z:.075});b.lat('m',BRASS,[[.044,.01],[.06,.01],[.062,.006]],s*.036,-.012,{n:10,z:.075})}for(const f of[.02,.13])b.pro('m',DARK,[[-f-.012,-.05,.01],[-f,-.05,.01],[-f,.026,.01],[-f-.012,.026,.01]],.146,.03,{dep:.032,seg:2,z:.075});b.mark(1,WHITE,-.0705,-.012,.13,.05,.04);b.body();
+  b.rod('r',BLACK,[[.036,-.012,.02],[.05,-.01,-.02],[.046,.02,-.07],[.028,.034,-.1]],.0085);notch(b,.02,.086,1);post(b,.485,U+.012,.03);if(dmg)b.lat('m',BRASS,[[.52,.0255],[.523,.029],[.53,.029]],0,U,{n:16});
+  return[[0,U,-.615],[.04,.06,0],[0,-.055,-.258]]}});
 const GREENLIT='#7dff9a',atan=Math.atan2;
 // turn a lathe piece so that it points out sideways
 function aim(x,y){const e=new V.Euler().setFromQuaternion(new V.Quaternion().setFromUnitVectors(new V.Vector3(0,0,-1),new V.Vector3(x,y,0)));return{rx:e.x,ry:e.y,rz:e.z}}
 // parts that still move in the cheap version
-const KEEP={pistol:['slide'],revolver:['cylinder'],sawn:['barrels'],shotgun:['pump'],smg:['mag'],rifle:['mag'],sniper:['bolt'],mounted:['box']};
-const TESS={revolver:.045,sawn:.055,shotgun:.075,smg:.06,rifle:.06,sniper:.08,mounted:.14,machete:.045},cache={},V3=a=>a&&new V.Vector3(...a),lvs=m=>typeof m==='number'?{dmg:m,mag:m,rel:m}:{dmg:0,mag:0,rel:0,...m};
+const KEEP={pistol:['slide'],revolver:['cylinder'],sawn:['barrels'],shotgun:['pump'],smg:['mag'],rifle:['mag'],sniper:['bolt'],mounted:['box'],crossbow:['cocked','slack','bolt'],flaregun:['barrels'],lmg:['mag'],flamer:['mag']};
+const TESS={revolver:.045,sawn:.055,shotgun:.075,smg:.06,rifle:.06,sniper:.08,mounted:.14,crossbow:.06,lmg:.075,flamer:.07,machete:.045},cache={},V3=a=>a&&new V.Vector3(...a),lvs=m=>typeof m==='number'?{dmg:m,mag:m,rel:m}:{dmg:0,mag:0,rel:0,...m};
 function shape(id,lod,L){const k=`${id}|${lod}|${L.dmg}${L.mag}${L.rel}`;if(cache[k])return cache[k];const b=new B(lod,L);b.keep=KEEP[id]||[];if(!lod)b.tess=TESS[id]||.036;const r=GUNS[id](b);return cache[k]={g:b.geo(),r,shift:b.shift||[0,0,0],n:b.n}}
 // lod 0: in the hand. lod 1: in other people's hands and on the ground. mods: 0 to 3, or {dmg,mag,rel}
 export function gunMesh(id,lod=0,mods=0){if(!GUNS[id])id='pistol';const g=new V.Group(),u={id,lod,mods:lvs(mods),muzzle:new V.Vector3(),eject:new V.Vector3(),hand2:null};Object.defineProperty(u,'parts',{value:{},writable:true});g.userData=u;fit(g);g.clone=()=>gunMesh(id,lod,u.mods);return g}
@@ -379,6 +428,10 @@ const ANIM={
  revolver(p,r,k,c){const o=r>=0?bump(r,.05,.17,.8,.9):0;go(p.cylinder,0,0,0,0,0,o*1.45);const q=p.rounds;if(q){const a=r<0?0:bump(r,.24,.3,.32,.36),fly=r>=.3&&r<.44?(r-.3)/.14:0,inn=r>=.44&&r<.66?1-smooth(.46,.64,r):0;vis(q,!(r>=.42&&r<.46));go(q,0,-fly*fly*.3,a*.03*(fly?0:1)+fly*.09+inn*.1,fly*.8,0,0)}u_roll(p,c,r);go(p.hammer,0,0,0,r<0?(k>.8?.12:-.62*bump(c,.3,.65,.96,1)):0)},
  sawn(p,r,k,c,e){const o=r>=0?bump(r,.05,.17,.82,.92):0;go(p.barrels,0,0,0,-o*.78);const q=p.shells;if(q){const f=r>=.2&&r<.36?(r-.2)/.16:0,n=r>=.44&&r<.68?1-smooth(.46,.66,r):0;vis(q,!(r>=.35&&r<.46));go(q,0,f*.05-f*f*.1+n*.03,f*.19+n*.12,f*1.2+n*.2)}go(p.hammer,0,0,0,r<0?(e||k>.8?.42:0):.42*(1-smooth(.92,1,r)))},
  shotgun(p,r,k,c){const s=r>=0?bump(r,.85,.9,.92,.97):bump(c,.3,.52,.6,.85);go(p.pump,0,0,s*.085);go(p.bolt,0,0,s*.06);const q=p.shell;if(q){if(r<.06||r>.84)vis(q,false);else{const n=((r-.06)/.26)%1,a=smooth(.25,.65,n),b=smooth(.65,.9,n);vis(q,n>.12&&n<.92);go(q,-(1-a)*.06,-.03-(1-a)*.2+b*.034,(1-a)*.08-b*.03,-.35*(1-b))}}},
+ crossbow(p,r,k,c,e){const on=r<0?!e:r>.5;vis(p.cocked,on);vis(p.slack,!on);vis(p.bolt,r<0?!e:r>.76)},
+ flaregun(p,r){go(p.barrels,0,0,0,-(r>=0?bump(r,.08,.22,.8,.92):0)*.85)},
+ lmg(p,r,k,c,e,t){go(p.bolt,0,0,r>=0?bump(r,.8,.87,.9,.95)*.07:k>.1?(.5+.5*sin(t*60))*.03:0);magIn(p.mag,r,.1,.42,.62,-.2)},
+ flamer(p,r){magIn(p.mag,r,.1,.42,.62,.3)},
  smg(p,r,k,c,e,t){const s=r>=0?(r<.72?(e?1:0):bump(r,.7,.8,.86,.89)):e?0:k>.12?.5+.5*sin(t*75):0;go(p.bolt,0,0,s*.045);magIn(p.mag,r,.1,.38,.6,-.2)},
  rifle(p,r,k){const s=r>=0?bump(r,.7,.78,.82,.86):smooth(.35,.8,k);go(p.bolt,0,0,s*.06);if(p.mag&&r>=0){magIn(p.mag,r,.12,.38,.6,-.55)}else go(p.mag),vis(p.mag,true)},
  sniper(p,r,k,c){const up=r>=0?bump(r,.05,.12,.9,.96):bump(c,.22,.34,.8,.92),b=r>=0?bump(r,.12,.2,.78,.88):bump(c,.34,.5,.58,.76);go(p.bolt,0,0,b*.085,0,0,up*1.05);const q=p.clip;if(q){const v=r>=.34&&r<.76;vis(q,v);if(v){const n=1-smooth(.36,.5,r),d=smooth(.54,.7,r);go(q,-n*.05,.012+n*.12-d*.05,n*.05,0,0,n*.3)}}},
@@ -398,13 +451,15 @@ export const REL={
  rifle:{tilt:[.3,.34,-.45,-.05,.05,0],path:[[0,0,.01,-.24],[.12,-.01,-.13,-.13],[.24,-.05,-.3,-.03],[.32,...HIP],[.38,-.06,-.36,-.02],[.6,-.01,-.14,-.14],[.68,-.02,-.02,-.1],[.72,.045,.075,-.035],[.8,.045,.075,.03],[.86,.03,.06,-.04],[1,0,.01,-.24]]},
  sniper:{tilt:[.12,.22,-.25,-.05,.02,0],path:[[0,0,.006,-.22],[.14,-.04,-.05,-.1],[.26,...HIP],[.36,-.055,.2,.0],[.5,-.01,.11,-.03],[.7,-.01,.075,-.03],[.78,-.05,.05,-.06],[1,0,.006,-.22]]},
  mounted:{tilt:[0,0,0,0,0,0],path:[[0,-.11,-.04,.018],[.06,-.055,.13,-.3],[.14,-.06,.22,-.12],[.22,-.2,.03,-.14],[.34,-.3,-.18,-.08],[.44,-.3,-.18,-.08],[.64,-.19,.05,-.14],[.7,-.07,.12,-.14],[.76,-.055,.25,-.1],[.84,-.055,.14,-.25],[.91,-.09,.05,.0],[1,-.11,-.04,.018]]}};
+REL.lmg=REL.rifle;REL.flamer=REL.rifle;REL.flaregun=REL.sawn;
+REL.crossbow={tilt:[.3,.12,-.1,-.03,.05,0],path:[[0,0,-.002,-.24],[.14,0,.09,-.29],[.2,0,.075,-.28],[.5,0,.075,-.03],[.56,-.05,.05,.02],[.66,...HIP],[.74,-.01,.1,-.2],[.82,0,.075,-.12],[1,0,-.002,-.24]]};
 // palm place at time k of a reload, written into out. False when this weapon has none
 export function relHand(id,k,out){const p=REL[id]?.path;if(!p)return false;k=clamp(k,0,1);let i=1;while(i<p.length-1&&p[i][0]<k)i++;const a=p[i-1],b=p[i],s=smooth(a[0],b[0],k);out.set(lerp(a[1],b[1],s),lerp(a[2],b[2],s),lerp(a[3],b[3],s));return true}
 // how far the gun is held up at time k: 0 at both ends, 1 in the middle
 export const relHold=k=>k<0?0:smooth(0,.12,k)*(1-smooth(.88,1,k));
 
 // ---- empty cases ----
-const NC=40,CK={small:0,rifle:1,shell:2},KC={pistol:'small',revolver:'small',smg:'small',rifle:'rifle',sniper:'rifle',mounted:'rifle',sawn:'shell',shotgun:'shell'},cases=[],inst=[];let next=0,floorAt=()=>0,onHit=null;
+const NC=40,CK={small:0,rifle:1,shell:2},KC={pistol:'small',revolver:'small',smg:'small',lmg:'rifle',rifle:'rifle',sniper:'rifle',mounted:'rifle',sawn:'shell',shotgun:'shell'},cases=[],inst=[];let next=0,floorAt=()=>0,onHit=null;
 export const caseKind=id=>KC[id]||null;
 // once at the start: where to draw, height of the ground at x z, and what to do when a case lands (x,y,z,kind,speed)
 export function caseSetup(scene,ground,hit){floorAt=ground||floorAt;onHit=hit;if(inst.length)return;const mk=fn=>{const b=new B(1);b.tess=1;b.hi=true;fn(b);return b.geo().body.geo},G=[b=>b.lat('m',BRASS,[[-.013,.0],[-.013,.0062],[-.0115,.0062],[-.0105,.0052],[-.0095,.006],[.013,.0056],[.013,.0045],[-.004,.004]],0,0,{n:8}),b=>b.lat('m',BRASS,[[-.03,.0],[-.03,.0076],[-.028,.0076],[-.0268,.0062],[-.0255,.0074],[.014,.007],[.02,.0052],[.029,.0052],[.029,.004],[.0,.0035]],0,0,{n:8}),b=>{b.lat('g',RED,[[-.016,.0128],[.033,.0128],[.035,.0115],[.035,.0105],[-.004,.01]],0,0,{n:9});b.lat('m',BRASS,[[-.035,.0],[-.035,.0152],[-.0322,.0152],[-.0315,.0132],[-.014,.0134]],0,0,{n:9})}];
@@ -415,7 +470,7 @@ let live=false,dirty=false;const dq=new V.Quaternion(),ax=new V.Vector3();
 export function stepCases(d){if(!live)return;live=false;for(const c of cases){if(!c||c.t<=0)continue;live=true;dirty=true;c.t-=d;if(c.rest)continue;const r=c.k===2?.014:.0065;c.v.y-=9.8*d;c.p.addScaledVector(c.v,d);const w=c.w.length();if(w>.01)c.q.premultiply(dq.setFromAxisAngle(ax.copy(c.w).divideScalar(w),w*d));if(c.v.y<0&&c.p.y<c.g+.6||c.g<-1e8)c.g=floorAt(c.p.x,c.p.z);if(c.p.y<c.g+r&&c.v.y<0){const s=-c.v.y;c.p.y=c.g+r;c.n++;if(c.n<4)onHit?.(c.p.x,c.p.y,c.p.z,c.k,s);c.v.y=s*.38;c.v.x*=.62;c.v.z*=.62;c.w.multiplyScalar(-.55);if(s<.55){c.rest=true;ax.set(0,0,-1).applyQuaternion(c.q);ax.y=0;if(ax.lengthSq()<.01)ax.set(1,0,0);c.q.setFromUnitVectors(PV.set(0,0,-1),ax.normalize())}}}}
 export function drawCases(){if(!dirty)return;dirty=false;const n=[0,0,0];for(const c of cases){if(!c||c.t<=0||n[c.k]>=NC)continue;const s=min(1,c.t*2);MX.compose(c.p,c.q,ax.set(s,s,s));inst[c.k]?.setMatrixAt(n[c.k]++,MX)}inst.forEach((m,i)=>{m.count=n[i];m.visible=n[i]>0;m.instanceMatrix.needsUpdate=true})}
 // throws out empties for a gun held somewhere: call every frame with the same values as animGun. v: speed of the truck if standing on it
-const LATE={pistol:.03,smg:.02,rifle:.03,mounted:.02,shotgun:.36,sniper:.55},TIP={sawn:2,revolver:6},ej=new V.Vector3(),ed=new V.Vector3();
+const LATE={lmg:.02,pistol:.03,smg:.02,rifle:.03,mounted:.02,shotgun:.36,sniper:.55},TIP={sawn:2,revolver:6},ej=new V.Vector3(),ed=new V.Vector3();
 export function spent(g,{rel=-1,kick=0},d,v=null){const u=g.userData,k=KC[u.id];if(!k)return;let n=0;if(TIP[u.id]){if(rel>=.33&&u.r0>=0&&u.r0<.33)n=TIP[u.id]}else{if(kick>.5&&kick>(u.k0||0)+.2)u.ej=LATE[u.id];if(u.ej>0&&(u.ej-=d)<=0)n=1}u.k0=kick;u.r0=rel;if(!n)return;g.updateWorldMatrix(true,false);
  for(let i=0;i<n;i++){ej.copy(u.eject);if(n>1)ej.set((rnd()-.5)*.06-(n>2?.06:0),.08,.12);ej.applyMatrix4(g.matrixWorld);ed.set(n>1?(rnd()-.5)*.6:1,.3,n>1?.9:.25).transformDirection(g.matrixWorld);ejectCase(ej,ed,k,v)}}
 export const caseCount=()=>cases.filter(c=>c&&c.t>0).length;

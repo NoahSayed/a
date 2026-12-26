@@ -56,7 +56,7 @@ export const S={vol:.8,/** 0..1: how much the wind and rain hold their breath be
  far(x,z){if(x===undefined)return{v:1,p:0,d:0,top:1,wait:0};const[v,p]=S.at(x,z),d=max(0,(1/v-1)*6);return{v,p,d,top:1/(1+d/28),wait:min(.3,d/340)}},
  // one small piece of metal on metal
  clk(f,wait=0,v=.2,pan=0){S.noise(.018,f,v,pan,'bandpass',f*.7,wait);S.tone(f*.21,f*.17,.045,v*.35,pan,'triangle',f,wait)},
- gun(id,x,z){const q=GUN[id];if(!q){S.noise(.22,500,.3*S.far(x,z).v,S.far(x,z).p,'bandpass',1600);return}
+ gun(id,x,z){if(id==='crossbow'){const{v,p}=S.far(x,z);S.tone(190,88,.16,.5*v,p,'triangle',1500);S.noise(.05,2600,.4*v,p,'bandpass',900);S.noise(.16,700,.22*v,p,'bandpass',300,.02);return}if(id==='flaregun'){const{v,p}=S.far(x,z);S.noise(.09,900,.8*v,p,'lowpass',200);S.tone(120,60,.12,.5*v,p,'sine',500);S.noise(1.5,3200,.22*v,p,'bandpass',1600,.05);return}if(id==='flamer'){const{v,p}=S.far(x,z);S.noise(.5,750+rnd()*200,.5*v,p,'lowpass',260);S.noise(.42,2400,.16*v,p,'bandpass',1200);return}const q=GUN[id];if(!q){S.noise(.22,500,.3*S.far(x,z).v,S.far(x,z).p,'bandpass',1600);return}
   const{v,p,d,top,wait}=S.far(x,z),[vol,crack,body,len,sub,tail,echo,act]=q,a=v*vol,k=.94+rnd()*.12;
   SEND=echo*(.45+min(1,d/30));
   if(d<45)S.noise(.035,5200*k,a*1.05*top,p,'highpass',0,wait);                          // the crack
@@ -112,11 +112,14 @@ const GUN={
  smg:[.8,5600,1400,.16,70,.45,.14,[[3000,.045,.06]]],
  rifle:[.82,6200,950,.28,56,1.1,.34,[[2400,.08,.09]]],
  sniper:[1.1,7000,700,.6,40,2.3,.62,[[1800,.55,.24],[1200,.68,.22],[1600,.86,.26]]],
+ lmg:[.95,4800,620,.22,46,.95,.28,[[1500,.05,.12]]],
  mounted:[.95,4400,520,.24,44,.9,.28,[[1300,.055,.14]]]};
 // the sounds of loading: [pitch, when, loudness, slides into place]
 const RELOAD={
  pistol:[[1900,.05,.3],[1100,.62,.34,1],[2400,.98,.3],[1700,1.08,.34]],
  revolver:[[1500,.05,.3],[3800,.35,.14],[3300,.42,.14],[3600,.5,.14],[2200,.9,.18],[2300,1.08,.18],[2200,1.26,.18],[2400,1.44,.18],[1300,1.78,.36]],
+ crossbow:[[900,.2,.25],[1500,.45,.2,1],[1700,.65,.2,1],[1300,.88,.4],[2400,1.45,.2]],
+ flaregun:[[900,.05,.36],[1800,.6,.22,1],[800,1.2,.42]],lmg:[[900,.2,.4],[700,1.3,.35,1],[900,2.1,.4],[1300,2.9,.34,1],[1100,3.1,.36]],flamer:[[700,.2,.4,1],[2600,.6,.12,1],[800,1.5,.4],[1900,2.2,.25]],
  sawn:[[900,.05,.4],[3200,.3,.16],[2700,.36,.14],[1800,.72,.25,1],[1800,1.02,.25,1],[800,1.38,.45]],
  shotgun:[[1700,.15,.22,1],[1700,.55,.22,1],[1700,.95,.22,1],[1700,1.35,.22,1],[1100,1.85,.34,1],[1500,2.05,.36]],
  smg:[[1500,.08,.3],[900,.3,.2,1],[800,1.05,.4,1],[1900,1.45,.25],[1300,1.62,.34]],

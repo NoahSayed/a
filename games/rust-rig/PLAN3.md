@@ -36,7 +36,7 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
   - [x] W6. (done: tyre tracks, gear nod and sound, view into bends, wider view with speed, rumble per ground) Driving: weight, steering, camera, sound, rumble; test on a pad mapping
   - [ ] W7. AI: monsters and raiders flank, take cover, use height, search where they last saw you
   - [ ] W8. Graphics: go on with real surfaces, trees, light
-  - [ ] W9. More kinds of guns; upgrades for raider cars you take, at the garages. (Done: three trucks, Hauler, Sand Runner and Breaker, picked in the menu or swapped with ones parked at s 176, about 625, 1218)
+  - [ ] W9. (done: crossbow, flare gun, heavy machine gun, flamethrower; one at each garage) Left: upgrades for raider cars you take, at the garages. (Done: three trucks, Hauler, Sand Runner and Breaker, picked in the menu or swapped with ones parked at s 176, about 625, 1218)
   - [ ] W10. Done: engines lie in the four garages (van, bus diesel, V8), are carried, stored in the truck and fitted at the nose; paint (sand and black hide from raiders, red passes for a raider until you shoot, white halves roadblock prices), front and back stripes, teeth. Left: engines in wrecks by chance, more bumpers and racks, the same for raider cars
 - [ ] FIRST: bug hunt by eye before anything new. Take pictures as a player and look at every one, fix what looks wrong, then picture it again:
   - every seat of the truck and of a gang car, looking ahead, down, left, right and back
