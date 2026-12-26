@@ -87,7 +87,7 @@ export function truckBody(){const b=new Coach(),n=new Coach(),h=new Coach(),e=ne
  // back wall and window with bars
  b.use(P);const ry=[.8,1.1,1.4,1.7,2.0,2.43],rx=y=>X1(y)-.13-.2+.004;b.panel((x,y)=>[x,y,1.28],[...ry.map(y=>[rx(y),y]),...ry.slice().reverse().map(y=>[-rx(y),y])],{hole:rl([[-.5,1.76],[.5,1.76],[.5,2.22],[-.5,2.22]],.07),t:.03,o:[0,0,1],in:INN});b.use(ST.iron);for(let i=0;i<7;i++)b.tube([[-.42+i*.14,1.72,1.3],[-.42+i*.14,2.26,1.3]],.008,6);b.bx(0,1.72,1.3,1.08,.03,.02,.005);b.bx(0,2.26,1.3,1.08,.03,.02,.005);
  // wipers
- b.use(ST.plast);for(const[x,r]of[[-.5,.5],[.42,.5]]){const p=ws(x,-.44),q=ws(x+.33,-.36),m=ws(x+.02,-.4);b.cyl(p[0],p[1]-.02,p[2]-.03,.016,.016,.04,-1);b.tube([[p[0],p[1]-.01,p[2]-.045],[m[0]+.1,m[1]+.03,m[2]-.035],[q[0]-.02,q[1],q[2]-.02]],.006,5);b.tube([[x-.02,ws(0,-.395)[1],ws(x,-.395)[2]-.012],[x+.44,ws(0,-.335)[1],ws(x+.44,-.335)[2]-.012]],.007,4)}
+ b.use(ST.plast);for(const[x]of[[-.5],[.36]]){const p=ws(x,-.44),q=ws(x+.33,-.36),m=ws(x+.02,-.4);b.cyl(p[0],p[1]-.02,p[2]-.03,.016,.016,.04,-1);}// the blades move, so the glass shader draws them
  g.dn=0;g.use(ST.plast);g.mirror(()=>g.sheet([.66,.86,1.055],[1.745,2,2.265],(z,y)=>[X1(y)-.012,y,z],{t:0,o:[1,0,0]}));
  // roof rack and light cargo
  b.dn=0;b.use(ST.iron);b.tube(rl([[-.86,-.78],[.86,-.78],[.86,1.12],[-.86,1.12]],.12,4).map(([x,z])=>[x,2.675,z]),.014,7,{closed:true});for(const z of[-.4,-.0,.4,.8])b.tube([[-.86,2.655,z],[.86,2.655,z]],.01,6);b.mirror(()=>{for(const z of[-.7,.2,1.05])b.tube([[.86,2.68,z],[.88,2.55,z]],.011,6)});

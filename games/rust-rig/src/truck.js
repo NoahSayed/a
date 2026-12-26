@@ -268,7 +268,7 @@ let smokeT=0,dustT=0,exT=0,dirtT=0;const nM=new V.Matrix4(),DCOL={sand:'#7d6040'
 // dust, mud and snow settle on every vehicle as the road changes, and reflections follow the light of the place
 function weathering(d){const k=ease(.12,d),s=-TR.p.z,sn=TR.surf==='snow'||TR.surf==='ice';DIRT.c.value.lerp(dc.set(DCOL[TR.surf]||DCOL.road),k);DIRT.a.value+=((TR.surf==='mud'?.95:sn?.3:G.rain>.1?.5:.62)-DIRT.a.value)*k;DIRT.snow.value+=((sn?.85*min(1,.35+G.snow):0)-DIRT.snow.value)*ease(.05,d);
  const h=LK.hemi;envLevel(h?clamp(h.intensity*(h.color.r+h.color.g+h.color.b)*.42,.12,1.2)+U.flash.value*4:.4);CHAR.value=max(TR.fire>0?min(.75,CHAR.value+d*.02*TR.fire):CHAR.value,0)}
-export function drawTruck(n,d){const s=TR.spd,ac=TR.acc,on=TR.lights&&(TR.on||TR.batt>5),volt=TR.crank?.45+.2*sin(n*.05):1;
+let wipT=0,wipK=0;export function drawTruck(n,d){{const r=min(1,(G.rain||0)*1.1+(G.snow||0)*.45),go=r>.08&&(TR.on||TR.batt>5)?1:0;wipT+=d*(go?.8+.7*r:0);const q=paintwork.glass?.u.uRn.value;if(q){q.x+=(r-q.x)*min(1,d*2);q.y=go;q.z=go?wipT%3600:n/1000%3600}}const s=TR.spd,ac=TR.acc,on=TR.lights&&(TR.on||TR.batt>5),volt=TR.crank?.45+.2*sin(n*.05):1;
  for(const w of WH){const o=wheels[w.i],hp=P_[w.k];w.a=(w.a-w.sp/w.R*d)%(PI*2);w.y=SUS-w.L;o.g.position.set(w.x,w.y,w.z);const wob=hp<45?(45-hp)/45*.13*sin(w.a*1.0)*min(1,abs(s)+.4):0;o.g.rotation.set(0,w.i<2?-steerA:0,wob+(hp<45?(45-hp)*.0016*w.x:0),'YXZ');o.s.rotation.x=w.a}
  axles.forEach((o,i)=>{const a=P_[KEYS[i*2]]>0?WH[i*2].y:.42,b=P_[KEYS[i*2+1]]>0?WH[i*2+1].y:.42;o.position.y=(a+b)/2;o.rotation.z=atan2(b-a,2)});
  swheel.children[0].rotation.z=-steerA*5.5;

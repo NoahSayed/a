@@ -1,6 +1,6 @@
 # Rust Rig: where it stands and what is next
 
-Live link version: `1798305929-f926` (26 Dec, 17:25 UTC). Same as `index.html` in this folder.
+The live link is always the same as `index.html` in this folder. Usage pause at 80% on 26 Dec; go on from the first open box below.
 
 Read `WISHES.md` first, then this. `PLAN.md` and `PLAN2.md` hold the module contracts and still apply.
 
@@ -50,6 +50,7 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
 - [x] R. The road chase (`chase.js`): runners behind the truck, bodies thrown by the bumper with jerk and damage, huge mutants that stop the truck dead and have to be avoided, a crowd that catches up when you stop
 - [x] S. Every gang car has a machine gun at the gunner or passenger place that players can use
 - [x] T1. Rain and snow that you can see in split screen, cracked ice, no speckles on the road, dark city streets with fire on the horizon, rooms behind the windows
-- [ ] T2. Rain on the windscreen with wipers, snow that builds up; more shapes on buildings
+- [x] T2. Rain on the windscreen, with wipers that clear it
+- [ ] T3. Snow that builds up and keeps tracks; more shapes on buildings (cornices, fire stairs, roof tanks, broken corners)
 - [ ] U. Go through web and GitHub references (rain, snow, night light, chases, buildings) and write what we learn in `REFERENCES.md`
 - [x] V. Haze cuts the view for everyone: enemies see less in fog, rain, snow and dark, more when your light is on
