@@ -43,6 +43,10 @@ Newest first inside each part. If two lines disagree, the newer one wins.
 - Animations for getting in and out, changing seats, being dragged out.
 
 ## Game
+- NEW: the road chase. Raiders and mutants run after the truck, from behind and out of the sides. You are mostly on the road, always moving, and they are always there.
+  - You can crash into raiders and mutants and kill them, each with a proper hit effect (body thrown, jerk through the truck, dust, sound, damage).
+  - Huge mutants stand in the road and stop the truck, so you have to steer round them.
+  - When you slow down or stop, they catch up. Everyone feels the jerk. All of it deep and realistic.
 - NEW: you hold either the scanner (radiation meter) or a gun, never both at once. One button switches between them. Carry several guns and switch between them too. Better guns.
 - 1 to 4 people on one split screen, controllers, easy aim. PC first.
 - Road trip: desert, dense forest, snow, cities. Petrol pumps, buildings, garages.
