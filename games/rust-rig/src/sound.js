@@ -2,7 +2,21 @@
 import {G,sin,cos,hypot,max,min,exp,clamp,rnd,lerp} from './core.js';
 let ac,B,out,L={},ECHO,MUF,SEND=null,ringAt=-9;const CARS_=[];
 const env=(g,t,v,a,d)=>{g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+d)};
-export const S={vol:.8,
+export const S={vol:.8,/** 0..1: how much the wind and rain hold their breath before something comes */hq:0,
+ // ---- the mutants. every kind has a noise you hear before you see it
+ stray(x,z,k=0){const[v,p]=S.at(x,z);if(k===1){S.tone(520,900,.16,.2*v,p,'sawtooth',2600);S.tone(880,340,.34,.24*v,p,'triangle',3000,.12);return}if(k===2){S.tone(150,95,.17,.5*v,p,'sawtooth',900,0,40);S.noise(.16,1500,.35*v,p,'bandpass',500);return}S.tone(70+rnd()*20,58,1.1,.24*v,p,'sawtooth',420,0,29);S.noise(1,500,.14*v,p,'bandpass',260)},
+ rasp(x,z,k=1){const[v,p]=S.at(x,z);for(let i=0;i<7;i++)S.noise(.035,2600-i*170,.34*v*k,p,'bandpass',1400,i*(.055+.012*i));S.tone(210,120,.5,.1*v*k,p,'sawtooth',900,.05,38)},
+ swell(x,z){const[v,p]=S.at(x,z);S.tone(48,130,1.7,.42*v,p,'sawtooth',420,0,9);S.noise(1.7,300,.3*v,p,'bandpass',1500);for(let i=0;i<5;i++)S.tone(90+i*22,70+i*20,.12,.3*v,p,'sine',700,.25+i*.26)},
+ call(x,z){const[v0,p]=S.at(x,z),v=min(1,v0*2+.12);S.tone(300,760,.5,.5*v,p,'sawtooth',3400,0,17);S.tone(760,610,1.7,.5*v,p,'sawtooth',3600,.42,23);S.tone(1130,890,1.6,.3*v,p,'square',4200,.45,29);S.tone(170,120,2.2,.4*v,p,'sawtooth',800,.3,11);S.noise(2.1,3000,.4*v,p,'bandpass',900,.3)},
+ gurgle(x,z){const[v,p]=S.at(x,z);for(let i=0;i<6;i++)S.tone(75+rnd()*60,60,.1+rnd()*.08,.26*v,p,'sine',600,i*.13+rnd()*.05);S.noise(.9,420,.12*v,p,'bandpass',240)},
+ scrape(x,z,k=1){const[v,p]=S.at(x,z);S.noise(.75,1500,.3*v*k,p,'bandpass',800);S.tone(640+rnd()*90,560,.6,.05*v*k,p,'sawtooth',2400,0,47);S.noise(.4,240,.35*v*k,p,'lowpass',90)},
+ hum(x,z,k=1){const[v,p]=S.at(x,z);S.tone(117,121,1.8,.16*v*k,p,'sine',500);S.tone(176.5,174,1.8,.1*v*k,p,'sine',700);S.noise(1.6,5200,.05*v*k,p,'highpass');for(let i=0;i<5;i++)S.noise(.008,5000,.3*v*k,p,'highpass',0,rnd()*1.5)},
+ burstwet(x,z){const[v,p]=S.at(x,z);S.tone(120,30,.9,.9*v,p,'sine',300);S.noise(.9,2400,.8*v,p,'lowpass',90);S.tone(900,2600,.35,.12*v,p,'sine',9000);for(let i=0;i<14;i++)S.noise(.01,5200,.4*v,p,'highpass',0,.1+rnd()*2.4)},
+ under(x,z,k=1){const[v,p]=S.at(x,z);S.noise(.9,130,.75*v*k,p,'lowpass',60);S.noise(.6,700,.14*v*k,p,'bandpass',300)},
+ erupt(x,z){const[v,p]=S.at(x,z);S.noise(.7,900,.9*v,p,'lowpass',110);S.tone(60,150,.6,.5*v,p,'sawtooth',600,.05,21);S.noise(1.4,2200,.3*v,p,'bandpass',500,.2)},
+ // far away, no direction you can trust
+ omen(k=1){const p=rnd()*1.6-.8;S.tone(92,61,3.4,.13*k,p,'sawtooth',260,0,3);S.tone(138,88,3,.07*k,-p,'triangle',420,.6,5);S.noise(2.6,320,.1*k,p,'bandpass',160,.2)},
+
  init(){try{ac??=new AudioContext();ac.resume();if(B)return;const n=ac.sampleRate*4;B=ac.createBuffer(1,n,ac.sampleRate);const d=B.getChannelData(0);for(let i=0;i<n;i++)d[i]=Math.random()*2-1;const c=ac.createDynamicsCompressor();c.threshold.value=-14;c.ratio.value=5;out=ac.createGain();out.gain.value=S.vol;MUF=ac.createBiquadFilter();MUF.type='lowpass';MUF.frequency.value=20000;MUF.Q.value=.2;const ws=ac.createWaveShaper(),cv=new Float32Array(1024);for(let i=0;i<1024;i++){const x=i/511.5-1,a=Math.abs(x);cv[i]=Math.sign(x)*(a<.7?a:.7+.28*Math.tanh((a-.7)/.28))}ws.curve=cv;
   out.connect(MUF).connect(c).connect(ws).connect(ac.destination);
   // the echo off far walls and hills: two delays feeding each other, losing the top each time round
@@ -10,7 +24,7 @@ export const S={vol:.8,
   const loop=(type,f,q)=>{const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=ac.createGain();s.buffer=B;s.loop=true;b.type=type;b.frequency.value=f;b.Q.value=q;g.gain.value=0;s.connect(b).connect(g).connect(out);s.start(0,Math.random()*3);return{g,b}};
   L.wind=loop('bandpass',300,.8);L.rain=loop('highpass',2600,.4);L.roll=loop('lowpass',240,.6);L.fire=loop('bandpass',900,.5);L.breath=loop('bandpass',1100,2);
   const o1=ac.createOscillator(),o2=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain();o1.type='sawtooth';o2.type='square';f.type='lowpass';f.frequency.value=260;g.gain.value=0;o1.connect(f);o2.connect(f);f.connect(g).connect(out);o1.start();o2.start();L.eng={o1,o2,f,g}}catch{}},
- set(k,v,f){const l=L[k];if(!l||!ac)return;l.g.gain.setTargetAtTime(v,ac.currentTime,.12);if(f&&l.b)l.b.frequency.setTargetAtTime(f,ac.currentTime,.2)},
+ set(k,v,f){const l=L[k];if(!l||!ac)return;if(k==='wind'||k==='rain'||k==='roll')v*=1-S.hq;l.g.gain.setTargetAtTime(v,ac.currentTime,.12);if(f&&l.b)l.b.frequency.setTargetAtTime(f,ac.currentTime,.2)},
  engine(on,rev,rough){const e=L.eng;if(!e)return;const t=ac.currentTime,f=34+rev*62+(rough?Math.random()*14*rough:0);e.o1.frequency.setTargetAtTime(f,t,.06);e.o2.frequency.setTargetAtTime(f*.5+.4,t,.06);e.f.frequency.setTargetAtTime(170+rev*520,t,.08);e.g.gain.setTargetAtTime(on?.13+rev*.09:0,t,.07)},
  node(v,pan){const g=ac.createGain(),p=ac.createStereoPanner();p.pan.value=clamp(pan,-1,1);g.connect(p).connect(out);if(SEND){const e=ac.createGain();e.gain.value=SEND;p.connect(e).connect(ECHO)}return g},
  noise(dur,f,v=.5,pan=0,type='lowpass',to,wait=0){if(!ac||!B||ac.state!=='running')return;const s=ac.createBufferSource(),b=ac.createBiquadFilter(),g=S.node(0,pan),t=ac.currentTime+wait;s.buffer=B;b.type=type;b.frequency.setValueAtTime(f,t);if(to)b.frequency.exponentialRampToValueAtTime(to,t+dur);env(g,t,v,.004,dur);s.connect(b).connect(g);s.start(t,Math.random()*3);s.stop(t+dur+.02)},
