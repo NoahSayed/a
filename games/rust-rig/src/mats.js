@@ -1,9 +1,11 @@
 // Surfaces. Real photos (CC0, see assets/CREDITS.md) are mixed with paint, rust, dirt and wear on the graphics card while loading.
 import {V,G,rng,floor,sin,cos,PI} from './core.js';
 import {ren,U,pass,FV,HASH,COVER} from './stage.js';import * as WD from './world.js';
-import sand from '../assets/sand.webp';import gravel from '../assets/gravel.webp';import moss from '../assets/moss.webp';import snow from '../assets/snow.webp';import rock from '../assets/rock.webp';import cracks from '../assets/cracks.webp';import bark from '../assets/bark.webp';import planks from '../assets/planks.webp';import siding from '../assets/siding.webp';import wood from '../assets/wood.webp';import concrete from '../assets/concrete.webp';import stain from '../assets/stain.webp';import brick from '../assets/brick.webp';import brick2 from '../assets/brick2.webp';import tiles from '../assets/tiles.webp';import green from '../assets/green.webp';import plate from '../assets/plate.webp';import leather from '../assets/leather.webp';
+import sand from '../assets/sand.webp';import gravel from '../assets/gravel.webp';import moss from '../assets/moss.webp';import snow from '../assets/snow.webp';import rock from '../assets/rock.webp';import cracks from '../assets/cracks.webp';import bark from '../assets/bark.webp';import planks from '../assets/planks.webp';import siding from '../assets/siding.webp';import wood from '../assets/wood.webp';import concrete from '../assets/concrete.webp';import stain from '../assets/stain.webp';import brick from '../assets/brick.webp';import brick2 from '../assets/brick2.webp';import tiles from '../assets/tiles.webp';import green from '../assets/green.webp';import plate from '../assets/plate.webp';import leather from '../assets/leather.webp';import corr from '../assets/corr.webp';import stone from '../assets/stone.webp';
 const R=rng(9),SRC={sand,gravel,moss,snow,rock,cracks,bark,planks,siding,wood,concrete,stain,brick,brick2,tiles,green,plate,leather},PH=Object.keys(SRC),mean=PH.map(()=>new V.Vector3(.5,.5,.5)),PS=1024;
 export const loadPic=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+// one photo by name, decoded once
+const ONE={};export const photo=k=>ONE[k]??=loadPic(SRC[k]||{corr,stone}[k]);
 // ---- the mixer ----
 const BAKE=`precision highp sampler2DArray;uniform sampler2DArray P;uniform sampler2D tN;varying vec2 u;
 uniform vec4 la,lb,sf,ms,ht,x1;uniform vec3 c1,c2,c3,mA,mB;uniform int pat;uniform float e;${HASH}
@@ -98,7 +100,7 @@ float far=smoothstep(7.,30.,dist);if(far>.02){vec2 q=vP.zx*.097;A=mix(A,textureG
 if(wb>.03){vec4 B=textureGrad(tA,vec3(p,float(b)),dx,dy),Bn=textureGrad(tB,vec3(p,float(b)),dx,dy);float ka=wa+A.a*.7,kb=wb+B.a*.7,t=max(ka,kb)-mix(.16,.42,edge),x=max(ka-t,0.),y=max(kb-t,0.);float k=y/(x+y);A=mix(A,B,k);An=mix(An,Bn,k);}
 vec3 c=A.rgb;float h=A.a;vec2 g=An.xy*2.-1.;g*=mix(.62,.3,smoothstep(3.,16.,dist))/(1.+1.9*length(g));gR=An.z;c*=.72+.56*n0.r*.5+.28*n1.r;c=mix(c,c*vec3(1.08,.97,.86),n0.a*.5);
 // wind ripples on open sand and drifted snow, long and soft
-float rk=(1.-road)*(1.-steep)*(W[0]>.4||W[3]>.4?1.:0.)*smoothstep(55.,12.,dist),ra=(vP.x*.5+vP.z*1.2)*mix(4.6,2.1,w)+n0.r*34.+n1.r*8.,rs=sin(ra+.6*sin(ra));g-=normalize(vec2(.5,1.2))*cos(ra+.6*sin(ra))*mix(.2,.14,w)*rk*(1.-ct)*(1.-f*(1.-w));c*=1.+rs*.07*rk;
+float rk=(1.-road)*(1.-steep)*(W[0]>.4||W[3]>.4?1.:0.)*smoothstep(55.,12.,dist),ra=(vP.x*.5+vP.z*1.2)*(s>500.?2.1:4.6)+n0.r*24.+n1.r*5.,rs=sin(ra+.6*sin(ra));g-=normalize(vec2(.5,1.2))*cos(ra+.6*sin(ra))*mix(.2,.14,w)*rk*(1.-ct)*(1.-f*(1.-w));c*=1.+rs*.07*rk;
 // worn tar is grey, not black: lamps have to show on it
 c*=1.+.75*road*tar*(1.-sandy);
 // painted lines, tyre ruts, mud, ice
@@ -126,7 +128,7 @@ const blades=(x,col)=>{for(let i=0;i<95;i++){const px=14+R()*100,l=30+R()*85,b=(
 const card=(t,k)=>sway(new V.MeshStandardMaterial({map:t,alphaTest:.3,alphaToCoverage:true,side:V.DoubleSide,roughness:.85}),k);
 export const leafMat={green:card(leafTex('#16200f','#3f4f2a',256,128,needles),.0035),snow:card(leafTex('#48555a','#dfe7ee',256,128,needles),.003)},grassMat={green:card(leafTex('#1f2814','#56632f',128,128,blades),.09),dry:card(leafTex('#594a2e','#a08a5a',128,128,blades),.07)};
 // ---- load the photos, bake, let the big pictures go ----
-export const ready=(async()=>{const pics=await Promise.all(PH.map(k=>loadPic(SRC[k]))),data=new Uint8Array(PS*PS*4*PH.length),c=document.createElement('canvas');c.width=c.height=PS;const x=c.getContext('2d',{willReadFrequently:true});x.setTransform(1,0,0,-1,0,PS);const lin=v=>Math.pow(v/255,2.2);
+export const ready=(async()=>{const pics=await Promise.all(PH.map(photo)),data=new Uint8Array(PS*PS*4*PH.length),c=document.createElement('canvas');c.width=c.height=PS;const x=c.getContext('2d',{willReadFrequently:true});x.setTransform(1,0,0,-1,0,PS);const lin=v=>Math.pow(v/255,2.2);
  pics.forEach((p,i)=>{x.drawImage(p,0,0,PS,PS);const d=x.getImageData(0,0,PS,PS).data;data.set(d,i*d.length);let r=0,g=0,b=0,n=0;for(let j=0;j<d.length;j+=4*97){r+=lin(d[j]);g+=lin(d[j+1]);b+=lin(d[j+2]);n++}mean[i].set(r/n,g/n,b/n)});
  const P=new V.DataArrayTexture(data,PS,PS,PH.length);P.colorSpace=V.SRGBColorSpace;P.wrapS=P.wrapT=V.RepeatWrapping;P.minFilter=V.LinearMipmapLinearFilter;P.magFilter=V.LinearFilter;P.generateMipmaps=true;P.needsUpdate=true;bu.P.value=P;
  for(const j of jobs)j();

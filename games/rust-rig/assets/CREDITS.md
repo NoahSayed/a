@@ -21,7 +21,9 @@ All pictures here are CC0 1.0 (public domain). They were scaled to 1024 or 512 p
 | cracks | Sandstone Cracks | polyhaven.com/a/sandstone_cracks (was Texture Haven) |
 | bark | Bark Brown 02 | polyhaven.com/a/bark_brown_02 (was Texture Haven) |
 | concrete | Concrete034 | Lennart Demes, ambientcg.com/view?id=Concrete034 |
-| snow | Snow003 | Lennart Demes, ambientcg.com/view?id=Snow003 (was cc0textures.com) |
+| snow | Snow003 | Lennart Demes, ambientcg.com/view?id=Snow003 (was cc0textures.com) (smoothed, grain added) |
+| corr | Corrugated Steel 009 | Lennart Demes, ambientcg.com/view?id=CorrugatedSteel009 |
+| stone | Stone Brick Wall 001 | Dimitrios Savva, Rico Cilliers, polyhaven.com/a/stone_brick_wall_001 |
 | smoke | made for this game | our own noise volumes, no outside source |
 
 Fetched on 2026-12-26 from two npm packages: `@nice2dev/assets-2d` 1.2.0 (its THIRD_PARTY_NOTICES.md lists every picture with author, page and CC0 1.0) and `aframe-enviropacks` 0.10.0 (rock, cracks, bark, snow; its Readme.md says "Textures from Texture Haven and CC0 Textures licensed CC0"). No code from either package is used.

@@ -1,7 +1,7 @@
 // Buildings, garages, raider camps, the city and everything you can use. Built once, baked per 40 m of road and per material.
 // A place is drawn with At: local x along the front, +z out of the front, y up. All sizes in metres.
 import {V,G,sin,cos,hypot,min,max,abs,PI,floor,clamp,lerp,smooth,rng,sqrt} from './core.js';
-import {M,U} from './look.js';
+import {M,U} from './look.js';import {photo} from './mats.js';
 import {ground,circ,rect,root,lamp,FIRES,SPAWN,ITEMS,HOT,ANCH,LAMPS,BLD,HK,addBreakable as brk,roadX,roadY,roadYaw,CROSS,BRIDGE,STN,tube as bent} from './world.js';
 const R=rng(77),PI2=PI/2,pk=a=>a[floor(R()*a.length)],rr=(a,b)=>a+R()*(b-a);
 export const GARAGES=[],CAMPS=[],INTER=[];
@@ -65,11 +65,20 @@ export const X={
  slab:mat(tex(512,2.4,(u,v,k,o)=>{const x=u*4,y=v*4+((x|0)%2)*.5,e=min(x%1,1-x%1,y%1,1-y%1),s=sm(.012,.04,e),q=(((x|0)*5+(y|0)*3)%7)/7,g=(.46+.12*(q-.5)+.16*(N1[k]-.5)+.08*(N3[k]-.5))*(.4+.6*s)*(1-.5*crack(N2[k],.005)*(q>.5));o[0]=g;o[1]=g*.98;o[2]=g*.93;o[3]=1;o[4]=s*.008+q*.003+N3[k]*.002}),{roughness:.9}),
  tile:mat(tex(256,1.2,(u,v,k,o)=>{const x=u*4,y=v*4,e=min(x%1,1-x%1,y%1,1-y%1),s=sm(.015,.045,e),q=(((x|0)*3+(y|0)*5)%4)/4,g=(.7+.08*(q-.5)-.35*sm(.5,.85,N1[k])+.05*(N3[k]-.5))*(.35+.65*s);o[0]=g;o[1]=g*.98;o[2]=g*.92;o[3]=1;o[4]=s*.003}),{roughness:.5}),
  cloth:mat(tex(256,1,(u,v,k,o)=>{const w=sin(u*PI*2*48)*sin(v*PI*2*48),g=.72+.07*w+.24*(N1[k]-.5);o[0]=g;o[1]=g*.98;o[2]=g*.94;o[3]=1;o[4]=w*.001+N1[k]*.02}),{roughness:.97,side:V.DoubleSide}),
+ stone:mat([0,1].map(i=>{const t=new V.DataTexture(new Uint8Array([140,140,140,255]),1,1);t.wrapS=t.wrapT=V.RepeatWrapping;t.magFilter=V.LinearFilter;t.minFilter=V.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;if(!i)t.colorSpace=V.SRGBColorSpace;return t}),{roughness:.95}),
  plain:mat(null,{roughness:.8}),gloss:mat(null,{roughness:.32,metalness:.08}),chrome:mat(null,{roughness:.3,metalness:.85}),
  glass:rooms(mat(null,{roughness:.12,metalness:0})),
  rubber:mat(null,{roughness:.88}),
  // ground slabs in the city take more dirt than walls
  };
+// ---- real photos on the walls (CC0, assets/CREDITS.md): they replace the drawn bricks and boards, or lie under our own seams, cracks and rust ----
+// [photo, pixels, metres per picture, how much of its own colour stays, depth, 1 = photo only, brightness]
+const SHOTS={plaster:['stain',1024,3.6,.5,.006,1,.74],brick:['brick2',1024,2.6,.55,.016,1,.7],conc:['concrete',1024,3.2,.2,.006,0,1],metal:['green',512,2.2,0,.003,0,1],corr:['corr',512,1.5,.25,.02,1,.62],wood:['planks',1024,2.1,.5,.012,1,.62],tar:['gravel',512,2.5,.2,.01,0,1],slab:['concrete',512,2.4,.3,.006,0,1],tile:['tiles',512,1.6,.6,.004,1,.62],stone:['stone',768,2.4,.6,.03,1,.6]};
+export const dressed=Promise.all(Object.entries(SHOTS).map(async([k,[src,n,tile,keep,dep,only,br]])=>{const im=await photo(src),c=document.createElement('canvas');c.width=c.height=n;const x=c.getContext('2d',{willReadFrequently:true});x.setTransform(1,0,0,-1,0,n);x.drawImage(im,0,0,n,n);const p=x.getImageData(0,0,n,n).data,m=[0,0,0],N=n*n;for(let i=0;i<N*4;i+=16)for(let j=0;j<3;j++)m[j]+=p[i+j]*4/N;const lm=m[0]*.3+m[1]*.6+m[2]*.1;
+ const t=X[k].map,q=X[k].normalMap,old=t.image.data,on=t.image.width,oq=q.image.data,d=new Uint8Array(N*4),h=new Float32Array(N),nm=new Uint8Array(N*4);
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){const a=(j*n+i)*4,l=(p[a]*.3+p[a+1]*.6+p[a+2]*.1)/lm,o=(((j*on/n)|0)*on+((i*on/n)|0))*4;h[j*n+i]=min(1.5,l);for(let e=0;e<3;e++){const r=(l+(p[a+e]/m[e]-l)*.6)*(1+(m[e]/lm-1)*keep);d[a+e]=min(255,(only?br*255:old[o+e])*r)}d[a+3]=only?255:old[o+3]}
+ const e=dep*n/tile/2;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const a=(j*n+i)*4,o=(((j*on/n)|0)*on+((i*on/n)|0))*4,z=only?0:max(.2,oq[o+2]/127.5-1);let dx=(h[j*n+(i+1)%n]-h[j*n+(i+n-1)%n])*e,dy=(h[(j+1)%n*n+i]-h[(j+n-1)%n*n+i])*e;if(!only){dx-=(oq[o]/127.5-1)/z;dy-=(oq[o+1]/127.5-1)/z}const w=127/sqrt(dx*dx+dy*dy+1);nm[a]=128-dx*w;nm[a+1]=128-dy*w;nm[a+2]=128+w;nm[a+3]=255}
+ for(const[u,v]of[[t,d],[q,nm]]){u.dispose();u.image={data:v,width:n,height:n};if(only)u.repeat.setScalar(1/tile);u.needsUpdate=true}}));
 const pane=new V.MeshStandardMaterial({color:'#7f9298',transparent:true,opacity:.2,roughness:.07,metalness:.4,depthWrite:false,side:V.DoubleSide});
 const netTex=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.strokeStyle='#8b9095';x.lineWidth=5;for(let i=-128;i<=128;i+=32)for(const q of[1,-1]){x.beginPath();x.moveTo(q>0?i:128-i,0);x.lineTo(q>0?i+128:-i,128);x.stroke()}const t=new V.CanvasTexture(c);t.wrapS=t.wrapT=V.RepeatWrapping;t.repeat.setScalar(4);t.colorSpace=V.SRGBColorSpace;return t})();
 X.net=new V.MeshStandardMaterial({map:netTex,alphaTest:.3,transparent:false,side:V.DoubleSide,roughness:.5,metalness:.6});X.pane=pane;X.pane.nc=X.net.nc=true;
@@ -249,7 +258,7 @@ function deco(q,o,t,trim){const{w,y,h}=o,k=o.kind||'win',z=-t*.55,F=(a,b,c,d,e)=
  else shards(q,0,y,z,w,h,k==='shop'?.55:.75)}
 function shards(q,x,y,z,w,h,f){const n=Math.max(4,floor((w+h)*3));for(let i=0;i<n;i++){if(R()>f)continue;const e=R()*4|0,a=.12+R()*.3,b=.1+R()*.35,u=(R()-.5)*(w-a),v=R()*(h-a),X0=e<2?u:(e===2?-1:1)*(w/2-.05),Y0=e===0?.05:e===1?h-.05:v,d=e===0?[a*.5,b]:e===1?[a*.4,-b]:e===2?[b,a*.5]:[-b,a*.5],p2=e<2?[a,0]:[0,a];const P=[[x+X0,y+Y0,z],[x+X0+p2[0],y+Y0+p2[1],z],[x+X0+d[0],y+Y0+d[1],z],[x+X0+d[0]*.98,y+Y0+d[1]*.98,z]];q.quad(X.pane,'#fff',P)}}
 export function wall(k,mt,col,ax,az,bx,bz,h,ops=[],o={}){const L=hypot(bx-ax,bz-az),t=o.t||.24,y0=o.y0||0,q=k.at(ax,0,az,Math.atan2(-(bz-az),bx-ax),{uo:k.uo}),qi=q.in(),inn=o.in,trim=o.trim||'#5c5040',P=(a,b,c,d)=>{if(b-a<.01||d-c<.01)return;const m=(a+b)/2,y=(c+d)/2;if(inn){q.box(mt,col,m,y,-t*.3,b-a,d-c,t*.6);qi.box(inn[0],inn[1],m,y,-t*.8,b-a,d-c,t*.4)}else q.box(mt,col,m,y,-t/2,b-a,d-c,t)};ops=ops.map(p=>({...p,y:p.y??0,h:p.h??(p.kind==='door'?2.15:1.3)})).sort((a,b)=>a.u-b.u);let u=0;for(const p of ops){const a=p.u-p.w/2,b=p.u+p.w/2;P(u,a,y0,h);if(a-u>.05)q.col(u,-t,a,0);P(a,b,y0,p.y);P(a,b,p.y+p.h,h);if(p.y>.3)q.col(a,-t,b,0,{tall:p.kind==='board'||p.y>1.5});deco(q.at(p.u,0,0),p,t,trim);u=b}P(u,L,y0,h);if(L-u>.05)q.col(u,-t,L,0);
- if(o.base)for(let v=0,i=0;i<=ops.length;i++){const p=ops[i],e=p?(p.y>.4?null:p.u-p.w/2):L;if(e===null)continue;if(e-v>.05)q.box(X.conc,o.base,(v+e)/2,.2,.02,e-v,.4,.06);v=p?p.u+p.w/2:L}return q}
+ if(o.base)for(let v=0,i=0;i<=ops.length;i++){const p=ops[i],e=p?(p.y>.4?null:p.u-p.w/2):L;if(e===null)continue;if(e-v>.05)q.box(o.stone?X.stone:X.conc,o.stone?'#a8a090':o.base,(v+e)/2,.2,.02,e-v,.4,.06);v=p?p.u+p.w/2:L}return q}
 // a building you can walk into. Front is z 0, it runs back to -d
 export function house(k,o){if(!k.wp&&o.crook!==0)k.crook(o.crook??.035,o.flare??.022,-o.d/2,max(o.w,o.d)/2);const{w,d,h,mt,col}=o,W=w/2,inn=o.in||[X.plaster,'#a39a84'],fl=o.floor||[X.tile,'#8f8a7d'],opt={in:inn,trim:o.trim,base:o.base};k.uo=R()*9;
  const doors=[],add=(ops,ax,az,dx,dz)=>{for(const p of ops||[])if(p.main)doors.push([ax+dx*p.u,az+dz*p.u,-dz,dx])};
@@ -257,8 +266,8 @@ export function house(k,o){if(!k.wp&&o.crook!==0)k.crook(o.crook??.035,o.flare??
  const f=k.in();f.box(fl[0],fl[1],0,-.02,-d/2,w-.3,.14,d-.3);if(o.ceil!==false)f.box(X.plaster,o.cc||'#8b8576',0,h-.04,-d/2,w-.3,.08,d-.3);else{for(let i=0;i<=w/2.4;i++)f.box(o.beam||X.wood,o.beam?'#4d5255':'#5c4730',-W+.3+i*(w-.6)/floor(w/2.4),h-.12,-d/2,.14,.24,d-.3)}
  litter(f.at(0,.05,0),-W+.5,-d+.5,W-.5,-.5,floor(w*d*(o.dirt??.3)));
  // heavy corner posts and rough footing stones
- if(o.posts!==0)for(const[a,b]of[[-W,0],[W,0],[W,-d],[-W,-d]]){const s=o.stone;if(s)for(let y=.18,i=0;y<h;y+=.36,i++)k.cb(X.conc,pk(['#9a9284','#857c6e','#aaa190']),a,y,b,i%2?.56:.44,.34,i%2?.44:.56,.06,0,(R()-.5)*.08);else k.cb(o.pmt||X.wood,o.trim||'#5c5040',a,h/2,b,.38,h+.1,.38,.06)}
- if(o.stone)for(const[ops,ax,az,dx,dz,L]of[[o.front,-W,0,1,0,w],[o.right,W,0,0,-1,d],[o.back,W,-d,-1,0,w],[o.left,-W,-d,0,1,d]])for(let u=.3;u<L-.2;){const g=.4+R()*.5;if(!(ops||[]).some(p=>(p.y??0)<.5&&abs(p.u-u-g/2)<p.w/2+g/2+.1))k.cb(X.conc,pk(['#9a9284','#857c6e','#aaa190','#746c60']),ax+dx*(u+g/2)-dz*.06*0,.2+R()*.08,az+dz*(u+g/2),dx?g:.4,.44+R()*.16,dx?.4:g,.08,0,(R()-.5)*.1);u+=g}
+ if(o.posts!==0)for(const[a,b]of[[-W,0],[W,0],[W,-d],[-W,-d]]){const s=o.stone;if(s)for(let y=.18,i=0;y<h;y+=.36,i++)k.cb(X.stone,pk(['#9a9284','#857c6e','#aaa190']),a,y,b,i%2?.56:.44,.34,i%2?.44:.56,.06,0,(R()-.5)*.08);else k.cb(o.pmt||X.wood,o.trim||'#5c5040',a,h/2,b,.38,h+.1,.38,.06)}
+ if(o.stone)for(const[ops,ax,az,dx,dz,L]of[[o.front,-W,0,1,0,w],[o.right,W,0,0,-1,d],[o.back,W,-d,-1,0,w],[o.left,-W,-d,0,1,d]])for(let u=.3;u<L-.2;){const g=.4+R()*.5;if(!(ops||[]).some(p=>(p.y??0)<.5&&abs(p.u-u-g/2)<p.w/2+g/2+.1))k.cb(X.stone,pk(['#9a9284','#857c6e','#aaa190','#746c60']),ax+dx*(u+g/2)-dz*.06*0,.2+R()*.08,az+dz*(u+g/2),dx?g:.4,.44+R()*.16,dx?.4:g,.08,0,(R()-.5)*.1);u+=g}
  const[x,z,nx,nz]=doors[0]||[0,0,0,1],x0=k.wx(-W,0),z0=k.wz(-W,0),x1=k.wx(W,-d),z1=k.wz(W,-d),b={x0:min(x0,x1),x1:max(x0,x1),z0:min(z0,z1),z1:max(z0,z1),y:k.y+h,name:o.name,floor:.05,out:{x:k.wx(x+nx*1.25,z+nz*1.25),z:k.wz(x+nx*1.25,z+nz*1.25)},in:{x:k.wx(x-nx*1.25,z-nz*1.25),z:k.wz(x-nx*1.25,z-nz*1.25)},id:o.id};if(o.bld!==false)BLD.push(b);
  roof(k,o);return f}
 function roof(k,o){const{w,d,h}=o,W=w/2,r=o.roof||'flat',rc=o.rc||'#6a6d6c',e=.35;if(r==='flat'){k.box(X.conc,'#8a867c',0,h+.06,-d/2,w+.1,.14,d+.1);for(const[a,b,c,q]of[[0,-.1,w+.1,.2],[0,-d+.1,w+.1,.2],[-W+.05,-d/2,.2,d],[W-.05,-d/2,.2,d]])k.box(o.pm||o.mt,o.col,a,h+.38,b,c,.6,q);for(const[a,b,c,q]of[[0,-.1,w+.24,.3],[0,-d+.1,w+.24,.3],[-W+.05,-d/2,.3,d+.2],[W-.05,-d/2,.3,d+.2]]){k.box(X.conc,'#a5a094',a,h+.72,b,c+.12,.17,q+.12);k.box(X.conc,'#958f82',a,h+.12,b,c+.2,.14,q+.2)};if(o.clutter!==false)clutter(k.at(0,h+.13,0),w,d)}
