@@ -3,7 +3,7 @@ import {V,G,T,sin,cos,atan2,hypot,min,max,abs,PI,floor,clamp,wrap,rnd,pick} from
 import * as World from './world.js';
 import {scene,puff,burst} from './look.js';import {gunMesh,propMesh} from './props.js';
 import {TR,W} from './truck.js';import {CARS,carNear} from './cars.js';import {RA} from './raiders.js';
-import {S} from './sound.js';import {boom} from './breaks.js';import {noise} from './monsters.js';
+import {mapSvg,mapText} from './map.js';import {S} from './sound.js';import {boom} from './breaks.js';import {noise} from './monsters.js';
 import {P,addItem,live} from './players.js';
 const {ground,collide,inside}=World,INTER=World.INTER||[],GARAGES=World.GARAGES||[];
 // ---- weapons ----
@@ -45,7 +45,8 @@ const rowMake=(p,[k,n,c])=>({t:words(k,n),s:cost(c),ok:can(c),do(){pay(c);made(p
 const damage=()=>{let n=0;for(const k in TR.parts)n+=max(0,95-TR.parts[k]);return Math.ceil(n/70)};
 const inBay=g=>hypot(TR.p.x-g.bay.x,TR.p.z-g.bay.z)<(g.bay.r||5)+2.5;
 const PAGES={
- bag:p=>({h:'Bag',r:[{t:'Use a medkit',s:bag.medkit+' left',ok:bag.medkit>0&&p.hp<100,do(){heal(p,'medkit');p.menu=null}},{t:'Use an antidote',s:p.bite?bag.antidote+' left':'You are not bitten',ok:bag.antidote>0&&p.bite>0,do(){heal(p,'antidote');p.menu=null}},{t:'Use a bandage',s:bag.bandage+' left',ok:bag.bandage>0&&p.hp<100,do(){heal(p,'bandage');p.menu=null}},{t:'Eat',s:bag.food+' left',ok:bag.food>0&&p.hp<100,do(){heal(p,'food');p.menu=null}},...MAKE.map(m=>{const r=rowMake(p,m);r.t='Make '+r.t;return r})]}),
+ map:p=>({h:'Road map',svg:mapSvg(),txt:mapText(),r:[{t:'Fold it up',ok:true,do(){p.menu=null}}],back:'bag'}),
+ bag:p=>({h:'Bag',r:[{t:'Look at the map',ok:true,do(){open(p,'map')}},{t:'Use a medkit',s:bag.medkit+' left',ok:bag.medkit>0&&p.hp<100,do(){heal(p,'medkit');p.menu=null}},{t:'Use an antidote',s:p.bite?bag.antidote+' left':'You are not bitten',ok:bag.antidote>0&&p.bite>0,do(){heal(p,'antidote');p.menu=null}},{t:'Use a bandage',s:bag.bandage+' left',ok:bag.bandage>0&&p.hp<100,do(){heal(p,'bandage');p.menu=null}},{t:'Eat',s:bag.food+' left',ok:bag.food>0&&p.hp<100,do(){heal(p,'food');p.menu=null}},...MAKE.map(m=>{const r=rowMake(p,m);r.t='Make '+r.t;return r})]}),
  bench:(p,g)=>({h:g.name||'Workbench',r:[{t:'Make things',ok:true,do(){open(p,'make',g)}},{t:'Improve a gun',ok:true,do(){open(p,'guns',g)}},{t:'Improve the truck',s:inBay(g)?'':'Park the truck inside first',ok:inBay(g),do(){open(p,'truck',g)}},{t:'Repair the whole truck',s:damage()?inBay(g)?cost({scrap:damage()}):'Park the truck inside first':'Nothing is broken',ok:damage()>0&&inBay(g)&&bag.scrap>=damage(),do(){pay({scrap:damage()});for(const k in TR.parts)TR.fix(k,100);TR.fire=0;S.craft?.();note(p,'The truck is as good as it gets')}}]}),
  make:p=>({h:'Make things',r:[...MAKE,...BENCH].map(m=>rowMake(p,m)),back:'bench'}),
  guns:p=>({h:'Improve a gun',r:p.guns.map(g=>{const c={part:1+g.lv,scrap:3+g.lv*2};return{t:WPN[g.id].n+(g.lv?' +'+g.lv:''),s:g.lv>1?'Fully improved':cost(c),ok:g.lv<2&&can(c),do(){pay(c);g.lv++;S.craft?.();note(p,WPN[g.id].n+(WPN[g.id].melee?' hits harder':' hits harder and holds more'));save()}}}),back:'bench'}),

@@ -34,8 +34,10 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
   - Fallout: irradiated places with a kind of mutant each, big mutants with weapons, glowing ones that leak radiation, bloated animals, notes and small stories in places, junk crafting
   - The six new kinds are described in `MONSTERS.md`: Lantern, Caller, Roofer, Hauler, Strays, Digger
 - [ ] J. Movement: jump, slide, vault, climb, kick, pick up and throw loose things. Loose things as real bodies that never overlap (`objects.js`)
-- [ ] K. Light: clean flashlight and headlight beams, darker night, everyone sees less
-- [ ] L. Paper map of the road in the bag menu, all wording proofread
+- [x] K. Light: real flashlight and headlight beams, darker night, everyone sees less
+  - [ ] Cars that players drive need their own light on the road (after the movement work is joined)
+- [x] L. Paper map of the road in the bag
+  - [ ] Proofread all wording once more at the end
 - [ ] M. Fixing cars, not only the truck
 - [ ] N. Guns again: many more parts and shape, moving parts, visible upgrades (`RAIDERS_AND_CARS.md`)
 - [ ] O. Three raider gangs with their own people and cars, bosses, better road fights (`RAIDERS_AND_CARS.md`)
