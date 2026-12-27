@@ -343,6 +343,18 @@ const sofa=(k,x,z,ry,c='#5a4a40')=>{const q=k.at(x,0,z,ry);q.cb(X.cloth,c,0,.27,
 const stove=(k,x,z,ry)=>{const q=k.at(x,0,z,ry);q.cb(X.metal,'#2b2c2d',0,.5,0,.6,.75,.55,.04);q.cb(X.metal,'#37383a',0,.45,.28,.36,.36,.03,.02);q.cyl(X.metal,'#2b2c2d',0,1.9,-.1,.075,.075,2.1,0,0,0,10);for(const e of[-.22,.22])q.box(X.metal,'#2b2c2d',e,.07,0,.05,.14,.4);q.box(X.lit,'#ffffff',0,.45,.299,.001,.001,.001);q.col(-.32,-.3,.32,.3,{tall:false})};
 const sink=(k,x,z,ry)=>{const q=k.at(x,0,z,ry);q.cb(X.gloss,'#c9c6ba',0,.82,0,.5,.16,.42,.05);q.cyl(X.gloss,'#c9c6ba',0,.4,-.05,.08,.07,.75);q.bar(X.chrome,'#9a9da0',0,.9,-.16,0,1.05,-.08,.015);q.box(X.glass,'#3a4448',0,1.5,-.2,.5,.7,.02);q.cb(X.gloss,'#c5c2b6',.75,.22,.02,.36,.42,.5,.08);q.cb(X.gloss,'#c5c2b6',.75,.6,-.2,.4,.4,.18,.04);q.col(-.25,-.22,1,.25,{tall:false})};
 const lampHang=(k,x,y,z,on,o={})=>{k.bar(X.plain,'#151515',x,y+.5,z,x,y+.05,z,.008,4);k.cyl(X.metal,'#39443c',x,y+.03,z,.2,.05,.12,0,0,0,12,false);if(on){const m=glowBox(k,x,y-.02,z,.09,.07,.09,'#ffd29a');k.lamp(x,y-.15,z,o.c||'#ffc98a',o.i||11,o.d||10,{flick:o.flick,mesh:m})}else k.cyl(X.gloss,'#8c897c',x,y-.02,z,.04,.04,.07)};
+const lathe=p=>new V.LatheGeometry(p.map(q=>new V.Vector2(...q)),24);
+// a coat on a wire hanger: shoulders, a body that falls in folds, two sleeves hanging from the seams, a collar. x is along the rail
+const coat_=(len,seed)=>{const P=[],I=[],n=22,ring=(L,close)=>{const i0=P.length/3;for(const q of L)P.push(...q);return i0},tube=(R_)=>{const a=R_.map(r=>ring(r));for(let j=0;j<a.length-1;j++)for(let i=0;i<n;i++){const p=a[j]+i,q=a[j]+(i+1)%n,r=a[j+1]+i,s=a[j+1]+(i+1)%n;I.push(p,q,r,q,s,r)}};
+ // [down from the rail, half width, half depth]
+ const B=[[.1,.055,.05],[.115,.075,.055],[.15,.15,.062],[.19,.205,.07],[.25,.222,.078],[.4,.225,.085],[.6,.228,.088],[.1+len*.92,.24,.092],[.1+len,.238,.09],[.1+len-.02,.215,.07]];
+ tube(B.map(([y,w,d],j)=>Array.from({length:n},(_,i)=>{const a=i/n*PI*2,f=1+(j>4?.13*(j-4)/5:.0)*sin(a*7+seed*2.1+y*2.5),c=cos(a),s=sin(a);return[s*d*f*(abs(s)>.96&&s<0?.8:1),-y+(j<4?-.0:.008*sin(a*3+seed)),Math.sign(c)*Math.pow(abs(c),.75)*w*(j>4?1+.02*sin(a*5+seed):1)]})));
+ for(const e of[-1,1]){const S=[[.165,.185,.05,.03],[.2,.222,.062,.04],[.3,.25,.062,.052],[.44,.262,.056,.05],[.56,.262,.05,.047],[.68,.258,.047,.044],[.7,.257,.046,.043],[.69,.257,.034,.032]];tube(S.map(([y,z,dx,dz],j)=>Array.from({length:n},(_,i)=>{const a=-e*i/n*PI*2*-1*e,w=1+.1*sin(y*38+a*2+seed)*(j>1?1:0);return[sin(a)*dx*w+.012*sin(y*6+seed),-y,e*z+cos(a)*dz*w]})))}
+ const g=new V.BufferGeometry();g.setAttribute('position',new V.Float32BufferAttribute(P,3));g.setIndex(I);g.setAttribute('uv',new V.Float32BufferAttribute(new Float32Array(P.length/3*2).map((_,i)=>i%2?P[(i>>1)*3+1]:P[(i>>1)*3]+P[(i>>1)*3+2]),2));g.computeVertexNormals();return g};
+const jacket=(k,x,y,z,ry,c,len,seed)=>{const q=k.at(x,y,z,ry);q.geo(X.cloth,c,coat_(len,seed),0,0,0);
+ // the hanger's hook over the rail, its shoulders, a zip and two pockets
+ q.bar(X.chrome,'#8a8d8f',0,-.02,0,0,-.11,0,.004,6);q.geo(X.chrome,'#8a8d8f',new V.TorusGeometry(.026,.0035,6,14,PI*1.3),0,.005,0,0,PI2,0);
+ q.cb(X.cloth,c,.0,-.115,0,.105,.05,.15,.02);q.cb(X.metal,'#6f6a5c',.092,-.16-len*.42,.012,.006,len*.74,.012,.002);for(const e of[-1,1])q.cb(X.cloth,c,.09,-.1-len*.68,e*.115,.02,.15,.12,.008)};
 const tubeL=(k,x,y,z,ry,on,o={})=>{const q=k.at(x,y,z,ry);q.box(X.metal,'#a3a59c',0,.06,0,.16,.05,1.4);if(on){const m=glowBox(q,0,0,0,.07,.05,1.25,'#d3e2d6');q.lamp(0,-.25,0,'#c4d8c8',o.i||13,o.d||13,{flick:o.flick,mesh:m})}else q.box(X.gloss,'#8d9088',0,0,0,.07,.05,1.25)};
 // ---- things you can use. Each stands with its back to -z; you use it from +z ----
 export const I={
@@ -656,7 +668,9 @@ function yard(){const r0=R;R=rng(9090);const k=new At(0,0,YZ,0),Y=YARD,G_=Y.gate
   for(let i=0;i<6;i++)Y.guns.push({x:f.wx(-5.1+i*1.08,-D+1.95),z:f.wz(-5.1+i*1.08,-D+1.95),y:1.03});for(const x of[-3.1,-1.7])k.uo=0;I.crate(f,4.9,-D+.6,0,{col:'#59603f'});f.cb(X.wood,'#6a5a3a',-6,.2,-D+3.2,.6,.36,.5,.02);
   // the rail: coats, vests, helmets on a shelf
   const rx=3.4,rz=-2.6;for(const e of[-1,1]){f.cyl(X.metal,'#5a5f61',rx+e*1.5,.9,rz,.025,.025,1.8);f.box(X.metal,'#5a5f61',rx+e*1.5,.03,rz,.06,.05,.6);f.circ(rx+e*1.5,rz,.12,{tall:false})}f.cyl(X.metal,'#6a6e70',rx,1.8,rz,.02,.02,3.05,0,0,PI2);
-  for(let i=0;i<11;i++){const x=rx-1.3+i*.26,c=pk(['#4a4438','#5a3a2a','#3b4a3c','#6a6048','#2f3438','#7a4a2a','#8a7a5a']),h=.75+R()*.3;f.cyl(X.metal,'#4a4e50',x,1.75,rz,.006,.006,.1);f.cb(X.cloth,c,x,1.68-h/2,rz,.13,h,.46,.05,0,(R()-.5)*.2,0);for(const e of[-1,1])f.cb(X.cloth,c,x,1.42-h*.3,rz+e*.27,.1,h*.72,.12,.04,e*.12,(R()-.5)*.2)}
+  ['#4a4438','#5a3a2a','#3b4a3c','#6a6048','#2f3438','#7a4a2a','#8a7a5a','#33505c','#59602f'].forEach((c,i)=>jacket(f,rx-1.25+i*.31,1.8,rz,(R()-.5)*.34,c,i%3===1?.98:.72,i));
+  // hats and masks on a shelf by the wall
+  {const sx=W/2-.28;f.box(X.wood,'#5c452e',sx,1.55,rz-1.1,.36,.04,2);f.box(X.wood,'#5c452e',sx,1.95,rz-1.1,.36,.04,2);const H=(z,y,n)=>{if(n===0){f.geo(X.cloth,'#3a2f24',lathe([[0,.13],[.06,.13],[.1,.1],[.11,.02],[.2,.0],[.235,.02],[.2,-.006],[.1,-.004]]),sx,y,z)}else if(n===1){f.geo(X.gloss,'#b07f14',lathe([[0,.15],[.05,.145],[.1,.11],[.125,.05],[.13,0],[.155,-.004],[.13,-.01]]),sx,y,z);f.cb(X.gloss,'#b07f14',sx,y+.145,z,.2,.02,.03,.008)}else{f.geo(X.gloss,'#b3a688',lathe([[0,.24],[.06,.232],[.11,.19],[.135,.11],[.13,.02],[.11,0]]),sx,y,z);f.cb(X.plain,'#0b0b0c',sx-.1,y+.1,z,.08,.09,.17,.02)}};[[.6,1],[.1,0],[-.45,2]].forEach(([z,n])=>H(rz-1.1+z,1.575,n));[[.4,0],[-.3,1]].forEach(([z,n])=>H(rz-1.1+z,1.975,n))}
   Y.wear={x:f.wx(rx,rz+.9),z:f.wz(rx,rz+.9)};lampHang(f,-2.4,2.6,-D+2.6,1,{i:15,d:12});lampHang(f,3,2.6,-3.4,1,{i:13,d:11,flick:.94});sofa(f,4.6,-D+3.2,-PI2,'#5a4a40')}
  // the bays, work lamps on stands, and bulbs on a wire across everything
  for(const[x,z]of Y.rigs)bayMarks(k,x,z+.9,4.6,10);

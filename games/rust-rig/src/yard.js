@@ -3,7 +3,7 @@
 import {V,G,sin,cos,hypot,min,max,abs,PI,rnd,smooth,wrap,atan2} from './core.js';
 import {YARD,YZ,INTER,ground} from './world.js';
 import {TR,W,RIG,ENG,parkRig,resetTruck,strip} from './truck.js';import {S} from './sound.js';
-import {P,items,addItem,resetPlayer} from './players.js';import {bag,note,newGun,hasKit,save} from './gear.js';
+import {P,items,addItem,resetPlayer} from './players.js';import {bag,note,newGun,hasKit,save,open} from './gear.js';
 import {cargo} from './cargo.js';import {addCar} from './cars.js';
 const at=q=>({x:q.x,z:q.z}),Z=z=>YZ+z,WHEEL=['fl','fr','rl','rr'],v=new V.Vector3();
 export const goal='Reach the convoy at the city bridge before dawn';
@@ -34,7 +34,7 @@ export function yardGoal(){const y=G.yard,m=missing();if(m.length)return RIG[TR.
  return TR.on?'Drive up to the gate':'Load what you need, get in and start the engine'}
 const waiting=()=>P.filter(p=>p.on&&p.mode!=='dead'&&p.z>YZ-1.5&&!(p.mode==='seat'||p.mode==='move'));
 /** things to do with a part in the hands, or with nothing in them, at the truck */
-export function yardHere(p){if(abs(TR.spd)>.6)return null;const c=p.carry;TR.toLocal(v.set(p.x,TR.p.y,p.z),v);const x=v.x,z=v.z,nose=z<-1.9&&z>-5.2&&abs(x)<2.2;
+export function yardHere(p){if(abs(TR.spd)>.6)return null;const c=p.carry;if(!c&&hypot(p.x-YARD.wear.x,p.z-YARD.wear.z)<1.7)return{k:'we',t:'{use}: change clothes',do(){open(p,'wear')}};TR.toLocal(v.set(p.x,TR.p.y,p.z),v);const x=v.x,z=v.z,nose=z<-1.9&&z>-5.2&&abs(x)<2.2;
  if(c?.k==='battery')return TR.noB&&nose?{k:'fb',t:'Hold {use}: fit the battery',h:2.4,snd:1,do(){used(p,c);TR.noB=false;TR.batt=100;S.ui(2);S.metal(p.x,p.z,.5);say_(p,'The battery is in')}}:null;
  if(c?.k==='door'){for(const i of[0,1]){const s=i?1:-1,k=i?'doorR':'doorL';if(TR.gone[k]&&x*s>.9&&x*s<3&&z>-1.9&&z<1.6)return{k:'fd'+i,t:'Hold {use}: hang the '+(i?'right':'left')+' door on its hinges',h:3,snd:1,do(){used(p,c);TR.fix(k,100);S.metal(p.x,p.z,.9);say_(p,'The door is on')}}}return null}
  if(c)return null;
