@@ -271,7 +271,11 @@ function wheelHands(l,r){if(!wheelNode)TR.g.traverse(o=>{if(!wheelNode&&o.childr
 // height of the sight line above the gun's origin, and how far in front of the eye the gun is held
 const SIGHT={crossbow:[.094,-.34],flaregun:[.098,-.42],lmg:[.112,-.36],flamer:[.1,-.38],sawn:[.088,-.34],shotgun:[.112,-.36],pistol:[.096,-.42],revolver:[.129,-.42],smg:[.118,-.34],rifle:[.101,-.34],sniper:[.115,-.3],mounted:[.15,-.4]};
 const holds=p=>{const g=curGun(p),w=WPN[g.id];return w.melee||p.carry||p.menu||p.scan?null:w};
-function aimArgs(p,a,pull){const w=holds(p);if(!w)return false;aimV.set(0,0,-20).applyQuaternion(p.cam.quaternion).add(p.cam.position);a.aim=aimV;a.long=!!w.two||p.gid==='sawn';a.hand2=w.two?p.h2?.[p.gid]:null;a.rec=p.kick;a.reload=p.rel>0?clamp(1-p.rel/(w.rel||1),0,1):-1;a.pull=pull;return true}
+function aimArgs(p,a,pull){const w=holds(p);if(!w)return false;aimV.set(0,0,-20).applyQuaternion(p.cam.quaternion).add(p.cam.position);a.aim=aimV;a.long=!!w.two||p.gid==='sawn';a.hand2=w.two?p.h2?.[p.gid]:null;a.rec=p.kick;a.reload=p.rel>0?clamp(1-p.rel/(w.rel||1),0,1):-1;a.pull=pull;
+ // the others see the gun lowered until you aim, shoot, reload or something is close
+ if((p.ltk=(p.ltk||0)-1)<0){p.ltk=12;p.foeN=false;for(const m of foes())if(hypot(m.x-p.x,m.z-p.z)<15){p.foeN=true;break}}
+ if(p.aim>.2||p.kick>.15||p.q?.fire||p.rel>0)p.rdy=90;else if(p.rdy>0)p.rdy--;
+ p.lowg=lerp(p.lowg??1,p.rdy>0||p.foeN?0:w.two||p.gid==='sawn'?.92:.8,.11);a.low=w.melee?0:p.lowg;return true}
 /** how far the muzzle would be inside a wall */
 function muzzlePull(p){if(p.mode!=='foot'||!holds(p))return 0;const L=.36-(p.mz?.[p.gid]??-.5),px=p.cam.position.x,pz=p.cam.position.z,sx=-sin(p.yaw)*cos(p.pitch),sz=-cos(p.yaw)*cos(p.pitch),ex=px+sx*L,ez=pz+sz*L;let t=1;near(min(pz,ez)-1,max(pz,ez)+1,w=>{if(!w.tall)return;const q=segHit(px,pz,ex,ez,w);if(q&&q<t)t=q});return clamp((1-t)*L,0,.4)}
 // what the driver sees: their own fists closed round the rim, forearms coming back towards them
