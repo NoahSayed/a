@@ -2,7 +2,7 @@
 // A place is drawn with At: local x along the front, +z out of the front, y up. All sizes in metres.
 import {V,G,sin,cos,hypot,min,max,abs,PI,floor,clamp,lerp,smooth,rng,sqrt} from './core.js';
 import {M,U} from './look.js';import {photo} from './mats.js';
-import {ground,circ,rect,root,lamp,FIRES,SPAWN,ITEMS,HOT,ANCH,LAMPS,BLD,HK,addBreakable as brk,roadX,roadY,roadYaw,CROSS,BRIDGE,STN,YZ,rside,roadHW,WIDE,tube as bent} from './world.js';
+import {ground,circ,rect,root,lamp,FIRES,SPAWN,ITEMS,HOT,ANCH,LAMPS,BLD,HK,addBreakable as brk,roadX,roadY,roadYaw,CROSS,BRIDGE,STN,YZ,rside,roadHW,WIDE,near,tube as bent} from './world.js';
 let R=rng(77);const cR=rng(5),PI2=PI/2,pk=a=>a[floor(R()*a.length)],rr=(a,b)=>a+R()*(b-a);
 export const GARAGES=[],CAMPS=[],INTER=[];
 // ---- chunks: one group per 40 m, hidden when nobody is near ----
@@ -731,6 +731,15 @@ function motorway(){const r0=R;R=rng(907);const at=(s,x=0,o)=>{const X=roadX(s)+
  {const q=at(47,-1.6).at(0,0,0,.8);q.cb(X.cloth,'#2d3a4a',0,.62,0,.4,.3,.72,.12);q.geo(X.cloth,'#2d3a4a',new V.SphereGeometry(.24,10,7,0,PI,0,PI2+.2),0,.78,-.2,0,0,0);for(const e of[-.2,.2]){for(const z of[-.3,.3])q.cyl(X.rubber,'#161718',e,.13,z,.13,.13,.04,0,0,PI2,12);q.bar(X.chrome,'#8a8d8e',e,.13,-.3,e,.5,.3,.014,5);q.bar(X.chrome,'#8a8d8e',e,.13,.3,e,1.02,-.52,.014,5)}q.bar(X.chrome,'#8a8d8e',-.2,1.02,-.52,.2,1.02,-.52,.016,5)}
  for(const[s,x]of[[45,4.8],[72,-8.9],[96.5,8.8]])brk('crate',rside(s,0)+x,-s,{r:R()});for(const[s,x]of[[49.5,-9.8],[73.5,9.6]])brk('barrel',roadX(s)+x,-s);
  R=r0}
+// ---- the avenue: the last cars of the city, all pointing at the bridge. One lane in the middle was pushed free ----
+function avenue(){const r0=R;R=rng(4411);const cols=['#6a2f28','#2d4a5a','#7a6a42','#3a3f3c','#59603f','#8a5a2a'],busy=(s,x,hw,hl)=>{const X=roadX(s)+x;let b=CROSS.some(c=>abs(c-s)<9)||CAMPS.some(c=>abs(c.s-s)<24);if(!b)near(-s-hl-2,-s+hl+2,c=>{if(c.off)return;const x0=c.box?c.x0:c.x-c.r,x1=c.box?c.x1:c.x+c.r,z0=c.box?c.z0:c.z-c.r,z1=c.box?c.z1:c.z+c.r;if(x1>X-hw&&x0<X+hw&&z1>-s-hl&&z0<-s+hl)b=true});return b};
+ const kind=()=>pk(['sedan','sedan','hatch','hatch','van','pickup']);
+ for(const[a,b,dens]of[[1186,1250,.86],[1272,1300,.6],[1336,1440,.8],[1464,1500,.7]])for(const sd of[-1,1]){let s=a+rr(0,3);while(s<b){const t=kind(),l=CAR[t].L,go=R()<dens,tw=rr(-.08,.08)+(R()<.16?rr(-.25,.25):0),x=sd*rr(4.75,5.1),o={tw},u=R(),v=R(),curb=R()<.2;
+   if(go&&!busy(s,x,1.15,l/2+.25)){if(u<.16)o.burnt=1;else if(u<.34){o.use=1;o.fuel=2+Math.round(v*7)}car(new At(roadX(s),0,-s),t,x,0,PI+roadYaw(s)+tw,o);
+     if(curb&&!busy(s+1,sd*8.3,1.2,l/2+.3))car(new At(roadX(s+1),0,-s-1),pk(['sedan','hatch']),sd*8.3,0,PI+roadYaw(s)+rr(-.4,.4),{burnt:v<.4?1:0});
+     for(let i=0;i<2;i++){const c=pk(cols),bx=sd*rr(3.3,3.7),bs=s+rr(-2,2),q=new At(roadX(bs)+bx,ground(roadX(bs)+bx,-bs),-bs,0).at(0,0,0,R()*6.3),w=R();if(w<.45){const h=rr(.42,.6);q.cb(X.cloth,c,0,.13,0,h*.72,.24,h,.05)}else if(w<.75)q.cb(X.cloth,c,0,.13,0,.5,.26,.3,.11);else q.cb(X.cloth,c,0,.03,0,.8,.05,.55,.02,0,0,.03)}}
+   s+=l+rr(.7,2.2)}}
+ R=r0}
 export function buildPlaces(){
  HK.art=n=>{const g=new V.Group(),m=new Map(),a=new At(0,0,0,0,{m,ex:.5,gy:0});a.sign(n,0,2.05,.09,1.7,null,{rz:.05,back:false});a.cb(X.wood,'#5c4a38',0,2.05,.02,1.86,1,.12,.05,0,0,.05);meshes(m,g).forEach(q=>q.updateMatrix());return g};
- desert();giants();station();strip();woods();pass();city();bridge();yard();motorway();bake()}
+ desert();giants();station();strip();woods();pass();city();bridge();yard();motorway();avenue();bake()}
