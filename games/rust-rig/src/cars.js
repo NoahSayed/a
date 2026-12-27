@@ -2,7 +2,7 @@
 // Same model space as the truck: ground at y 0, nose towards -z. c.p is the centre of mass, c.g.position the model origin.
 import {V,G,sin,cos,atan2,hypot,min,max,abs,PI,sqrt,sign,clamp,lerp,ease,smooth,vn,rnd} from './core.js';
 import * as WD from './world.js';import {ground,normal,surf,near,roadX} from './world.js';
-import {scene,beam,puff,burst,DUST} from './look.js';import {coachMat,dentGeo,dentable,bake} from './coach.js';
+import {scene,beam,puff,burst,DUST} from './look.js';import {glare} from './fx.js';import {coachMat,dentGeo,dentable,bake} from './coach.js';
 import {TR,ATLAS,flatBox,knock,IY} from './truck.js';import {T} from './core.js';
 import {tyre,box,gears,steerLimit,steady,WHEEL,GRAV} from './drive.js';import {carModel,carKit,GANG} from './carbody.js';import {gunMesh} from './props.js';
 const v3=(x=0,y=0,z=0)=>new V.Vector3(x,y,z),S0=WD.START??0,S1=WD.END??1010;
@@ -112,8 +112,11 @@ export function stepCars(d){d=min(d,.1);if(!(d>0)||!CARS.length)return;const n=m
  for(let i=0;i<CARS.length;i++)for(let j=i+1;j<CARS.length;j++){const a=CARS[i],b=CARS[j];if(a.asleep&&b.asleep||abs(a.p.x-b.p.x)>6.5||abs(a.p.z-b.p.z)>6.5||abs(a.p.y-b.p.y)>1.8)continue;if(hitB(a.box,b.box)){meet(a,b);place(a);place(b)}}}
 // ---- how they look while driving ----
 const FC={r:1,gn:.36,b:.05};
+// head lamps x,y,z of each kind, the last is an extra pair
+const HLAMP={buggy:[[.27,.98,-1.2],[.2,1.95,-.3]],pickup:[[.72,1.12,-2.42],[.42,2.13,.58]],sedan:[[.62,.96,-2.34]],van:[[.64,1.12,-2.38]]},hl0=v3(),hl1=v3();
+function carGlare(c){c.toWorld(hl0.set(0,1,0),hl0);c.toWorld(hl1.set(0,.96,-1),hl1);hl1.sub(hl0).normalize();const L=HLAMP[c.type];for(let i=0;i<L.length;i++)for(let e=-1;e<2;e+=2){const q=L[i];c.toWorld(hl0.set(q[0]*e,q[1],q[2]),hl0);glare(hl0.x,hl0.y,hl0.z,hl1.x,hl1.y,hl1.z,i?.2:.42,i?.4:.9)}}
 export function drawCars(n,d){for(const c of CARS){if(c.gm)c.gm.visible=!!c.gun&&!c.who[c.gunSeat]?.src;const K=c.K,E=c.mt.u.uEm.value;for(const w of c.wh){if(w.off)continue;w.a=(w.a-w.sp/w.R*d)%(PI*2);const wb=w.hp<45?(45-w.hp)*.0025*sin(w.a):0;w.o.position.set(w.x,w.y-w.L,w.z);w.o.rotation.set(0,w.f?-c.st:0,wb,'YXZ');w.m3.rotation.x=w.a}
-  c.swm.rotation.z=-c.st*5;const li=c.lights&&!c.dead&&(c.on||c.fuel>0)?1:0;if(!c.dead){E[1]=E[2]=li*2;E[3]=E[4]=(c.brk>K.m*7?5:.7)*li;E[6]=li*.6;E[7]=c.on?.8:0}c.bm.visible=li>0;
+  c.swm.rotation.z=-c.st*5;const li=c.lights&&!c.dead&&(c.on||c.fuel>0)?1:0;if(!c.dead){E[1]=E[2]=li*2;E[3]=E[4]=(c.brk>K.m*7?5:.7)*li;E[6]=li*.6;E[7]=c.on?.8:0}c.bm.visible=li>0;if(li)carGlare(c);
   const e=c.p;const vx=c.v.x,vz=c.v.z;if((c.hp<35||c.dead&&c.fire>.13)&&(c.smk-=d)<0){c.smk=.07;c.toWorld(t2.set((rnd()-.5)*.9,.95,(c.type==='buggy'?1.2:K.z0+.7)+rnd()*.5),t2);puff(t2.x,t2.y,t2.z,{vx:vx*.3,vz:vz*.3,vy:1.4+rnd(),s:.35,g:1.2,l:1.7,a:.2+c.fire*.25,r:.04,gn:.04,b:.042})}
   if(c.fire>.02&&rnd()<d*40*(.3+c.fire)){c.toWorld(t2.set((rnd()-.5)*1.1,.9,c.dead?lerp(K.z0,K.z1,rnd()):(c.type==='buggy'?1.2:K.z0+.7)),t2);puff(t2.x,t2.y,t2.z,{vx:vx*.8,vz:vz*.8,vy:1.6+rnd()*1.4,s:.12+.2*c.fire*rnd(),g:-.1,l:.4,glow:1.6,...FC})}
   if((c.dst-=d)<0){c.dst=.07;for(const w of c.wh){if(w.off||!w.n)continue;const k=abs(c.spd)*.04+w.slip*.16;if(rnd()>k)continue;const q=DUST[w.s]||DUST.road;c.toWorld(t2.set(w.x,.08,w.z+.3),t2);puff(t2.x,t2.y,t2.z,{vx:vx*.2+(rnd()-.5),vz:vz*.2+(rnd()-.5),vy:.5+rnd()*.5+w.slip*.08,s:.36,g:1.4,l:1.3,a:min(.3,.07+k*.25)*(w.s==='road'?.45:1),r:q[0],gn:q[1],b:q[2]})}if(c.rub>1.5&&rnd()<.7){ev.sound('scrape',e.x,e.z,min(1,c.rub*.1));burst(3,e.x,ground(e.x,e.z)+.1,e.z,3,{glow:5,r:1,gn:.6,b:.2,s:.03,g:0,l:.4,gr:6})}c.rub=0;if(abs(c.spd)>5&&c.wh.some(w=>w.slip>3)&&rnd()<.5)ev.sound('skid',e.x,e.z,1)}}}

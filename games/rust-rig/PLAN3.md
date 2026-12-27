@@ -32,7 +32,7 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
   - [x] W2. Cans are real: each can holds its own litres; carry, pour, siphon into it, stow it in the truck, see it on the rack, take it out. No painted-on cans
   - [x] W3. Other things (loot, wheels, bottles, junk) can be stowed in the truck and taken out, and stay where they are left, saved with the trip
   - [ ] W4. (arc and same buttons done; left: test with a real controller) Pick up, drop, throw: same simple buttons on a controller and keys, with a clear prompt and a throw arc
-  - [ ] W5. (done: own font built in, key and controller buttons drawn as buttons, clearer prompts, health bar, big ammo count, tidy garage menus) Words: one more read of everything at the end
+  - [x] W5. (all sentences read once more on 27 Dec) (done: own font built in, key and controller buttons drawn as buttons, clearer prompts, health bar, big ammo count, tidy garage menus) Words: one more read of everything at the end
   - [x] W6. (done: tyre tracks, gear nod and sound, view into bends, wider view with speed, rumble per ground) Driving: weight, steering, camera, sound, rumble; test on a pad mapping
   - [x] W7. AI: infected spread out, climb after you and pull you down (dogs and diggers cannot reach you up there); raiders search corners, throw fire at people who sit still, flank, break and run; bosses carry the heavy machine gun after the desert
   - [ ] W8. Graphics: go on with real surfaces, light. (Done: real fir branches, snow firs, ferns, rounder glow, jet of fire). Next: far trees, bushes, grass, desert plants, close look at sand and road Done since: grass of real blades, snow on the windy side of trees, better drifts, dirty clothes, headlights light the trees, ground floors round city corners.
@@ -53,6 +53,7 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
 - [x] W8c. Wreck cars rebuilt: wheel arches, door and bonnet lines, seats and wheel behind real cracked glass, grilles, lamps, bent bumpers, dents, some with the bonnet up, some without wheels. They no longer flare white.
 - [x] W8d. Buses and lorries rebuilt (arches, see-through windows, seats, poles, folded door); sand no longer draws black lines in the headlights
 - [x] W8e. The torch dims near raiders and friends too (faces no longer burnt white); double barrel held with both hands, reload hand comes from below with the shells
+- [x] W8f. Head lamps glare when they point at you (all cars, your truck), soft, no rings
 - [x] V. The ending: the convoy's steel gate on the bridge stays shut for a minute while infected and one huge mutant come over the bridge, guards on the gate help a little, then it lifts and you drive through. Tried by bots with 1, 2 and 4 players.
 - [x] P2. On a slow PC the game first draws a smaller picture, then steps shadows and effects down by itself.
 - [ ] E. Join all four, simulated trips for 1 to 4 players, fix, tune difficulty
@@ -74,7 +75,7 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
 - [x] K. Light: real flashlight and headlight beams, darker night, everyone sees less
   - [x] Cars that players drive light the road
 - [x] L. Paper map of the road in the bag
-  - [ ] Proofread all wording once more at the end
+  - [x] Proofread all wording once more at the end
 - [x] M. (cars can be fixed too: a wheel uses 1 part, a repair uses 1 scrap) Fixing cars, not only the truck
 - [x] N. Guns again: 13 weapons from about 30 to 150 modelled parts each, moving parts, reloads by hand, empty cases, visible upgrades (`guns.js`)
 - [x] O. Three raider gangs with own people, ranks and cars, better road fights
