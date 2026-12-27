@@ -29,6 +29,7 @@ import {stepTracks, clearTracks} from './tracks.js';
 import {stepPrints, clearPrints} from './prints.js';
 import {HP_, stepHarpoon, drawHarpoon, resetHarpoon} from './harpoon.js';
 import {stepHaul, resetHaul, HAUL} from './haul.js';
+import {stepEvents, resetEvents} from './events.js';
 import {stepDrop, drawDrop, resetDrop, DROP} from './drop.js';
 import {stepDog, drawDog, resetDog, dogInit, DOG} from './dog.js';
 import {stepTrader, drawTrader, resetTraders, traders} from './trader.js';
@@ -217,6 +218,7 @@ function start(k, again) {
  resetDog(k);
  resetDrop(k);
  resetHaul(k);
+ resetEvents(k);
  resetHarpoon();
  endYard();
  if (k === 0 && !again) startYard(OPT.build > 0);
@@ -564,6 +566,7 @@ export function tick(raw, inputs) {
    stepDog(P, d);
    stepDrop(P, d);
    stepHaul(P, d);
+   stepEvents(d);
   }
   (stepTracks(), stepPrints(P));
   stepLog(d);

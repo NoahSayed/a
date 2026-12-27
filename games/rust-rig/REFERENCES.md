@@ -10,6 +10,9 @@ We look at how others do it, then write our own. Code is only used where the lic
 | `roamwright` 15.6 (npm), rain rings on water | MIT | Two grids of rings of different size, so the pattern does not show (to do) |
 | `@adatechnology/game-weather-three` (npm) | MIT | Splashes only where there is a puddle, and only near the player (we already did this) |
 | Left 4 Dead, Michael Booth's Valve talks (2009) | Talk | Tension goes up, peaks, then lets go. Our hunts: calm, sign, quiet, attack. The chase goes easier when you have stood still for a while |
+| Dead Space 3 (2013), press and player reports | Articles | Two players, and one sees things the other does not. Ours: on one TV, so the friends' screens show the truth (`lies.js`, plan round 3) |
+| R.E.P.O. (2025), PEAK (2025), reviews | Articles | Carrying heavy, fragile things together is funny by itself, and one clear goal is enough. Ours: every trip has a load for the convoy (plan round 2) |
+| Steam Remote Play Together | Steam help page | A split-screen game can be played over the internet, only the host needs it. So no online code for now |
 | Mad Max (2015), press about its driving | Articles | The car is the main weapon. Driving should feel deliberate, not clumsy |
 
 ## Still to read
