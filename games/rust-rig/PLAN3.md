@@ -64,7 +64,7 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
 - [x] W11. Notes: 14 papers on tables with one small story (Dusty and Ines) and a true hint each (`notes.js`), marks on the map, a list in the bag, a count on the end screen (test `nt.cjs`)
 - [x] V. The ending: the convoy's steel gate on the bridge stays shut for a minute while infected and one huge mutant come over the bridge, guards on the gate help a little, then it lifts and you drive through. Tried by bots with 1, 2 and 4 players.
 - [x] P2. On a slow PC the game first draws a smaller picture, then steps shadows and effects down by itself.
-- [ ] E. Join all four, simulated trips for 1 to 4 players, fix, tune difficulty
+- [x] E. Join all four, simulated trips for 1 to 4 players, fix, tune difficulty
   - Done 27 Dec: gentler desert for groups, no pounding of somebody on the ground, 1.5 s to get away after getting up, spikes always dropped far enough ahead to dodge and less brutal, raid and huge mutant never together, nothing new arrives while a friend is down
 - [x] End screen: one line and one title for every player; raiders are counted as raiders
 - [ ] F. Lighting pass over the whole trip: readable nights, warm and cold light, shadows, light shafts, speed on a normal PC
