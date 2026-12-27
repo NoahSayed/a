@@ -59,6 +59,7 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
 - [ ] F. Lighting pass over the whole trip: readable nights, warm and cold light, shadows, light shafts, speed on a normal PC
 - [x] G. First big update is on the game link (city, cars, raiders, guns, map, lights). Update it again after the next round
 - [x] H2. Scares everybody sees: bodies by the wrecks, some only playing dead (a hand moves first), a door that slams in the house while the lamps stutter, a runner crossing the edge of the light
+- [x] W6b. Driver sits closer to the glass and sees more road; shared cab view zoomed in and tilted; petrol text off the gauges
 - [ ] H. Raids and roadblocks tuned in the real world, more scares, sound pass, real controller feedback
 - [x] I. Old four infected rebuilt, six new mutants (Lantern, Caller, Roofer, Hauler, Strays, Digger), hunts with warning signs (`monsters.js`, `mutants.js`)
   - Mad Max: raider crews with a look per gang, spiked and welded cars, harpoons and boarding, war drums and flares, sandstorm chases

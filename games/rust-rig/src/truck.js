@@ -22,7 +22,7 @@ export const MOUNT={x:0,y:2.88,z:1.62}; // where the gun sits when TR.up.mount i
 export const UPMAX={armor:2,engine:2,tyres:1,chains:1,tank:1,rack:1,ram:1,spikes:1,fire:1,mount:1,lights:1};const UP=TR.up;
 export const ev={crash(){},broke(){},hitBreakable(){},sound(){}};
 const g=TR.g,P_=TR.parts;scene.add(g);
-export const SEATS=[{x:-.5,y:1.2,z:.24,eye:[-.5,1.94,.1],out:[-1.95,-.1],stand:false,side:-1},{x:.5,y:1.2,z:.24,eye:[.5,1.94,.1],out:[1.95,-.1],stand:false,side:1},{x:-.62,y:2.4,z:2.0,eye:[-.62,3.13,1.93],out:[-1.95,2.3],stand:true,side:-1},{x:.62,y:2.4,z:2.0,eye:[.62,3.13,1.93],out:[1.95,2.3],stand:true,side:1}];
+export const SEATS=[{x:-.5,y:1.2,z:.24,eye:[-.5,2.0,.03],out:[-1.95,-.1],stand:false,side:-1},{x:.5,y:1.2,z:.24,eye:[.5,2.0,.03],out:[1.95,-.1],stand:false,side:1},{x:-.62,y:2.4,z:2.0,eye:[-.62,3.13,1.93],out:[-1.95,2.3],stand:true,side:-1},{x:.62,y:2.4,z:2.0,eye:[.62,3.13,1.93],out:[1.95,2.3],stand:true,side:1}];
 const DRUM=v3(0,.8,-3.6),WH=[[-1,-2.3],[1,-2.3],[-1,3.3],[1,3.3]].map(([x,z],i)=>({i,k:KEYS[i],x,z,L:FREE-.1,n:0,sp:0,a:0,slip:0,s:'road',steer:0,R:RAD,m:i<2?75:95,Fx:0,Fy:0,lock:false,spin:false}));
 const GEAR=box({top:[5,9,14,T.top+.9],F:18500,back:[6.4,13000]}),SPLIT=[.38,.62],LOAD={m:0,p:v3()}; // four gears, all wheels driven, more at the back
 WH_.push(...WH);
