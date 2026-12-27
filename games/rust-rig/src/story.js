@@ -3,7 +3,7 @@ import {resetChase} from './chase.js';
 import {V,G,T,sin,cos,atan2,hypot,min,max,abs,PI,floor,sign,clamp,lerp,smooth,wrap,rnd,pick} from './core.js';
 import {ground,los,inside,roadX,roadYaw,roadY,LOG_S,GATE_S,END,CHECK,STN,CAB,CHK,gate,genLamp,LAMPS,log,restore,stationSign} from './world.js';
 import {strike,burst,puff,tracer,muzzle} from './look.js';import {TR,W,resetTruck,SEATS,clearRigs,parkRig} from './truck.js';import {S} from './sound.js';import {rumble} from './input.js';
-import * as World from './world.js';import {INTER} from './places.js';import {bag,save as saveKit,resetUse,note} from './gear.js';import {CARS,resetCars} from './cars.js';import {RA,clearRaiders,stageRaiders,raidCars,hurtRaider} from './raiders.js';
+import * as World from './world.js';import {INTER} from './places.js';import {bag,supply,save as saveKit,resetUse,note} from './gear.js';import {CARS,resetCars} from './cars.js';import {RA,clearRaiders,stageRaiders,raidCars,hurtRaider} from './raiders.js';
 import {litres} from './cargo.js';import {P,ID4,live,items,resetPlayer,seatFree,startGrab,hurt} from './players.js';import {regrow} from './breaks.js';import {M,spawn,hurtM,stageM,clearM,noise,watched} from './monsters.js';
 const v=new V.Vector3();export const NAMES=['Desert','Forest','Snow','City'],LAST=CHECK.length-1;
 // a level place beside the road with nothing standing in it, long enough for a truck
@@ -77,7 +77,7 @@ function underStep(d,s,L){const u=G.under,sp=abs(TR.spd);
 export function radio(L){if(TR.batt<3||!L.some(p=>p.mode==='seat'&&p.seat<2||p.mode==='foot'&&hypot(p.x-TR.p.x,p.z-TR.p.z)<5)){S.set('radio',0);return 0}let e=99;for(const m of M)if(m.s==='hunt'||m.s==='stalk'||m.s==='stand'||m.s==='lurk')e=min(e,hypot(m.x-TR.p.x,m.z-TR.p.z));const k=smooth(46,9,e),g=k*(sin(G.t*23)*sin(G.t*7.3)+sin(G.t*41)*.4>.15?1:.3);S.set('radio',.11*g,1500+900*sin(G.t*3.1));if(k>.35&&rnd()<.012*k)S.tone(700+rnd()*900,500+rnd()*1200,.12+rnd()*.2,.03*k,0,'square',2600);if(k>.5&&!G.cue.radio){G.cue.radio=1;if(G.msgT<=0)say('The radio crackles when something is near',4)}return k}
 // ---- every step ----
 export function stepStory(d){const s=-TR.p.z,L=live();if(G.over){G.overT-=d;if(G.overT<=0)G.finish(G.over===2);return}G.msgT-=d;G.horn-=d;G.gcd-=d;G.heat=max(0,G.heat-d*.05);
- for(let k=G.stage+1;k<CHECK.length;k++)if(s>CHECK[k]&&G.stage<k){G.stage=k;G.second=false;for(const p of P)if(p.on&&(p.mode==='dead'||p.mode==='down'||p.mode==='foot'&&hypot(p.x-TR.p.x,p.z-TR.p.z)>70)){const i=seatFree();if(i!==undefined){resetPlayer(p,i);p.hp=70}}saveKit();say(['','Forest. Progress saved','Mountain pass. Progress saved','City. Progress saved'][k],5)}
+ for(let k=G.stage+1;k<CHECK.length;k++)if(s>CHECK[k]&&G.stage<k){G.stage=k;G.second=false;for(const p of P)if(p.on&&(p.mode==='dead'||p.mode==='down'||p.mode==='foot'&&hypot(p.x-TR.p.x,p.z-TR.p.z)>70)){const i=seatFree();if(i!==undefined){resetPlayer(p,i);p.hp=70}}const got=supply(k,P.filter(p=>p.on).length,.6);saveKit();say(['','Forest. Progress saved','Mountain pass. Progress saved','City. Progress saved'][k]+(got?'. The convoy left supplies here for you':''),6)}
  if(!G.cue.log&&s>LOG_S-50&&!G.logDone&&s<LOG_S){G.cue.log=G.t;say('A tree has fallen across the road',5)}if(s>LOG_S+9)G.logDone=true;
  if(!G.cue.stn&&s>112&&G.stage===0){G.cue.stn=1;say('A petrol station. There may be fuel left in the pumps',6)}
  // first fright: the headlights drop out and there is someone on the road
