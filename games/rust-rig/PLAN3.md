@@ -19,6 +19,9 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
 - Truck model, sky, ground, weather code, surface textures, raiders (code), guns, bag, crafting, garage menus, healing, throwing, petrol, saving between trips, new wording
 - Hallucinations only after a bite, antidotes cure them
 
+## FIRST (27 Dec, 12:30): finish the deep plan the owner asked for
+- [ ] Look at the game as a player (pictures in every area), write the honest list and the plan, give Codex and Claude their jobs in `TEAM.md`, tell the owner in short. Then X13h
+
 ## NOW: the owner's new direction (27 Dec). Do these first, in this order
 Mechanics
 - [x] X1. New main menu (`shell.html`, `main.js` goPage) with short pages, worn metal title, 24 settings that all work (`settings.js`), same pages from the pause screen; controller, keyboard and mouse tested. Scene behind it becomes the yard when X3 is done

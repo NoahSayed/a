@@ -124,3 +124,6 @@ Newest first inside each part. If two lines disagree, the newer one wins.
 ## 27 Dec, afternoon: two AIs
 "We gotta think about how we can combine both ... we gotta make sure we are both communicating via GitHub, automatically, both are running in cloud environments, so we gotta plan and make stuff"
 - **Codex and Claude build the game together, through GitHub, as automatically as possible.** The plan is `TEAM.md`.
+- "Bro give codex some stuff so it starts working and you both can take on" -> jobs for Codex are in `TEAM.md`, always at least three open ones.
+- "Think it out in depth and then plan what we gotta do, and seeing the game's direction how we can improve everything even more" -> a deep plan, written down here and told to the owner in short.
+- "wtf do I tell codex?" -> the owner wants one short message to paste, nothing more.

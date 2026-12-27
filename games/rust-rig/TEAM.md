@@ -19,12 +19,13 @@ Only the owner of a file changes it. Need something in the other's file? Write i
 
 ## How work is handed over
 1. Codex takes the top open job below, makes one branch `codex/<short-name>` from the newest `rust-rig`, and opens one pull request **into `rust-rig`** (not `main`). One job, one pull request.
-2. In the pull request: what a player will notice, which tests ran with their results, and a picture when it can be seen. The first line of the title is the job number, like `C2: raiders fight as a group`.
-3. Claude checks it (reads it, runs the tests, looks at the pictures), puts it together with the rest, rebuilds the game and updates the link. Only branches inside this repository count, never forks.
-4. Something wrong? Claude writes it as a comment in that pull request, Codex fixes it on the same branch.
-5. Done? Codex goes straight on with the next job, without waiting, as long as it does not build on work that is still open. If it does, start the new branch from the open one and say so.
-6. Before every commit: `npm run format`. Both of us write the same way, so git can put our work together by itself. New code goes in short lines with normal names, one thing per line.
-7. Codex does not push to `rust-rig` and does not change `index.html`.
+2. If the tests cannot run on your machine, open the pull request anyway: GitHub runs them by itself on every push and shows green or red (`.github/workflows/rust-rig.yml`), with the pictures to download.
+3. In the pull request: what a player will notice, which tests ran with their results, and a picture when it can be seen. The first line of the title is the job number, like `C2: raiders fight as a group`.
+4. Claude checks it (reads it, runs the tests, looks at the pictures), puts it together with the rest, rebuilds the game and updates the link. Only branches inside this repository count, never forks.
+5. Something wrong? Claude writes it as a comment in that pull request, Codex fixes it on the same branch.
+6. Done? Codex goes straight on with the next job, without waiting, as long as it does not build on work that is still open. If it does, start the new branch from the open one and say so.
+7. Before every commit: `npm run format`. Both of us write the same way, so git can put our work together by itself. New code goes in short lines with normal names, one thing per line.
+8. Codex does not push to `rust-rig` and does not change `index.html`.
 
 ## What proper means here
 - Fun for 1 to 4 friends on one screen with controllers. Easy aiming. Scary, grounded, realistic but a little cartoonish. No boring small games, no gore jokes.
