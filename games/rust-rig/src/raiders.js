@@ -106,7 +106,7 @@ const sqrt_=Math.sqrt,turn=(r,a,d,k=6)=>{r.yaw=wrap(r.yaw+wrap(a-r.yaw)*ease(k,d
 // ---- shooting ----
 const aimPt=(r,o)=>{const t=r.foe||r.aimAt;if(r.foe){const p=r.foe.b?.p[1];return p?o.copy(p):o.set(r.foe.x,ground(r.foe.x,r.foe.z)+1.2,r.foe.z)}if(r.tyre){const w=WH[r.tyre];return TR.toWorld(o.set(w[0],w[1],w[2]),o)}const p=r.tgt;if(p){const b=p.body.p;return inTruck(p)&&p.seat<2?o.copy(b[1]):o.lerpVectors(b[1],b[0],.25)}return t?o.set(t.x,t.y??ground(t.x,t.z)+1.4,t.z):o.set(r.x-sin(r.yaw)*9,ground(r.x,r.z)+1.3,r.z-cos(r.yaw)*9)};
 const WH={fl:[-1.35,.6,-2.3],fr:[1.35,.6,-2.3],rl:[-1.35,.6,3.3],rr:[1.35,.6,3.3]};
-let segA=0,segB=0,segC=0,segD=0,segY=0,segBest=1,segW=null;const segCb=w=>{if(!w.tall&&segY>1.15)return;const t=segHit(segA,segB,segC,segD,w);if(t&&t<segBest){segBest=t;segW=w}};
+let segA=0,segB=0,segC=0,segD=0,segY=0,segBest=1,segW=null;const segCar=w=>{if(w.brk||w.r<.12)return;const t=segHit(segA,segB,segC,segD,w);if(t&&t<segBest){segBest=t;segW=w}},segCb=w=>{if(!w.tall&&segY>1.15)return;const t=segHit(segA,segB,segC,segD,w);if(t&&t<segBest){segBest=t;segW=w}};
 // is one of their own in the way?
 function friendIn(r,ax,az,bx,bz){const dx=bx-ax,dz=bz-az,l=dx*dx+dz*dz||1;for(const o of RA){if(o===r||!o.b||o.s==='dead'||o.s==='off')continue;const t=((o.x-ax)*dx+(o.z-az)*dz)/l;if(t<.02||t>1)continue;if(hypot(ax+dx*t-o.x,az+dz*t-o.z)<.5)return true}return false}
 // the truck's box in its own space, for bullets: entry 0..1 or 0
@@ -241,12 +241,22 @@ function driveCar(c,d){const dr=c.who?.[0];if(!dr||dr.s!=='drive')return;const c
   if(front&&ch.t>ch.warn&&lz<-(7+ts*1.05)/* always far enough to steer round it */&&abs(lx)<5&&dist<40&&ts>3&&(k.drop-=d)<0){k.drop=[0,7,5.5,4.5,3.8][nP()]+rnd()*2;dropHazard(c,ch)}if(ram&&(abs(lx)<2.1||k.ram<-2.6)){k.ram=RT.ramEvery*(.8+rnd()*.7)*(TR.look.back===3?1.6:1);if(dist<8){S.metal(c.p.x,c.p.z,.8)}}
   // send somebody across
   if(ch&&ch.t>ch.warn&&!ram&&!front&&abs(lx)<4.7&&abs(lz+ah)<4.2&&abs(sp-TR.spd)<4){k.want+=d;if(k.want>RT.board*.35&&ts<15&&!RA.some(o=>o.s==='board'||o.s==='bed'||o.on)&&G.t>(ch.board||0)){let b=null;for(let i=c.who.length-1;i>0;i--)if(c.who[i]&&c.who[i].rank!=='boss'&&c.who[i].hp>40&&c.who[i].b){b=c.who[i];break}if(b){k.want=0;ch.board=G.t+RT.board;boardTruck(b)}}}else k.want=max(0,k.want-d)}
- // something solid ahead: slide the aim round it
- const L=6+v*.75;let bend=0;segA=c.p.x;segB=c.p.z;segC=c.p.x+fx*L;segD=c.p.z+fz*L;segY=.6;segBest=1;segW=null;near(segB,segD,segCb);if(segW&&!segW.brk){const w=segW,cx=clamp(c.p.x+fx*L*segBest,w.x0??w.x-w.r,w.x1??w.x+w.r),cz=w.z,sd=(w.x-c.p.x)*fz-(w.z-c.p.z)*fx;/* + = it is on our left */bend=(sd>0?-1:1)*(1.15-segBest)*.95;want=min(want,6+segBest*12)}
+ // ahead of a moving truck: turn round in good time and let it come up, instead of a pass head-on and a long hunt after it
+ if(ch&&!ch.off&&!front&&ts>5&&lz<-9&&dist<75){const w=(-TR.v.z)<0?-1:1,g=s+w*16,hd=(fx*TR.v.x+fz*TR.v.z)/ts;gx=roadX(g)+k.side*2.2;gz=-g;want=hd<.5?min(9,want):clamp(ts-clamp(dist*.13,1.5,7),3,17)}
+ // front car, and the truck stands: wait a little, then come back for it
+ if(front&&dist>30&&ts<2.2){want=0;k.wt=(k.wt||0)+d;if(k.wt>4){k.wt=0;k.job='ram'}}
+ // lost between the trees: a real way back to the road
+ if(k.way){k.wt2-=d;while(k.way.length&&hypot(k.way[0].x-c.p.x,k.way[0].z-c.p.z)<3.2)k.way.shift();if(k.way.length&&k.wt2>0){gx=k.way[0].x;gz=k.way[0].z;want=clamp(want,3,8)}else k.way=null}
+ let er=wrap(atan2(-(gx-c.p.x),-(gz-c.p.z))-c.yaw),bend=0;
+ // nine feelers as wide as the car: the free one nearest to where it wants to go
+ if((k.ft=(k.ft||0)-1)<0){k.ft=4;const L=6+v*.85,e0=clamp(er,-1,1);let bs=1e9;k.fr=1;segY=.6;for(let i=0;i<10;i++){const th=i===9?e0:-1+i*.25,yw=c.yaw+th,ax=-sin(yw),az=-cos(yw);let fr=1;for(const o of[-1.05,1.05]){segA=c.p.x+az*o;segB=c.p.z-ax*o;segC=segA+ax*L;segD=segB+az*L;segBest=1;segW=null;near(segB,segD,segCar);fr=min(fr,segBest)}const sc=abs(th-e0)+(1-fr)*2.8+(fr<1&&fr*L<3.5?1.5:0);if(sc<bs){bs=sc;k.th=c.yaw+th;k.fr=fr;k.on0=i===9}}}
+ if(!k.on0)er=wrap(k.th-c.yaw);if(k.fr<1)want=min(want,4+k.fr*(6+v*.85)*.9);
  for(const o of carsOf())if(o!==c&&!o.dead){const x=o.p.x-c.p.x,z=o.p.z-c.p.z,e=hypot(x,z),f=x*fx+z*fz;if(e<7&&f>0){const sd=x*fz-z*fx;bend+=(sd>0?-1:1)*.35*(1-e/7);want=min(want,(o.spd||0)+2)}}
- let er=wrap(atan2(-(gx-c.p.x),-(gz-c.p.z))-c.yaw)+bend;
+ er+=bend;
  if(k.rev>0){k.rev-=d;c.gas=-.8;c.steer=clamp(er*1.6,-1,1);c.hand=false;return}
- if(want>2&&v<.9)k.stuck+=d;else k.stuck=max(0,k.stuck-d*2);if(k.stuck>1.3){k.stuck=0;k.rev=1.1+rnd()*.6;k.fails=(k.fails||0)+1;if(k.fails>5&&dist<45)c.bail=true}if(v>6)k.fails=0;
+ if(want>2&&v<.9)k.stuck+=d;else k.stuck=max(0,k.stuck-d*2);if(k.stuck>1.3){k.stuck=0;k.rev=1.1+rnd()*.6;k.fails=(k.fails||0)+1;if(k.fails>5&&dist<45)c.bail=true;if(k.fails>1&&World.NAV){const g=clamp(s+clamp(-TR.p.z-s,-22,22),World.START??0,World.END);k.way=World.NAV.find(c.p,{x:roadX(g),z:-g},1.3,false);k.wt2=9}
+  // nobody can see it any more: it finds the road again far behind
+  if(k.fails>1&&dist>58&&ch&&!ch.off&&(k.bk||0)<2&&!live().some(p=>hypot(p.x-c.p.x,p.z-c.p.z)<50)){const g=-TR.p.z-ch.dir*72;if(g>(World.START??0)+6&&g<World.END-6){const x=roadX(g),y=World.roadYaw(g)+(ch.dir<0?PI:0);c.p.set(x,ground(x,-g)+.75,-g);c.q.set(0,sin(y/2),0,cos(y/2));c.w.set(0,0,0);c.v.set(-sin(y),0,-cos(y)).multiplyScalar(11);k.fails=0;k.rev=0;k.way=null;k.bk=(k.bk||0)+1}}}if(v>6)k.fails=0;
  c.steer=clamp(-er*lerp(2.2,1.3,min(1,v/16)),-1,1);const dv=want-sp;c.gas=dv>0?clamp(dv*.4,.05,1):clamp(dv*.35,-1,0);if(abs(er)>1.2&&v>7)c.gas=min(c.gas,-.3);c.hand=want===0&&v<4}
 /** n cars full of raiders. They come from behind, or from ahead if there is not enough road behind */
 export function raidCars(n=1,o={}){if(!Cars.addCar){/* no cars yet: they come on foot */const s=-TR.p.z,k=clamp(n*2,2,5),a=[];for(let i=0;i<k;i++){const x=TR.p.x+(i%2?1:-1)*(16+rnd()*8),z=TR.p.z-(30+rnd()*12)*(o.behind?-1:1);a.push(spawnRaider(x,z,{s:'hunt',gt:25,goal:{x:TR.p.x,z:TR.p.z},role:i?'push':'hold'}))}return a.length}

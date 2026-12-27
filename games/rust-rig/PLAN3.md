@@ -59,6 +59,7 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
 - [x] W6d. Driving the raiders' cars: welded bars are cut away along the real windscreen only (`uWin`, `uWz` in coach.js), bonnet and lamps stay, hands on the wheel, dials in view
 - [x] W8g. No more pink speckles on far lit ground (bumps smaller than a pixel fade out); paint on guns is chipped and rusty
 - [x] W8h. Smarter enemies: infected and raiders find a real way round walls, parked trucks and through doors (tests: `aistk*.cjs`; city 70% -> about 97% reach you)
+- [x] W8i. Raider drivers: nine feelers as wide as the car, they turn round in time when they come from ahead, a real way back to the road when lost (test `chs.cjs`)
 - [x] V. The ending: the convoy's steel gate on the bridge stays shut for a minute while infected and one huge mutant come over the bridge, guards on the gate help a little, then it lifts and you drive through. Tried by bots with 1, 2 and 4 players.
 - [x] P2. On a slow PC the game first draws a smaller picture, then steps shadows and effects down by itself.
 - [ ] E. Join all four, simulated trips for 1 to 4 players, fix, tune difficulty
