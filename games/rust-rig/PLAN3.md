@@ -23,12 +23,18 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
 Mechanics
 - [x] X1. New main menu (`shell.html`, `main.js` goPage) with short pages, worn metal title, 24 settings that all work (`settings.js`), same pages from the pause screen; controller, keyboard and mouse tested. Scene behind it becomes the yard when X3 is done
 - [x] X2. Truck doors (`doors.js`): real hinges, wind shuts them, braking throws them open, posts, cars and bodies hit them, they tear off at about 8 m/s. Jump out at speed. Lock with d-pad left or X: a raider opens an unlocked door in 1 to 3 s, a locked one takes about 10 s to beat in
-- [ ] X2b. The same doors on the raider cars you can drive
+- [ ] X2b (built, pictures being checked). The same doors on the raider cars you can drive: `cutDoors` in `carbody.js`, `c.dr` in `cars.js`
 - [x] X3 (one yard so far; more places later). The yard: every trip starts on foot in a safe place (one of several, picked at random). No enemies, no clock, however long you wait
 - [ ] X4 (three trucks, wheels, engine, battery, doors and petrol work, `yard.js`; car or pickup as your main ride, lamps, looks in the yard still open). In the yard: choose a vehicle (truck, car, pickup), carry and fit its parts (wheels, battery, engine, doors, lamps, petrol), add upgrades and looks, load the bed
 - [x] X5. In the yard: gun counter and a clothes rail: 4 coats, 7 hats, 8 colours, each with a small use, seen on your own body while you choose (`hats.js`: hard hats, rucksacks, straps, scarves are real pieces now, not clay)
 - [x] X6. The gate out of the yard: drive through it and the trip begins, the goal shows on screen and stays findable
 - [x] X7. Opening film (`intro.js`): five shots of the real world with a voice on the radio, then the name and "A road trip of hell", then the yard. Any button skips it; Settings, Game: never, once each time you play, every trip. The goal comes up big when you drive out of the gate. Dead cars now rest on what they have left (tyres, drums, sills) instead of floating
+- [ ] X12. OWNER, 27 Dec later. Vehicles and roads:
+  - [ ] a. Tank size per vehicle, shown when you look at it, fill it and pick it (buggy small, truck big)
+  - [ ] b. Bigger roads: a wide highway stretch with several lanes, a middle barrier, big overhead signs and long lines of left-behind cars you weave or push through; wider lanes on the rest
+  - [ ] c. Car bodies with real proportions: smooth bonnet, wings, doors, roof line, glass, bumpers; wasteland parts go on top
+  - [ ] d. More body types: muscle car, estate, pickup with double cab, box truck, bus, small hatch, and a pickup and a car as the main ride
+  - [ ] e. Front parts to choose: plough, spikes, ram bar, cage, saw teeth; and more car guns
 - [ ] X8. Physics pass: people, loose things, doors, cars and truck all push each other in a believable way
 Visuals (after the owner's assets arrive, study first)
 - [ ] X9. Study the owner's assets: write down in `ASSETS.md` how they are built (shape, bevels, materials, wear, size of detail) and the licence of each. Make our own, never copy one in without a licence that allows it

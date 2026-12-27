@@ -96,3 +96,14 @@ Newest first inside each part. If two lines disagree, the newer one wins.
 - **Assets** need a lot of improvement: all the cars and all the things made so far get made again. The owner will drop in assets soon. Study them, understand how they are built, make our own things with what was learned, and use that to improve everything we already have.
 - "For now focus on stuff and write all of this down."
 - **Check every picture**: "recheck and confirm every photo, ask yourself: is this even good, real, or physically possible? If not, fix it, all the time, so you are in a make and fix loop."
+
+## 27 Dec, later: more bodies, real car shapes, bigger roads
+"More body types add as well and make the body of the car realistic shape and other stuff okay all of it and doors and front spiky stuff and [doors] stuff and guns and fuel, how big, and bigger roads, and take reference from big roads and zombie movies and stuff bro and series okay. And keep doing bro okay."
+- **More body types**: more kinds of cars and trucks to find, drive and choose.
+- **Realistic car bodies**: the shape of every car must look like a real car (bonnet, wings, doors, roof, windows in the right proportions), then the wasteland parts on top.
+- **Doors** on all of them, working.
+- **Front parts**: spikes, ploughs, ram bars, cages on the nose, more kinds, chosen and fitted.
+- **Guns** on the vehicles.
+- **Fuel**: every vehicle has its own tank size, small car small tank, big truck big tank, and you can see how much it holds.
+- **Bigger roads**: wide roads like real highways, several lanes, full of left-behind cars, like in zombie films and series. Take reference from those (The Walking Dead highway, The Last of Us, Mad Max, Zombieland, 28 Days Later).
+- Keep going.

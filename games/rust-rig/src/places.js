@@ -640,7 +640,7 @@ export function finale(){const k=new At(0,15,-hold.s),g=new V.Group(),m=new Map(
  k.item('ammo',-6.2,6.6,{h:.1});k.item('ammo',6.3,7.4,{h:.1});for(const[x,z]of[[-5.8,24],[5.4,31],[-4.9,44]])k.brk('fuel',x,z);bake()}
 // everything in this file, called once by buildWorld
 // ---- the yard: where every trip begins. A walled breaker's yard across the end of the road, square to the world, gate to the north ----
-export const YARD={rigs:[[-8.4,32.6],[0,33.4],[8.4,32.6]],spawn:[[-1.2,17.4],[1.2,17],[-2.9,18],[3,18.2]],wheels:[],guns:[],wear:null,cans:[],doors:[],batt:null,eng:null,gate:{x:0,z:444,k:0,g:null,c:null,lamp:null,bulb:null}};
+export const YARD={rigs:[[-8.4,32.6],[0,33.4],[8.4,32.6]],spawn:[[-1.2,17.4],[1.2,17],[-2.9,18],[3,18.2]],wheels:[],guns:[],wear:null,cans:[],doors:[],lamps:[],batt:null,eng:null,gate:{x:0,z:444,k:0,g:null,c:null,lamp:null,bulb:null}};
 function yard(){const r0=R;R=rng(9090);const k=new At(0,0,YZ,0),Y=YARD,G_=Y.gate,abs_=(x,z)=>({x,z:YZ+z});
  // the ground: big cast slabs, cracked and stained
  k.quad(X.conc,'#3a3833',[[-26.4,.012,56],[26.4,.012,56],[26.4,.012,-.5],[-26.4,.012,-.5]]);
@@ -663,6 +663,7 @@ function yard(){const r0=R;R=rng(9090);const k=new At(0,0,YZ,0),Y=YARD,G_=Y.gate
   bench2(f,-W/2+2.2,-D+.75,0,3.4);I.toolbox(f,-W/2+1.2,-D+.72,0,{y:.97});shelf(f,.6,-D+.55,0,2.2);shelf(f,3.1,-D+.55,0,2.2);engine(f,W/2-2,-D+3.4);bench2(f,W/2-.75,-4,-PI2,2.6);stack(f,-W/2+.8,-D+2.6,4);stack(f,-W/2+.85,-D+3.5,3);barrel(f,-W/2+.7,-D+4.6,'#3f5a70');barrel(f,-W/2+.75,-D+5.3,'#7a3a28');f.cb(X.metal,'#8a2a1e',4.9,.45,-D+.6,.7,.85,.5,.02);for(let i=0;i<4;i++)f.cb(X.chrome,'#8d9092',4.9,.2+i*.2,-D+.86,.5,.02,.02,.004);
   tubeL(f,-3.2,3.9,-5,PI2,1,{i:20,d:15});tubeL(f,3.6,3.9,-6,PI2,1,{i:18,d:14,flick:.93});f.sign('map',-4.6,1.9,-D+.26,1.2);
   const b=f.at(W/2-1.1,0,-4,0);Y.batt={x:f.wx(W/2-.8,-4.3),z:f.wz(W/2-.8,-4.3),y:.965+.02,yaw:.3};k.y=0;f.cb(X.gloss,'#8a2a1e',W/2-.72,1.08,-3.4,.3,.22,.24,.02);f.bar(X.rubber,'#8a1c14',W/2-.8,1.1,-3.5,W/2-.85,1.18,-4.15,.012,5);f.bar(X.rubber,'#111',W/2-.7,1.1,-3.5,W/2-.68,1.18,-4.15,.012,5);
+  Y.lamps.push({x:f.wx(-W/2+2.6,-D+.75),z:f.wz(-W/2+2.6,-D+.75),y:1.085},{x:f.wx(-W/2+3.05,-D+.78),z:f.wz(-W/2+3.05,-D+.78),y:1.085});
   Y.eng={x:f.wx(.4,-5.6),z:f.wz(.4,-5.6),y:.05};pallet(f,.4,.05,-5.6,.1);
   GARAGES.push({id:'yard',yd:1,name:'The yard workshop',s:-(YZ+14),x:0,z:YZ+33,yaw:0,bay:{x:0,z:YZ+33,r:16},bench:{x:f.wx(-W/2+2.2,-D+1.7),z:f.wz(-W/2+2.2,-D+1.7),y:.1}});
   q.sign('work',-2.3,4.05,.1,2.2);q.lamp(-2.3,3.9,1.6,'#ffd2a0',18,13)}
