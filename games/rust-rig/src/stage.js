@@ -1,10 +1,12 @@
 // The renderer, the scene, shared uniforms, noise and the fog every material uses.
 import {V,G,min,clamp,lerp,rng,floor} from './core.js';
 const R=rng(5);
-// res: render scale. sh, moon: shadow sizes. aa: samples. ao: contact shading taps. fx: how many particles and drops. lens: drops on the glass
-export const Q=[{name:'Low',res:.7,sh:512,moon:0,aa:0,ao:0,fx:.45,lens:0,skip:2},{name:'Medium',res:1,sh:1024,moon:1024,aa:2,ao:7,fx:.8,lens:1,skip:2},{name:'High',res:1.25,sh:2048,moon:2048,aa:4,ao:14,fx:1,lens:1,skip:1}];
+// res: render scale. px: never draw more than this many million pixels, whatever the screen (it is stretched to fit). far: how far grass and small plants reach. sh, moon: shadow sizes. aa: samples. ao: contact shading taps. fx: how many particles and drops. lens: drops on the glass
+export const Q=[{name:'Low',res:.8,px:.75,far:.6,sh:512,moon:0,aa:0,ao:0,fx:.45,lens:0,skip:2},{name:'Medium',res:1,px:1.5,far:.9,sh:1024,moon:1024,aa:2,ao:7,fx:.8,lens:1,skip:2},{name:'High',res:1.25,px:3.8,far:1,sh:2048,moon:2048,aa:4,ao:14,fx:1,lens:1,skip:1}];
 export const ren=new V.WebGLRenderer({canvas:document.getElementById('gl'),antialias:false,powerPreference:'high-performance'});
-ren.shadowMap.enabled=true;ren.shadowMap.type=V.PCFSoftShadowMap;ren.shadowMap.autoUpdate=false;ren.autoClear=false;ren.info.autoReset=false;
+ren.shadowMap.enabled=true;ren.shadowMap.type=V.PCFShadowMap;ren.shadowMap.autoUpdate=false;ren.autoClear=false;ren.info.autoReset=false;
+/** what draws the picture. soft: no graphics card at all, weak: built into the processor or a phone */
+export const GPU=(()=>{let n='';try{const g=ren.getContext(),x=g.getExtension('WEBGL_debug_renderer_info');n=String(g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER)||'')}catch{}return{name:n,soft:/swiftshader|llvmpipe|softpipe|basic render|software/i.test(n),weak:/intel|mali|adreno|powervr|videocore|radeon(\(tm\))? graphics|vega (3|6|7|8|9|10|11)\b/i.test(n)&&!/arc|\brx\b/i.test(n)}})();
 export const scene=new V.Scene();scene.fog=new V.FogExp2('#0a0c11',.03);
 // lights that smoke, dust, rain and snow can pick up: 7 spots, 4 lamps, 1 flash
 export const NL=12,LIT={lp:{value:Array.from({length:NL},()=>new V.Vector4(0,-999,0,1))},ld:{value:Array.from({length:NL},()=>new V.Vector4(0,-1,0,-2))},lc:{value:Array.from({length:NL},()=>new V.Vector4())},amb:{value:new V.Color(.5,.55,.65)},key:{value:new V.Color(.2,.25,.3)}};
@@ -32,11 +34,21 @@ V.ShaderChunk.fog_pars_fragment=`#ifdef USE_FOG\nuniform vec3 fogColor;varying v
 V.ShaderChunk.fog_fragment='#ifdef USE_FOG\ngl_FragColor.rgb=fogMix(gl_FragColor.rgb,(vec4(vFogV,0.)*viewMatrix).xyz,cameraPosition,fogColor,fogDensity);\n#endif';
 // a typed array is shared, not copied, when three clones uniforms, so one write reaches every material
 for(const k in V.ShaderLib)if(V.ShaderLib[k].uniforms?.fogDensity)V.ShaderLib[k].uniforms.fogX={value:FOG};
+// Speed. A lamp that is off, too far away or behind the surface costs nothing: no shadow look-up, no shine
+{const c0=V.ShaderChunk.lights_fragment_begin,RE='RE_Direct( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );',facing='directLight.visible=directLight.visible&&dot(geometryNormal,directLight.direction)>0.;';let c=c0.split(RE).join('if(directLight.visible){'+RE+'}');
+ for(const a of['spotLightShadow = spotLightShadows[ i ];','directionalLightShadow = directionalLightShadows[ i ];']){if(!c.includes(a))throw Error('light chunk changed');c=c.replace(a,facing+a)}
+ c=c.replace('( directLight.visible && receiveShadow ) ? getShadow( directionalShadowMap','( directLight.visible && receiveShadow && directionalLightShadow.shadowIntensity>0. ) ? getShadow( directionalShadowMap');V.ShaderChunk.lights_fragment_begin=c;
+ // the light shadow filter (Low and Medium): four samples, blended, in place of sixteen
+ const p=V.ShaderChunk.shadowmap_pars_fragment,i=p.indexOf('#if defined( SHADOWMAP_TYPE_PCF )'),j=p.indexOf('#elif defined( SHADOWMAP_TYPE_PCF_SOFT )',i);if(i<0||j<0)throw Error('shadow chunk changed');
+ V.ShaderChunk.shadowmap_pars_fragment=p.slice(0,i)+`#if defined( SHADOWMAP_TYPE_PCF )
+vec2 tx_=vec2(1.)/shadowMapSize,uv_=shadowCoord.xy,f_=fract(uv_*shadowMapSize+.5);uv_-=f_*tx_;
+shadow=mix(mix(texture2DCompare(shadowMap,uv_,shadowCoord.z),texture2DCompare(shadowMap,uv_+vec2(tx_.x,0.),shadowCoord.z),f_.x),mix(texture2DCompare(shadowMap,uv_+vec2(0.,tx_.y),shadowCoord.z),texture2DCompare(shadowMap,uv_+tx_,shadowCoord.z),f_.x),f_.y);
+`+p.slice(j)}
 // spread the shadow filter a little wider: softer edges at the same cost
 V.ShaderChunk.shadowmap_pars_fragment=V.ShaderChunk.shadowmap_pars_fragment.replace('float dx = texelSize.x;','float dx = texelSize.x*max(1.,shadowRadius);').replace('float dy = texelSize.y;','float dy = texelSize.y*max(1.,shadowRadius);');
 // ---- tiling noise, four different channels ----
 const field=(n,oct,f0)=>{const a=new Float32Array(n*n);let amp=1,sum=0;for(let o=0,f=f0;o<oct;o++,f*=2,amp*=.55){const g=Array.from({length:f*f},R);sum+=amp;for(let y=0;y<n;y++){const v=y/n*f,j=v|0,j2=(j+1)%f;let q=v-j;q=q*q*(3-2*q);for(let x=0;x<n;x++){const u=x/n*f,i=u|0,i2=(i+1)%f;let p=u-i;p=p*p*(3-2*p);a[y*n+x]+=amp*lerp(lerp(g[j*f+i],g[j*f+i2],p),lerp(g[j2*f+i],g[j2*f+i2],p),q)}}}for(let i=0;i<a.length;i++)a[i]/=sum;return a};
-{const n=256,c=[field(n,6,4),field(n,5,8),field(n,4,16),field(n,3,48)],d=new Uint8Array(n*n*4);for(let i=0;i<n*n;i++)for(let k=0;k<4;k++)d[i*4+k]=clamp((c[k][i]-.5)*1.9+.5,0,1)*255;const t=new V.DataTexture(d,n,n);t.wrapS=t.wrapT=V.RepeatWrapping;t.magFilter=V.LinearFilter;t.minFilter=V.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=8;t.needsUpdate=true;U.tN.value=t}
+{const n=256,c=[field(n,6,4),field(n,5,8),field(n,4,16),field(n,3,48)],d=new Uint8Array(n*n*4);for(let i=0;i<n*n;i++)for(let k=0;k<4;k++)d[i*4+k]=clamp((c[k][i]-.5)*1.9+.5,0,1)*255;const t=new V.DataTexture(d,n,n);t.wrapS=t.wrapT=V.RepeatWrapping;t.magFilter=V.LinearFilter;t.minFilter=V.LinearMipmapLinearFilter;t.generateMipmaps=true;t.anisotropy=2;t.needsUpdate=true;U.tN.value=t}
 // ---- one full-screen triangle for every picture pass ----
 const fs=new V.Mesh(new V.PlaneGeometry(2,2)),fc=new V.OrthographicCamera(-1,1,1,-1,0,1),fsS=new V.Scene();fs.frustumCulled=false;fsS.add(fs);
 export const FV='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}';

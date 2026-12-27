@@ -70,7 +70,7 @@ export function makePlayer(i){const p={i,on:false,src:null,mode:'dead',q:none(),
  p.lh=new V.Group();vm.add(p.lh);p.met=meter();p.wmet=meter();setL(p.wmet,5+i);p.wmet.visible=false;scene.add(p.wmet);p.met.position.set(.015,.075,-.035);p.met.rotation.set(-.42,.16,0);p.lh.add(p.met);const hl=fpHand(-1,i);hl.position.set(0,-.045,.0);p.lh.add(hl);setL(vm,1+i);vm.traverse(o=>{o.castShadow=false;o.receiveShadow=false});
  p.ua=[0,1].map(()=>{const m=fpUpper(i);m.matrixAutoUpdate=false;m.visible=false;setL(m,1+i);m.layers.set(1+i);scene.add(m);return m});
  p.lg=[0,1].map(()=>{const l=fpLeg();for(const g of l)setL(g,1+i),scene.add(g);return l});
- const l=p.torch=spot('#fff0d6',44,.52,.75);l.decay=1.35;l.fk=.42;l.position.set(-.12,-.04,-.42);l.target.position.set(.05,-.02,-7);c.add(l.target);p.beam=beam(9,1.7,.12);p.beam.layers.set(5+i);p.beam.position.set(0,0,-.3);c.add(p.beam);
+ const l=p.torch=spot('#fff0d6',44,.52,.75);l.torch=true;l.decay=1.35;l.fk=.42;l.position.set(-.12,-.04,-.42);l.target.position.set(.05,-.02,-7);c.add(l.target);p.beam=beam(9,1.7,.12);p.beam.layers.set(5+i);p.beam.position.set(0,0,-.3);c.add(p.beam);
  p.phan=makeBody('runner',{});p.phan.layer(1+i);p.phan.show(false);p.phan.mesh.castShadow=false;p.wrong=makeBody('watcher',{});p.wrong.layer(1+i);p.wrong.show(false);p.wrong.mesh.castShadow=false;
  p.enterCar=(c,i)=>enterCar(p,c,i);p.wear={c:i,h:i,col:i};p.skins=[...p.dh,hr,hl,...p.ua];p.fx=new V.Vector4();p.rect={x:0,y:0,w:1,h:1};p.head=new V.Vector3();return p}
 export const live=()=>P.filter(p=>p.on&&p.mode!=='dead'),onFoot=p=>p.on&&(p.mode==='foot'||p.mode==='rag'||p.mode==='down'),seated=p=>p.mode==='seat',inCab=p=>p.mode==='seat'&&p.seat<2;

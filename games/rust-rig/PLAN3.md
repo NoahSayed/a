@@ -29,7 +29,13 @@ Mechanics
 - [x] X5. In the yard: gun counter and a clothes rail: 4 coats, 7 hats, 8 colours, each with a small use, seen on your own body while you choose (`hats.js`: hard hats, rucksacks, straps, scarves are real pieces now, not clay)
 - [x] X6. The gate out of the yard: drive through it and the trip begins, the goal shows on screen and stays findable
 - [x] X7. Opening film (`intro.js`): five shots of the real world with a voice on the radio, then the name and "A road trip of hell", then the yard. Any button skips it; Settings, Game: never, once each time you play, every trip. The goal comes up big when you drive out of the gate. Dead cars now rest on what they have left (tyres, drums, sills) instead of floating
-- [ ] X13. OWNER, 27 Dec: **it lags a lot. First of all now.** Measure pixels, draw calls, triangles, shadows, tick and pose for 1 to 4 players, fix the biggest first, make the automatic quality react faster
+- [ ] X13. OWNER, 27 Dec: **it lags a lot. First of all now.**
+  - [x] a. Pixels were 97% of the frame. Lamps that are off or behind a surface cost nothing, shadow filter 4 samples in place of 16 on Low and Medium, snow only worked out in the snow, cheaper noise look-ups (about a third less at the same look)
+  - [x] b. Pixel limit per level (0.75, 1.5, 3.8 million), so a sharp screen no longer draws 4 times as much
+  - [x] c. `pace()` in `main.js`: measures the real frame time and changes sharpness within 1 second, then the level
+  - [x] d. Surfaces are built ahead (`buildShaders`), in the menu and before the start: 18 stutters during a trip became 3 small ones
+  - [x] e. Weak graphics chips start on Low, a warning when the browser uses no graphics card, "Show speed" in the settings under Screen
+  - [ ] f. Ask the owner for the numbers from "Show speed". Then: fewer triangles in shadows (1.1 million for the moon), lighter grass, simpler far cars, four-player views
 - [ ] X12. OWNER, 27 Dec later. Vehicles and roads:
   - [x] a. Tank size per vehicle (28 L buggy to 170 L tanker), shown on the filler cap, while siphoning and in the corner of the screen
   - [ ] a2. Show it when picking a truck in the yard too
