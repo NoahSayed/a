@@ -21,7 +21,7 @@ export const FLAME={get on(){return fire>0}};
 /** the horn is held in one of the front seats */
 export const blow=G.blow=p=>{if(!(TR.up.pipes>0)||TR.fuel<1)return false;fire=.12;p.sc=max(p.sc||0,.12);return true}
 export function stepSides(d){cut-=d;if(TR.ghost)return;
- if(TR.up.hub>0&&abs(TR.spd)>3){for(let i=0;i<4;i++){const q=TR.wheels[i],sx=i%2?1:-1;if(!q.g.visible)continue;TR.toWorld(v.set(sx*1.5,q.g.position.y,q.g.position.z),v);
+ if(TR.up.hub>0&&abs(TR.spd)>3){for(let i=0;i<4;i++){const q=TR.wheels[i],sx=i%2?1:-1;if(!q.g.visible)continue;TR.toWorld(v.set(sx*1.5,.56,i<2?-2.3:3.3),v);
    for(const c of CARS){if(c.dead||hypot(c.p.x-v.x,c.p.z-v.z)>3.4||abs(c.p.y-v.y)>1.6)continue;for(const w of c.wh){if(w.off||w.hp<=0)continue;c.toWorld(w1.set(w.x,.3,w.z),w1);if(hypot(w1.x-v.x,w1.z-v.z)>.85)continue;const b=w.hp;c.tyreHurt(w,95*d);if(rnd()<.6)burst(3,(v.x+w1.x)/2,v.y,(v.z+w1.z)/2,3.4,{glow:5,r:1,gn:.6,b:.2,s:.03,g:0,l:.5,gr:6});if((w.sn=(w.sn||0)-d)<0){w.sn=.16;S.crash?.(v.x,v.z,.2);G.shake=max(G.shake,.1)}if(b>=30&&w.hp<30)G.say?.('The hub blades cut a tyre open',2.5)}}
    if(cut<0){for(const m of[...M,...RA]){if(!m.b||m.s==='dead'||m.s==='off'||m.s==='grab'||hypot(m.x-v.x,m.z-v.z)>.75)continue;cut=.35;n0.set(sx,0,0).applyQuaternion(TR.q);hit1(m,75,n0.x*5+TR.v.x*.3,n0.z*5+TR.v.z*.3,true);S.thud(m.x,m.z,1);rumble(P[0],120,.4)}
     for(const p of P)if(p.on&&p.mode==='foot'&&hypot(p.x-v.x,p.z-v.z)<.6){cut=.8;hurt(p,14,6)}}}}
