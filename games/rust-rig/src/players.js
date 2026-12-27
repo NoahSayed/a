@@ -164,7 +164,7 @@ function dealHere(p,hit){const q=RA.deal;if(!q)return false;p.ms='{use}: pay '+w
 // ---- one step for one person ----
 // looking down the sights. It pulls you onto the enemy nearest to where you look, once, when the gun comes up
 export const ZOOM={crossbow:1.7,flaregun:1.3,lmg:1.4,flamer:1.15,sawn:1.25,shotgun:1.25,pistol:1.35,revolver:1.4,smg:1.35,rifle:1.6,sniper:3.4,mounted:1.4};
-function stepAim(p,q,d,hit){if(p.src[0]==='p'){if(hit('run'))p.runT=!p.runT;if(hypot(q.mx,q.my)<.45||q.aim)p.runT=false;q.run=!!p.runT}
+function stepAim(p,q,d,hit){if(p.mode!=='foot')p.runT=false;else if(p.src[0]==='p'){if(hit('run'))p.runT=!p.runT;if(hypot(q.mx,q.my)<.45||q.aim)p.runT=false;q.run=!!p.runT}
  const w=WPN[curGun(p).id],can=(p.mode==='foot'&&!p.mv||p.mode==='seat'&&p.seat>1||p.mode==='car'&&p.cs>0)&&!p.carry&&!p.menu&&!p.gr&&!p.hl&&!w.melee&&p.rel<=0&&p.sw<=0;
  if(can&&q.aim&&p.scan)setScan(p,false);const on=can&&q.aim&&!p.scan;if(on)q.run=false;
  if(on&&!p.aimOn){p.snap=null;const yaw=p.wyaw??p.yaw;let a0=p.src==='km'?.1:.3;for(const m of foes()){if(m.s==='surrender'||m.s==='away')continue;const dx=m.x-p.x,dz=m.z-p.z,e=hypot(dx,dz);if(e<.5||e>w.rng*1.2)continue;const a=abs(wrap(atan2(-dx,-dz)-yaw));if(a<a0&&los(p.x,p.z,m.x,m.z)){a0=a;p.snap={m,t:.22}}}S.noise(.05,1900,.12,0,'bandpass',900)}
@@ -187,14 +187,14 @@ export function stepPlayer(p,d,act){if(!p.on)return;const q=p.q;p.cd-=d;p.ht+=d;
  if(hit('bag')&&!p.gr){open(p,'bag');fin(p);return}if(hit('heal'))heal(p);
  if(p.mode==='car'){stepCarSeat(p,q,d,hit);fin(p);return}
  if(p.mode==='seat'){const s=p.seat;eyeW(s,v1);p.x=v1.x;p.z=v1.z;const lx=q.tank&&s===0?0:q.lx;if(abs(lx)+abs(q.ly)>.0015)p.lookT=0;if(s<2){p.look=clamp(p.look+lx,-2.1,2.1);p.lookP=clamp(p.lookP+q.ly,-.7,.6);if(p.lookT>1.3&&s===0&&abs(TR.spd)>2){p.look*=1-ease(2.5,d);p.lookP*=1-ease(2.5,d)}}else{assist(p,q,d,TR.yaw+p.look,a=>{p.look=wrap(p.look+a)});p.look=wrap(p.look+q.lx);p.lookP=clamp(p.lookP+q.ly,-1.1,1.1)}
-  if(s===0){const g=q.gas;TR.gas=g;TR.steer=q.mx;TR.hand=q.hand;if(TR.up?.fire){if(hit('crouch')&&!(TR.spill>0)){if(TR.fuel<3)note(p,'Not enough petrol to drop fire');else{TR.fuel-=2;TR.spill=1.3;S.noise(.9,900,.4,0,'lowpass',300);rumble(p,300,.6);noise(p.x,p.z,50)}}}
+  if(s===0){const g=q.gas;TR.gas=g;TR.steer=q.mx;TR.hand=q.hand;TR.boost=!!q.run;if(TR.bOn){rumble(p,120,.7);p.sc=max(p.sc||0,.22);if((p.bn=(p.bn||0)-d)<0){p.bn=.5;noise(p.x,p.z,75)}}if(TR.up?.fire){if(hit('crouch')&&!(TR.spill>0)){if(TR.fuel<3)note(p,'Not enough petrol to drop fire');else{TR.fuel-=2;TR.spill=1.3;S.noise(.9,900,.4,0,'lowpass',300);rumble(p,300,.6);noise(p.x,p.z,50)}}}
    // the controller tells the driver what the wheels are doing
    if((p.rbT=(p.rbT||0)-d)<0){p.rbT=.12;const v=abs(TR.spd),r={road:.02,wood:.12,sand:.1,dirt:.17,mud:.26,snow:.08,ice:.01}[TR.surf]??.05,sl=min(1,TR.slip*.12);if(v>1.5&&(r>.05||sl>.2))rumble(p,150,min(.5,r*min(1,v/12)+sl*.3),min(.7,r*.9+sl*.6))}}
   if(s===1){TR.search.yaw=p.look;TR.search.pitch=p.lookP;TR.search.on=TR.lights&&TR.batt>0}
   if(s<2){if(hit('light')){TR.lights=!TR.lights;S.ui()}if((hit('horn')||s===1&&hit('fire'))&&G.horn<=0){G.horn=1.3;TR.batt=max(0,TR.batt-2);S.horn();noise(p.x,p.z,80)}if(W.st==='fixed'){p.ms='Hold {winch}: run the winch';if(q.winch)reel(d,1)}}
   else gunHands(p,q,hit);
   if(s<2&&dealHere(p,hit)){fin(p);return}
-  if(!p.ms&&(abs(TR.spd)<1||G.t<20))p.ms=(s===1?'You aim the roof light. ':s===2&&TR.up?.mount?'You are on the truck gun. ':'')+'{use}: get out, {seat}: change seat'+(s===0&&TR.up?.fire?', {crouch}: drop fire behind':'');
+  if(!p.ms&&(abs(TR.spd)<1||G.t<20))p.ms=(s===1?'You aim the roof light. ':s===2&&TR.up?.mount?'You are on the truck gun. ':'')+'{use}: get out, {seat}: change seat'+(s===0&&TR.up?.fire?', {crouch}: drop fire behind':'')+(s===0&&TR.up?.boost?', {run}: boost':'');
   if(hit('use')&&!p.lock){if(abs(TR.spd)<4.5)getOut(p);else G.say?.('Slow down first',2)}else if(hit('seat'))swap(p);fin(p);return}
  walk(p,q,d,hit);fin(p)}
 // ---- on foot: weight, momentum, jumping, sliding, getting over things ----

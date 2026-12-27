@@ -60,6 +60,7 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
 - [x] W8g. No more pink speckles on far lit ground (bumps smaller than a pixel fade out); paint on guns is chipped and rusty
 - [x] W8h. Smarter enemies: infected and raiders find a real way round walls, parked trucks and through doors (tests: `aistk*.cjs`; city 70% -> about 97% reach you)
 - [x] W8i. Raider drivers: nine feelers as wide as the car, they turn round in time when they come from ahead, a real way back to the road when lost (test `chs.cjs`)
+- [x] W13. Boost bottles: garage upgrade, driver holds run for about 3 s of hard push (test `bo.cjs`: 11 m/s in 3.1 s, was 4.7), flames from the stacks, loud, fills up again in 38 s
 - [x] W12. City with depth: roofs with torn storeys, tanks, masts, billboards; bay windows; burning floors; far houses keep their outline in the haze instead of popping up at 75 m (`outline` in places.js); worn street paint; far trees with real branches; soft wet mud
 - [x] W11. Notes: 14 papers on tables with one small story (Dusty and Ines) and a true hint each (`notes.js`), marks on the map, a list in the bag, a count on the end screen (test `nt.cjs`)
 - [x] V. The ending: the convoy's steel gate on the bridge stays shut for a minute while infected and one huge mutant come over the bridge, guards on the gate help a little, then it lifts and you drive through. Tried by bots with 1, 2 and 4 players.
