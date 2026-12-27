@@ -1,5 +1,5 @@
 // What happens when: objectives, checkpoints, lightning, scares and things that are not there.
-import {resetChase} from './chase.js';
+import {resetChase} from './chase.js';import {yardGoal} from './yard.js';
 import {V,G,T,sin,cos,atan2,hypot,min,max,abs,PI,floor,sign,clamp,lerp,smooth,wrap,rnd,pick} from './core.js';
 import {ground,los,inside,roadX,roadYaw,roadY,LOG_S,GATE_S,END,CHECK,STN,CAB,CHK,gate,genLamp,LAMPS,log,restore,stationSign} from './world.js';
 import {strike,burst,puff,tracer,muzzle} from './look.js';import {TR,W,resetTruck,SEATS,clearRigs,parkRig} from './truck.js';import {S} from './sound.js';import {rumble} from './input.js';
@@ -26,7 +26,7 @@ function standBy(s,d,L){let t=G.stand;if(!t){if(G.stage<3||s<hold.s-34)return;t=
  if(!t.big&&t.t>22){t.big=1;const z=-(s-58);if(-z>BR0){spawn('brute',(rnd()-.5)*5,z,0,'hunt',{goal:{x:TR.p.x,z:TR.p.z},gt:60});S.scream(0,z,.42);G.shake=max(G.shake,.3);say('Something huge is on the bridge',4)}}
  // the guards on the gate shoot now and then
  if((t.g-=d)<0){t.g=1.3+n*.35+rnd()*1.5;let b=null,bd=48;for(const m of M)if(m.b&&m.s==='hunt'){const e=hypot(m.x,m.z+hold.s);if(e<bd&&e>5){bd=e;b=m}}if(b){const e=rnd()<.5?-1:1;back_.set(e*3.4,hold.y+8.7,-hold.s+.6);muzzle(back_.x,back_.y,back_.z,(b.x-back_.x)/bd,-.18,(b.z-back_.z)/bd);tracer(back_.x,back_.y,back_.z,b.x,(b.y??hold.y)+1.1,b.z);S.gun('rifle',back_.x,back_.z);b.hp-=b.t==='brute'?70:45;b.lit=.3}}}
-export function objective(){const s=-TR.p.z;if(RA.deal)return RA.deal.t>0?'Raiders want '+RA.deal.want.n+(RA.deal.want.k==='petrol'?' L of petrol':' '+RA.deal.want.k)+'. Pay, refuse, or drive through them':'The raiders are losing patience';
+export function objective(){if(G.yard)return yardGoal();const s=-TR.p.z;if(RA.deal)return RA.deal.t>0?'Raiders want '+RA.deal.want.n+(RA.deal.want.k==='petrol'?' L of petrol':' '+RA.deal.want.k)+'. Pay, refuse, or drive through them':'The raiders are losing patience';
  if(TR.fuel<=0)return litres()>=1?'The tank is empty. Take a can from the back and pour it in on the left side':'The tank is empty. Look for petrol in cans, pumps and wrecks';
  if(s>CHECK[2]&&s<GATE_S+30&&(G.gateK>=1||G.power))return G.gateK>=1?'The gate is open. Drive through':'The gate is opening. Get back in the truck';
  if(s>112&&s<215&&TR.fuel<26)return'Fill the tank at the petrol station';
@@ -76,7 +76,7 @@ function underStep(d,s,L){const u=G.under,sp=abs(TR.spd);
 // the radio in the cab: static that grows when something hunts near the truck. A warning for those who listen
 export function radio(L){if(TR.batt<3||!L.some(p=>p.mode==='seat'&&p.seat<2||p.mode==='foot'&&hypot(p.x-TR.p.x,p.z-TR.p.z)<5)){S.set('radio',0);return 0}let e=99;for(const m of M)if(m.s==='hunt'||m.s==='stalk'||m.s==='stand'||m.s==='lurk')e=min(e,hypot(m.x-TR.p.x,m.z-TR.p.z));const k=smooth(46,9,e),g=k*(sin(G.t*23)*sin(G.t*7.3)+sin(G.t*41)*.4>.15?1:.3);S.set('radio',.11*g,1500+900*sin(G.t*3.1));if(k>.35&&rnd()<.012*k)S.tone(700+rnd()*900,500+rnd()*1200,.12+rnd()*.2,.03*k,0,'square',2600);if(k>.5&&!G.cue.radio){G.cue.radio=1;if(G.msgT<=0)say('The radio crackles when something is near',4)}return k}
 // ---- every step ----
-export function stepStory(d){const s=-TR.p.z,L=live();if(G.over){G.overT-=d;if(G.overT<=0)G.finish(G.over===2);return}G.msgT-=d;G.horn-=d;G.gcd-=d;G.heat=max(0,G.heat-d*.05);
+export function stepStory(d){if(G.yard){G.msgT-=d;G.horn-=d;return}const s=-TR.p.z,L=live();if(G.over){G.overT-=d;if(G.overT<=0)G.finish(G.over===2);return}G.msgT-=d;G.horn-=d;G.gcd-=d;G.heat=max(0,G.heat-d*.05);
  for(let k=G.stage+1;k<CHECK.length;k++)if(s>CHECK[k]&&G.stage<k){G.stage=k;G.second=false;for(const p of P)if(p.on&&(p.mode==='dead'||p.mode==='down'||p.mode==='foot'&&hypot(p.x-TR.p.x,p.z-TR.p.z)>70)){const i=seatFree();if(i!==undefined){resetPlayer(p,i);p.hp=70}}const got=supply(k,P.filter(p=>p.on).length,.6);saveKit();say(['','Forest. Progress saved','Mountain pass. Progress saved','City. Progress saved'][k]+(got?'. The convoy left supplies here for you':''),6)}
  if(!G.cue.log&&s>LOG_S-50&&!G.logDone&&s<LOG_S){G.cue.log=G.t;say('A tree has fallen across the road',5)}if(s>LOG_S+9)G.logDone=true;
  if(!G.cue.stn&&s>112&&G.stage===0){G.cue.stn=1;say('A petrol station. There may be fuel left in the pumps',6)}

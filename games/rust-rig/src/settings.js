@@ -1,6 +1,6 @@
 // Everything a player can set, in one list. Each line changes something real; `use()` hands the values to the rest of the game.
 import {G,T} from './core.js';import {S} from './sound.js';
-const DEF={q:1,res:100,slow:1,bright:100,sat:100,fov:0,grain:1,lens:1,vol:80,wx:100,eng:100,rad:100,mouse:100,stick:100,inv:0,aim:2,rum:100,text:100,dot:1,goal:1,split:0,shake:100,calm:0,scare:1};
+const DEF={q:1,res:100,slow:1,bright:100,sat:100,fov:0,grain:1,lens:1,vol:80,wx:100,eng:100,rad:100,mouse:100,stick:100,inv:0,aim:2,rum:100,text:100,dot:1,goal:1,split:0,shake:100,calm:0,scare:1,build:1};
 const LIST=[
  ['Picture',[['q','Graphics',['Low','Medium','High'],'High needs a strong graphics card'],['res','Sharpness',[50,100,5,'%'],'Lower is faster and softer'],['slow','When the game runs slowly',['Leave it','Make it faster'],'It lowers sharpness first, then graphics'],['bright','Brightness',[60,160,5,'%']],['sat','Colour',[0,140,10,'%']],['fov','Wide view',[-10,20,2,'°'],'How much you see to the sides'],['grain','Film grain',['Off','On']],['lens','Raindrops on the lens',['Off','On']]]],
  ['Sound',[['vol','Everything',[0,100,5,'%']],['wx','Wind and rain',[0,150,10,'%']],['eng','Engines',[0,150,10,'%']],['rad','Radio',[0,150,10,'%']]]],

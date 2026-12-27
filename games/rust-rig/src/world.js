@@ -4,7 +4,7 @@ import {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUt
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {M,terrainMat,leafMat,grassMat} from './look.js';
 import {buildPlaces,finale,X,XC,small,car as wreckCar,At} from './places.js';
-export {hold,TOPS,WRK,GARAGES,CAMPS,INTER,cull,setFog,stationSign,tube as stationTube} from './places.js';
+export {hold,YARD,TOPS,WRK,GARAGES,CAMPS,INTER,cull,setFog,stationSign,tube as stationTube} from './places.js';
 const R=rng(11);
 export const START=-420,END=1660,LOG_S=482,GATE_S=905,CHECK=[-400,345,668,1040];
 const rx0=s=>s<0?smooth(95,170,-s)*(1-smooth(330,380,-s))*(13*sin(s*.0165)+5*sin(s*.037)):smooth(20,90,s)*(16*sin(s*.0125)+7*sin(s*.031));
@@ -21,7 +21,9 @@ const siteP=(s,sd,off,w,d,y=6)=>pad(roadX(s)+sd*(off+(d-y)/2),s,(d+y)/2+1.5,w/2+
 const PADS=[siteP(-300,1,15,24,12,9),siteP(-212,-1,15,8,3,4),siteP(226,1,14,17,9,6),siteP(262,-1,15,28,7,8),siteP(288,1,14,12,10,6),siteP(246,1,13,9,6,4),siteP(425,1,15,9,8,6),siteP(610,1,16,26,14,9),siteP(530,1,24,20,8,9),siteP(835,-1,15,22,12,9),siteP(962,1,14,16,10,7),pad(STN.x-3,150,17,14,roadY(150)),pad(CAB.x,CAB.s,9,8,roadY(474)+1.6),pad(CHK.x-3,CHK.s,14,11,roadY(GATE_S))];
 export const TRAIL=[[roadX(474)-4,474],[roadX(474)-20,463],[roadX(474)-38,486],[roadX(474)-50,472],[CAB.x+6,CAB.s]];
 export const trailD=(x,s)=>{let b=1e9;for(let i=1;i<TRAIL.length;i++){const[a,c]=TRAIL[i-1],[e,f]=TRAIL[i],u=e-a,v=f-c,t=clamp(((x-a)*u+(s-c)*v)/(u*u+v*v),0,1);b=min(b,hypot(x-a-u*t,s-c-v*t))}return b};
-const X0=-116,Z0=490,NX=117,NZ=1112,C=2,H=new Float32Array(NX*NZ);
+// the start yard: behind the gate at z 444, square to the world. Nothing wild grows in it
+export const YZ=444,inYard=(x,z)=>z>YZ-1&&z<YZ+58&&abs(x)<27;PADS.push({x:0,s:-475,rx:27,rs:33,y:0,yd:1});const wild=o=>o.s>-437||abs(o.x)>30,mow=L=>{for(let i=L.length;i--;)if(!wild(L[i]))L.splice(i,1)};
+const X0=-116,Z0=560,NX=117,NZ=1147,C=2,H=new Float32Array(NX*NZ);
 function height(x,s){const c=smooth(995,1045,s),f=smooth(325,365,s),w=smooth(650,700,s),d=abs(x-roadX(s)),amp=lerp(lerp(5,7.5,f),10,w),n=(fbm(x*.022+50,s*.022+3,4)-.34)*2*amp+(1-f)*.5*sin(x*.35+s*.12+3*vn(x*.05,s*.05)),k=smooth(5,27,d),ry=roadY(s);
  let y=ry+k*n+smooth(58,100,d)*28-.3*smooth(4.4,5.8,d)*(1-smooth(6,9,d));if(f<1){const q=1-abs(sin(x*.034+s*.021+2.6*vn(x*.02+7,s*.02)));y+=(1-f)*smooth(17,42,d)*q*q*7;if(abs(s+46)<30)y-=2.4*Math.exp(-(((s+46)/6.5)**2))*smooth(5.6,9.5,d)}
  const t=s>430&&s<510?1-smooth(1.5,6,trailD(x,s)):0;if(t>0)y=lerp(y,ry+k*n*.3+smooth(20,60,d)*1.2,t);
@@ -34,7 +36,7 @@ function ground0(x,z){const u=clamp((x-X0)/C,0,NX-1.001),v=clamp((Z0-z)/C,0,NZ-1
 export function normal(x,z,o){const e=.7,a=ground(x+e,z)-ground(x-e,z),b=ground(x,z+e)-ground(x,z-e);return o.set(-a,2*e,-b).normalize()}
 export const MUD=[[392,408],[556,570]],ICE=[738,782];
 const S_=(n,mu,roll)=>({n,mu,roll}),SF={road:S_('road',.95,.012),sand:S_('sand',.62,.05),dirt:S_('dirt',.68,.03),mud:S_('mud',.33,.2),snow:S_('snow',.45,.045),ice:S_('ice',.17,.01),wood:S_('wood',.9,.02),duff:S_('dirt',.55,.07)};
-export function surf(x,z){const s=-z,d=abs(x-roadX(s));if(inside(x,z))return SF.wood;if(s>1015)return d<48||s>1500&&d<9?SF.road:SF.dirt;if(d<4.4){if(s>ICE[0]&&s<ICE[1])return SF.ice;for(const m of MUD)if(s>m[0]&&s<m[1])return SF.mud;return s<345?SF.road:s<672?SF.dirt:SF.snow}return s<345?SF.sand:s<672?SF.duff:SF.snow}
+export function surf(x,z){if(z>YZ&&inYard(x,z))return SF.road;const s=-z,d=abs(x-roadX(s));if(inside(x,z))return SF.wood;if(s>1015)return d<48||s>1500&&d<9?SF.road:SF.dirt;if(d<4.4){if(s>ICE[0]&&s<ICE[1])return SF.ice;for(const m of MUD)if(s>m[0]&&s<m[1])return SF.mud;return s<345?SF.road:s<672?SF.dirt:SF.snow}return s<345?SF.sand:s<672?SF.duff:SF.snow}
 // ---- colliders ----
 const BK=new Map();let stamp=0;const cell=z=>floor(z/12);
 function reg(c,z0,z1){for(let k=cell(z0);k<=cell(z1);k++){let a=BK.get(k);if(!a)BK.set(k,a=[]);a.push(c)}return c}
@@ -87,7 +89,7 @@ export function buildWorld(){
  plants();buildPlaces();forest();snow();wrecks();finale();
  // the rain and snow shader shelters the first three: station, cabin, guard house
  const st=BLD.findIndex(b=>b.id==='stn');BLD.unshift(...BLD.splice(st,1));for(const[i,id]of[[1,'cab'],[2,'chk']]){const j=BLD.findIndex(b=>b.id===id);BLD.splice(i,0,...BLD.splice(j,1))}}
-const clear=(x,s,r)=>abs(x-roadX(s))>r&&trailD(x,s)>2.6&&!PADS.some(p=>abs(x-p.x)<p.rx+2&&abs(s-p.s)<p.rs+2);
+const clear=(x,s,r)=>abs(x-roadX(s))>r&&trailD(x,s)>2.6&&!PADS.some(p=>!p.yd&&abs(x-p.x)<p.rx+2&&abs(s-p.s)<p.rs+2);
 const IY=new V.Vector3(0,1,0),IU=new V.Vector3(),IQ=new V.Quaternion();
 function inst(geo,mat,list,cast=true,far=999,near=0,len=50){const by=new Map();for(const o of list){const k=floor(o.s/len);(by.get(k)||by.set(k,[]).get(k)).push(o)}const D=new V.Object3D();for(const a of by.values()){const m=new V.InstancedMesh(geo,mat,a.length);a.forEach((o,i)=>{D.position.set(o.x,ground(o.x,-o.s)-(o.d||0),-o.s);D.rotation.set(o.rx||0,o.r||0,o.rz||0);if(o.lie){const e=.5;IU.set(ground(o.x-e,-o.s)-ground(o.x+e,-o.s),2*e,ground(o.x,-o.s-e)-ground(o.x,-o.s+e)).normalize();IQ.setFromAxisAngle(IY,o.r||0);D.quaternion.setFromUnitVectors(IY,IU).multiply(IQ)}D.scale.set(o.k*(o.kx||1),o.k*(o.ky||1),o.k*(o.kx||1));D.updateMatrix();m.setMatrixAt(i,D.matrix);o.inst=m;o.id=i});m.castShadow=cast;m.receiveShadow=true;m.computeBoundingSphere();m.matrixAutoUpdate=false;root.add(m);let s0=1e9,s1=-1e9;for(const o of a)s0=min(s0,o.s),s1=max(s1,o.s);XC.push({g:m,s0:s0-3,s1:s1+3,d:far,w:near&&abs(near),far_:near<0,o:len<50?-1:9})}}
 function cards(list){const g=mergeGeometries(list);const n=g.attributes.normal,p=g.attributes.position,v=new V.Vector3();for(let i=0;i<p.count;i++){v.set(p.getX(i),.6+p.getY(i)*.02,p.getZ(i)).normalize();n.setXYZ(i,v.x,v.y,v.z)}return g}
@@ -151,6 +153,7 @@ function plants(){
  for(let i=0;i<70;i++){const s=START-20+R()*720,x=rx(s,90);if(s<325&&clear(x,s,8)&&free(x,s,3)){const o={x,s,k:.6+R()*.7,r:R()*6};CA.push(o);circ(x,-s,.36*o.k,{tall:false})}}
  for(let i=0;i<620;i++){const s=START-40+R()*1430,x=rx(s,150);if(!clear(x,s,6.6))continue;const k=.2+R()*R()*2;K.push({x,s,k,r:R()*6,d:k*.25,rx:R()});if(k>.7)circ(x,-s,k*.75,{tall:k>1.7})}
  for(let i=0;i<9500;i++){const s=START-30+R()*1430,x=rx(s,R()<.6?44:110);if(!clear(x,s,5.1))continue;const o={x,s,k:.55+R()*.9,r:R()*6},q=s+R()*30;if(q<345){if(R()<.4)GD.push(o)}else if(q<690){if(R()<.32){o.k*=1.15;FE.push(o)}else if(R()<.2&&clear(x,s,6.6)){o.k=.4+R()*.75;o.d=.1;BU.push(o)}else GR.push(o)}else if(R()<.2)GS.push(o)}
+ for(const L of[D,K,GR,GD,GS,BU,FE,DR,CA,...hd.map(h=>h.L)])mow(L);for(const[k,a]of BK)if(k>=cell(430))BK.set(k,a.filter(c=>!(c.z>437&&abs(c.x)<30)));
  for(let i=0;i<520;i++){const s=690+R()*310,x=rx(s,R()<.5?30:100);if(clear(x,s,7.6))DR.push({x,s,k:.8+R()*R()*2.6,r:roadYaw(s)+PI/2+(R()-.5)*1.2,d:.16,lie:1})}
  const nt=needleTex(),core=near_(solid({map:nt,roughness:.9})),
   // the same needles under a cover of snow
@@ -197,6 +200,7 @@ function strew(CA,BU,FE,clear){
   for(let i=0;i<22;i++){const a=bR()*6.283,l=u(.02,.05);m.leaf(u(-1,1),.012,u(-1,1),cos(a)*l,.012,sin(a)*l,l*.5,[0,1,0],'#7d8c88','#a8b8b2')}return m.done()})(),chips=stones(['#7a4a38','#8a5a44','#8a857a','#6f6a62'],12,1,.036);
  const A={a:[],b:[],g:[],s:[],y:[],l:[],m:[],t:[],c:[]};for(let i=0;i<21000;i++){const s=START-30+bR()*(CITY+520-START),near=bR()<.7,x=roadX(s)+(bR()-.5)*(near?36:80),d=abs(x-roadX(s)),o={x,s,k:u(.7,1.35),r:bR()*6.283,lie:1},q=s+bR()*24;if(s>CITY-10){if(d>13||bR()<.35)continue;o.k=u(.8,1.2);(bR()<.3?A.t:A.c).push(o);continue}
   if(!clear(x,s,d<8?4.5:5))continue;const w=bR();if(q<345){if(w<.4)A.a.push(o);else if(w<.47)A.b.push(o);else if(w<.55);else if(w<.61&&d>7){o.lie=0;o.k=u(.8,1.9);A.s.push(o)}else if(w<.625&&d>8){o.lie=0;A.y.push(o)}}else if(q<690){if(w<.55)A.l.push(o);else if(w<.575&&d>7)A.m.push(o);else if(w<.75)A.g.push(o)}else if(w<.12)A.g.push(o)}
+ for(const k in A)mow(A[k]);
  inst(fernG,leafMat.blade,FE,false,22,22,25);inst(sSand[0],soft_,A.a,false,NEAR,NEAR,20);inst(sSand[1],soft_,A.b,false,NEAR,NEAR,20);inst(sGrey[0],soft_,A.g,false,NEAR,NEAR,20);inst(sage,leafMat.blade,A.s,false,48,0,25);inst(yucca,leafMat.blade,A.y,false,55);inst(litter,flat_,A.l,false,NEAR,NEAR,20);inst(shroom,flat_,A.m,false,NEAR,NEAR,20);inst(leafy,leafMat.blade,BU,false,24,24,25);inst(trash,flat_,A.t,false,NEAR,NEAR,20);inst(chips,soft_,A.c,false,NEAR,NEAR,20)}
 const soft_=solid(),flat_=solid({side:V.DoubleSide});
 // ---- breakables ----

@@ -15,7 +15,7 @@ const bind=m=>{const none=!pool[m.t].some(q=>!q.by);if(none||used()>=CAP){/* som
 export function clearM(){for(const m of M)drop(m);M.length=0;for(const c of CHUNKS){c.on=0;c.g.visible=false}calmNow(34)}
 export const stageM=(a,b)=>{for(const s of[...SPAWN,...extra()])if(-s.z>=a&&-s.z<b)spawn(s.t,s.x,s.z,s.yaw,s.t==='watcher'?'stalk':'idle',s.o)};
 /** a sound at x,z heard r metres away. Bangs (r 40 and up) scare strays, wake callers; diggers go for any of them */
-export function noise(x,z,r){for(const m of M){const e=hypot(m.x-x,m.z-z);if(e>r||m.s==='dead'||m.s==='off')continue;if(m.t==='digger'){if(m.b&&e<min(r,46)){m.goal={x,z};m.gt=9;m.lure=6}continue}
+export function noise(x,z,r){if(G.yard)return;for(const m of M){const e=hypot(m.x-x,m.z-z);if(e>r||m.s==='dead'||m.s==='off')continue;if(m.t==='digger'){if(m.b&&e<min(r,46)){m.goal={x,z};m.gt=9;m.lure=6}continue}
   if(m.t==='stray'&&r>=40&&e<17&&m.s!=='grab'&&m.s!=='rag'&&!(m.brave>0)&&m.b){m.s='flee';m.ft=4+rnd()*3;m.brave=13;m.fx=x;m.fz=z;S.stray(m.x,m.z,1);continue}
   if(m.t==='caller'){if(m.b&&(m.s==='idle'||m.s==='hunt')&&!m.goal&&(m.cd||0)<=0){m.s='hunt';m.goal={x,z};m.gt=12}continue}
   if(m.s!=='idle'&&m.s!=='hunt')continue;if(m.s==='idle'){if(!m.b)continue;wake(m,false)}m.goal={x,z};m.gt=9}}

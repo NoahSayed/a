@@ -24,10 +24,10 @@ Mechanics
 - [x] X1. New main menu (`shell.html`, `main.js` goPage) with short pages, worn metal title, 24 settings that all work (`settings.js`), same pages from the pause screen; controller, keyboard and mouse tested. Scene behind it becomes the yard when X3 is done
 - [x] X2. Truck doors (`doors.js`): real hinges, wind shuts them, braking throws them open, posts, cars and bodies hit them, they tear off at about 8 m/s. Jump out at speed. Lock with d-pad left or X: a raider opens an unlocked door in 1 to 3 s, a locked one takes about 10 s to beat in
 - [ ] X2b. The same doors on the raider cars you can drive
-- [ ] X3. The yard: every trip starts on foot in a safe place (one of several, picked at random). No enemies, no clock, however long you wait
-- [ ] X4. In the yard: choose a vehicle (truck, car, pickup), carry and fit its parts (wheels, battery, engine, doors, lamps, petrol), add upgrades and looks, load the bed
+- [x] X3 (one yard so far; more places later). The yard: every trip starts on foot in a safe place (one of several, picked at random). No enemies, no clock, however long you wait
+- [ ] X4 (three trucks, wheels, engine, battery, doors and petrol work, `yard.js`; car or pickup as your main ride, lamps, looks in the yard still open). In the yard: choose a vehicle (truck, car, pickup), carry and fit its parts (wheels, battery, engine, doors, lamps, petrol), add upgrades and looks, load the bed
 - [ ] X5. In the yard: gun table and wardrobe (clothes and gear per player, seen on the body)
-- [ ] X6. The gate out of the yard: drive through it and the trip begins, the goal shows on screen and stays findable
+- [x] X6. The gate out of the yard: drive through it and the trip begins, the goal shows on screen and stays findable
 - [ ] X7. Opening cutscene before the name, can be skipped; the name; then the yard
 - [ ] X8. Physics pass: people, loose things, doors, cars and truck all push each other in a believable way
 Visuals (after the owner's assets arrive, study first)

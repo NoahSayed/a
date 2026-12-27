@@ -105,12 +105,14 @@ function group(name,x,z,yaw,tag){const c=cos(yaw),s=sin(yaw),set=[],lev={};for(c
 function plan(){PLAN=[];slot=0;PR.reset();
  // along the walls of every building, away from its door: outside, and a little inside
  const near1=(b,l,r)=>l.some(g=>hypot(g.x-clamp(g.x,b.x0,b.x1),g.z-clamp(g.z,b.z0,b.z1))<r);
- for(const b of BLD){const gar=near1(b,GARAGES,6),camp=near1(b,CAMPS,14),w=b.x1-b.x0,d=b.z1-b.z0;for(const[sx,sz]of[[1,0],[-1,0],[0,1],[0,-1]]){const L=(sx?d:w)-1.6;if(L<1)continue;for(const out of[1,0]){const n=out?1+floor(L/9):1;for(let i=0;i<n;i++){if(PR.r()<(out?.15:.45))continue;slot++;for(let tr=0;tr<3;tr++){const t=.8+PR.r()*L,o=out?.62:-.62,x=sx?(sx>0?b.x1:b.x0)+sx*o:b.x0+t,z=sx?b.z0+t:(sz>0?b.z1:b.z0)+sz*o,yaw=atan2(sx,sz),q=PR.r();
+ const far=o=>(o.z0??o.z)<436;for(const b of BLD.filter(far)){const gar=near1(b,GARAGES,6),camp=near1(b,CAMPS,14),w=b.x1-b.x0,d=b.z1-b.z0;for(const[sx,sz]of[[1,0],[-1,0],[0,1],[0,-1]]){const L=(sx?d:w)-1.6;if(L<1)continue;for(const out of[1,0]){const n=out?1+floor(L/9):1;for(let i=0;i<n;i++){if(PR.r()<(out?.15:.45))continue;slot++;for(let tr=0;tr<3;tr++){const t=.8+PR.r()*L,o=out?.62:-.62,x=sx?(sx>0?b.x1:b.x0)+sx*o:b.x0+t,z=sx?b.z0+t:(sz>0?b.z1:b.z0)+sz*o,yaw=atan2(sx,sz),q=PR.r();
   group(gar?q<.35?'tyres':q<.65?'oil':q<.85?'boxes':'pumps':camp?'camp':out?q<.3?'crates':q<.55?'build':q<.75?'oil':'boxes':'boxes',x,z,yaw,(out?'by ':'in ')+(b.id||''))}}}}}
  for(const c of CAMPS)for(let i=0;i<5;i++){slot++;const a=PR.r()*6.28,r=4+PR.r()*6;group(i%2?'camp':'crates',c.x+cos(a)*r,c.z+sin(a)*r,PR.r()*6.28,'camp '+c.id)}
- for(const g of GARAGES)for(let i=0;i<4;i++){slot++;const a=PR.r()*6.28,r=6.5+PR.r()*5;group(['tyres','oil','pumps','build'][i],g.x+cos(a)*r,g.z+sin(a)*r,g.yaw+floor(PR.r()*4)*PI/2,'garage '+g.id)}
- for(const o of INTER)if((o.k==='pump'||o.k==='wreck')&&PR.r()<.5){slot++;const a=PR.r()*6.28;group(o.k==='pump'?'pumps':PR.r()<.5?'tyres':'road',o.x+cos(a)*3,o.z+sin(a)*3,PR.r()*6.28,o.k)}
- for(let s=-380;s<1640;s+=38+PR.r()*30){slot++;const sd=PR.r()<.5?-1:1;group('road',roadX(s)+sd*(7+PR.r()*2),-s,PR.r()*6.28,'roadside')}}
+ for(const g of GARAGES.filter(far))for(let i=0;i<4;i++){slot++;const a=PR.r()*6.28,r=6.5+PR.r()*5;group(['tyres','oil','pumps','build'][i],g.x+cos(a)*r,g.z+sin(a)*r,g.yaw+floor(PR.r()*4)*PI/2,'garage '+g.id)}
+ for(const o of INTER.filter(far))if((o.k==='pump'||o.k==='wreck')&&PR.r()<.5){slot++;const a=PR.r()*6.28;group(o.k==='pump'?'pumps':PR.r()<.5?'tyres':'road',o.x+cos(a)*3,o.z+sin(a)*3,PR.r()*6.28,o.k)}
+ for(let s=-380;s<1640;s+=38+PR.r()*30){slot++;const sd=PR.r()<.5?-1:1;group('road',roadX(s)+sd*(7+PR.r()*2),-s,PR.r()*6.28,'roadside')}
+ // the start yard: things to move about, kick over and take along
+ for(const[n,x,z,a]of[['oil',15.6,30.6,.4],['crates',-20.6,28.9,1.7],['tyres',9.6,24.6,.3],['boxes',-20.3,20.9,1.6],['build',4.4,46.4,.2],['camp',-3.4,9.4,2.6],['pumps',-4.8,40.6,1.2],['oil',-15.4,36.8,1.4]]){slot++;group(n,x,444+z,a,'yard')}}
 let START=[];
 function place(){START=[];BAD.length=0;const done=new Set();const nn=v3(),q={x:0,z:0},put=[];
  for(const g of PLAN){if(done.has(g.slot))continue;let why='';const y0=floorY(g.set[0].x,g.set[0].z);for(const o of g.set){const K=KIND[o.k],r=K.r||hypot(K.s[0],K.s[2]);if(taken(o.x,o.z,r)){why='in the way';break}normal(o.x,o.z,nn);if(!inside(o.x,o.z)&&nn.y<.985){why='too steep';break}if(o.pt.some(p=>p.y.some(y=>y>.05&&y<1.5||y<-10&&-y-20<1.5&&-y-20>.05)||p.y.some(y=>y<-.05))){why='something drawn there';break}
