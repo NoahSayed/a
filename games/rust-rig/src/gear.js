@@ -33,7 +33,7 @@ export function giveGun(p,id,n,lv=0){const w=WPN[id],have=p.guns.find(g=>g.id===
 function dropGun(p,g){addItem('gun',p.x-sin(p.yaw)*.8,p.z-cos(p.yaw)*.8,{temp:true,gid:g.id,gn:g.n,glv:g.lv})}
 // ---- the bag: shared by everyone ----
 export const NAME1={scrap:['scrap','scrap'],cloth:['cloth','cloth'],wire:['wire','wire'],powder:['gunpowder','gunpowder'],chem:['spirit','spirit'],part:['car part','car parts'],shells:['shell','shells'],bullets:['bullet','bullets'],bolts:['bolt','bolts'],flares:['flare','flares'],gas:['L of petrol from a can','L of petrol from the cans'],rifle:['rifle round','rifle rounds'],bandage:['bandage','bandages'],medkit:['medkit','medkits'],antidote:['antidote','antidotes'],food:['food tin','food tins'],molotov:['petrol bomb','petrol bombs'],pipebomb:['pipe bomb','pipe bombs'],petrol:['L of petrol','L of petrol']};
-const CAP={},EMPTY={scrap:2,cloth:1,wire:0,powder:0,chem:0,part:0,shells:10,bullets:0,bolts:0,flares:0,rifle:0,bandage:1,medkit:0,antidote:0,food:0,molotov:0,pipebomb:0};
+const CAP={},EMPTY={scrap:2,cloth:1,wire:0,powder:0,chem:0,part:0,shells:10,bullets:0,bolts:0,flares:0,rifle:0,bandage:1,medkit:0,antidote:0,food:1,molotov:0,pipebomb:0};
 export const bag=G.bag={...EMPTY};
 // the flamethrower drinks straight from the cans in the back of the truck, when it is held next to them
 Object.defineProperty(bag,'gas',{enumerable:false,get:()=>P.some(p=>p.on&&p.guns?.[p.gi]?.id==='flamer'&&(p.mode==='seat'&&p.seat>1||TR.near(p.x,p.z,2)))?floor(litres()):0,set(n){const k=this.gas-n;if(k>0)drain(k)}});
