@@ -17,20 +17,24 @@ else{float cs=cos(C.y),sn=sin(C.y);vec2 q=mat2(cs,sn,-sn,cs)*position.xy*A.w*(kd
 W=w;float m=mod(floor(t),8.);vec2 at=vec2(mod(m,4.),floor(m/4.)),uv=position.xy*.5+.5;if(fract(t)>.5)uv.x=1.-uv.x;uv=clamp(uv,.01,.99);uT_=vec2((at.x+uv.x)*.25,1.-(at.y+1.-uv.y)*.25);
 L=kd>.5?vec3(1.):lit(c);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);v.a*=kd>.5?(A.w<.05?smoothstep(.5,2.6,d):1.):smoothstep(.15,1.1,d);}`,
  fragmentShader:`varying vec4 v;varying vec2 u,uT_;varying vec3 L,W;varying float ht,gy,sz,kd;uniform sampler2D tN,tS;uniform float uF,uT,fden;uniform vec3 fcol,amb,key;${FOGFN}
-void main(){if(kd>.5){float r=length(u);if(r>1.)discard;float k=pow(max(0.,1.-r),1.6),hot=smoothstep(.55,1.,1.-r);vec3 c=(v.rgb*k+vec3(1.,.95,.85)*hot*max(v.r,max(v.g,v.b))*.6)*v.a;gl_FragColor=vec4(c*exp(-fden*length(W-cameraPosition)*.6),0.);return;}
+void main(){if(kd>.5){float r=length(u);if(r>1.)discard;
+// a shot: tongues of burning gas of different lengths, torn at the ends, with a small hot heart
+if(ht>1.5){float a_=atan(u.y,u.x)*.1592,sd=fract(gy*.37);float t1=texture2D(tN,vec2(a_*.9+sd,sd*3.1)).r,t2=texture2D(tN,vec2(a_*2.+sd*5.,.4+sd)).g,n_=texture2D(tN,u*.35+sd*7.).b;float ln=.2+.95*smoothstep(.42,.78,t1*.6+t2*.45);float q_=r/ln+(n_-.5)*.9*smoothstep(.1,.6,r);float fl=pow(max(0.,1.-q_),1.25),co=pow(max(0.,1.-r/.24),1.5);vec3 c=(mix(vec3(1.,.2,.03),vec3(1.,.55,.16),smoothstep(.1,.7,fl))*fl*4.6+vec3(1.,.8,.5)*co*5.)*v.a;gl_FragColor=vec4(c,0.);return;}
+float k=pow(max(0.,1.-r),1.6),hot=smoothstep(.55,1.,1.-r);vec3 c=(v.rgb*k+vec3(1.,.95,.85)*hot*max(v.r,max(v.g,v.b))*.6)*v.a;gl_FragColor=vec4(c*exp(-fden*length(W-cameraPosition)*.6),0.);return;}
 float d=texture2D(tS,uT_).r,li=texture2D(tS,uT_-vec2(0.,.5)).r;vec4 n=texture2D(tN,uT_*1.7+uT*.02);float a=smoothstep(.02,.75,d*(.55+.9*n.g)-(1.-v.a)*.12*(1.-d));a*=smoothstep(-.02,.22*min(sz,1.6),W.y-gy);
 vec3 c=v.rgb*(amb*(.55+.6*li)+key*li*li*1.6+L*(.45+.55*li)+uF*vec3(1.4,1.7,2.2)*(.3+.7*li));
 if(ht>.01){float q=ht*(.35+d*(.35+1.1*n.r)),e=smoothstep(.42,.95,q);vec3 f=mix(vec3(.9,.09,.008),vec3(1.,.42,.08),smoothstep(0.,.55,e));f=mix(f,vec3(1.,.8,.42),smoothstep(.55,1.,e));c+=f*e*(2.+9.*e*ht);}
 float al=min(1.,a*v.a);c=fogMix(c,W-cameraPosition,cameraPosition,fcol,fden);gl_FragColor=vec4(c*al,al);}`}));pm.frustumCulled=false;pm.renderOrder=6;scene.add(pm);
 // puff: vx vy vz speed, s size, g growth, l life, a thickness, r gn b colour, gr gravity, dr drag, glow (light, no smoke), heat 0..1 (fire inside the smoke), cool (how fast it dies), st stretch along the movement in seconds, w turn speed
-const DEF={vx:0,vy:.4,vz:0,s:.4,g:.8,l:1,a:.35,r:.1,gn:.1,b:.1,gr:0,dr:1.2,glow:0,heat:0,cool:2.2,st:0,w:0,gy:null,wind:1,bounce:0};
+const DEF={vx:0,vy:.4,vz:0,s:.4,g:.8,l:1,a:.35,r:.1,gn:.1,b:.1,gr:0,dr:1.2,glow:0,heat:0,cool:2.2,st:0,w:0,gy:null,wind:1,bounce:0,shot:0};
 // sparks and smoke from outside stop at the cab, they do not drift through the glass
 const inCab=(x,y,z)=>{const e=U.cab.value.elements,Y=e[1]*x+e[5]*y+e[9]*z+e[13];if(Y<1||Y>2.6)return false;const X=e[0]*x+e[4]*y+e[8]*z+e[12],Z=e[2]*x+e[6]*y+e[10]*z+e[14];return X>-.94&&X<.94&&Z>-.72&&Z<1.3};
 export function puff(x,y,z,o={}){for(let k=0;k<4&&pt[pi_=(pi_+1)%NP].l>0;k++);const q=pt[pi_];Object.assign(q,DEF,o);q.x=x;q.y=y;q.z=z;q.m=q.l;q.cb=inCab(x,y,z);q.q=rnd()*8;q.rot=(rnd()-.5)*1.2;if(!q.w)q.w=(rnd()-.5)*.5;if(q.gy===null)q.gy=ground(x,z);if(q.glow&&q.gr>2&&!q.st)q.st=.022;return q}
 export const burst=(n,x,y,z,sp,o)=>{n=max(1,Math.round(n*(.35+.65*fxLevel.k)));for(;n--;){const a=rnd()*6.28,u=sqrt(rnd());puff(x,y,z,{vx:cos(a)*sp*u+(o.ix||0)*rnd(),vz:sin(a)*sp*u+(o.iz||0)*rnd(),vy:sp*(o.up??.5)*rnd(),...o,l:(o.l||1)*(.6+rnd()*.7),s:(o.s||.3)*(.6+rnd()*.8)})}};
 export const DUST={road:[.16,.145,.13],sand:[.36,.26,.17],dirt:[.15,.115,.08],duff:[.13,.1,.07],mud:[.05,.035,.025],snow:[.62,.68,.75],ice:[.55,.62,.7],wood:[.2,.17,.14],city:[.2,.19,.18]};
+export const liveBig=()=>pt.filter(q=>q.l>0&&q.glow&&q.s>.045);
 export function stepPuffs(d,eye){ord.length=0;for(let i=0;i<NP;i++){const q=pt[i];if(q.l<=0)continue;q.l-=d;if(q.l<=0)continue;const e=ease(q.dr,d);if(!q.glow)q.vx+=G.wind*.8*q.wind*e;q.vx-=q.vx*e;q.vz-=q.vz*e;q.vy-=q.gr*d+q.vy*e*.6;q.x+=q.vx*d;q.y+=q.vy*d;q.z+=q.vz*d;q.s+=q.g*d;q.rot+=q.w*d;if(!q.cb&&inCab(q.x,q.y,q.z)){q.l=0;continue}if(q.gr>2&&q.y<q.gy){q.y=q.gy;if(q.glow){q.vy*=-.35;q.vx*=.6;q.vz*=.6}else{q.vy=0;q.vx=q.vz=0}}q.dd=(q.x-eye.x)**2+(q.y-eye.y)**2+(q.z-eye.z)**2;ord.push(q)}
- ord.sort((a,b)=>b.dd-a.dd);let i=0;for(const q of ord){const k=max(0,q.l/q.m),j=i*4;aA.array[j]=q.x;aA.array[j+1]=q.y;aA.array[j+2]=q.z;aA.array[j+3]=q.s;const a=q.glow?k:q.a*min(1,k*2)*min(1,(1-k)*9+.25),b=q.glow||1;aB.array[j]=q.r*b;aB.array[j+1]=q.gn*b;aB.array[j+2]=q.b*b;aB.array[j+3]=a;aC.array[j]=q.glow?-1:q.q;aC.array[j+1]=q.rot;aC.array[j+2]=q.heat*Math.exp(-q.cool*(q.m-q.l));aC.array[j+3]=q.st;aD.array[j]=q.vx;aD.array[j+1]=q.vy;aD.array[j+2]=q.vz;aD.array[j+3]=q.gy;i++}
+ ord.sort((a,b)=>b.dd-a.dd);let i=0;for(const q of ord){const k=max(0,q.l/q.m),j=i*4;aA.array[j]=q.x;aA.array[j+1]=q.y;aA.array[j+2]=q.z;aA.array[j+3]=q.s;const a=q.glow?k:q.a*min(1,k*2)*min(1,(1-k)*9+.25),b=q.glow||1;aB.array[j]=q.r*b;aB.array[j+1]=q.gn*b;aB.array[j+2]=q.b*b;aB.array[j+3]=a;aC.array[j]=q.glow?-1:q.q;aC.array[j+1]=q.rot;aC.array[j+2]=q.shot?2:q.heat*Math.exp(-q.cool*(q.m-q.l));aC.array[j+3]=q.st;aD.array[j]=q.vx;aD.array[j+1]=q.vy;aD.array[j+2]=q.vz;aD.array[j+3]=q.gy;i++}
  qd.instanceCount=i;for(const a of[aA,aB,aC,aD]){a.clearUpdateRanges();a.addUpdateRange(0,i*4);a.needsUpdate=true}}
 export const clearPuffs=()=>{for(const q of pt)q.l=0};
 // ---- standing fires ----
@@ -58,8 +62,10 @@ export function tracer(ax,ay,az,bx,by,bz){const dx=bx-ax,dy=by-ay,dz=bz-az,l=hyp
  for(let i=0;i<3;i++)puff(ax+dx*(.1+i*.12),ay+dy*(.1+i*.12),az+dz*(.1+i*.12),{s:.07,g:.25,l:.45,a:.05,r:.3,gn:.3,b:.3,vy:.05,gy:-999})}
 // a shot from inside a car or the truck cab lights the metal next to it, so it is kept low
 const P_IN=(x,z)=>G.P?.some(p=>p.on&&(p.mode==='car'||p.mode==='seat')&&Math.hypot(p.head.x-x,p.head.z-z)<1.6);
+/** the flames of the last shot, so they can stay on the barrel */
+export const shotQ=[];
 export function muzzle(x,y,z,dx,dy,dz,k=1){flashL.position.set(x+dx*.35,y+dy*.35+.06,z+dz*.35);flashL.color.set('#ffbe78');flashL.intensity=max(flashL.intensity,(G.calm?35*k:95*k)*(P_IN(x,z)?.12:1));const f=(s,sp,st,g,l)=>{const a=(rnd()-.5)*.5,b=(rnd()-.5)*.5;puff(x+dx*.05,y+dy*.05,z+dz*.05,{vx:(dx+a*.6*(st>0?1:0))*sp,vy:(dy+b*.6)*sp,vz:(dz+a*.6)*sp,s,g:0,l,glow:g,r:1,gn:.6,b:.24,dr:8,st,gy:-999})};
- f(.2*k,1.5,0,G.calm?3:9,.045);f(.075*k,13*k,.03,10,.05);for(let i=0;i<4;i++)f(.035*k,(7+rnd()*8)*k,.028,7,.05);
+ shotQ.length=0;for(let i=0;i<(k>.9?2:1);i++)shotQ.push(puff(x+dx*(.06+.16*i),y+dy*(.06+.16*i),z+dz*(.06+.16*i),{vx:dx*2,vy:dy*2,vz:dz*2,s:(i?.3:.42)*k,g:1.5*k,l:.05,glow:G.calm?.4:1,r:1,gn:1,b:1,dr:4,shot:1,gy:rnd()*90,w:0}));for(let i=0;i<4;i++)f(.035*k,(7+rnd()*8)*k,.028,7,.05);
  for(let i=0;i<5;i++)puff(x+dx*.1*i,y+dy*.1*i,z+dz*.1*i,{vx:dx*(5-i)+(rnd()-.5)*.6,vy:dy*(5-i)+.25+rnd()*.3,vz:dz*(5-i)+(rnd()-.5)*.6,s:.09*k,g:.6*k,l:.35+rnd()*.35,a:.15,r:.34,gn:.33,b:.32,dr:4.5,gy:-999});if(k>.9)for(let i=0;i<4;i++)puff(x,y,z,{vx:dx*14+(rnd()-.5)*4,vy:dy*14+(rnd()-.5)*3,vz:dz*14+(rnd()-.5)*4,s:.016,g:0,l:.22,glow:7,r:1,gn:.55,b:.2,gr:9,dr:2,gy:-999})}
 // ---- marks left on things ----
 const ND=140,dg=new V.InstancedBufferGeometry();dg.setAttribute('position',new V.Float32BufferAttribute([-1,-1,0,1,-1,0,1,1,0,-1,1,0],3));dg.setIndex([0,1,2,0,2,3]);const dA=mkA(dg,ND,'A'),dN=mkA(dg,ND,'n');let di=0,dn=0;dg.instanceCount=0;const DK={metal:0,wood:1,stone:2,glass:3,flesh:4};

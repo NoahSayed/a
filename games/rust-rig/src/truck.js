@@ -104,7 +104,9 @@ function resolve(other){const rx=con.x-TR.p.x,rz=con.z-TR.p.z,{nx,nz}=con;let vx
  const s=max(0,con.pen-.008)*.5;TR.p.x+=nx*s;TR.p.z+=nz*s;return vn_}
 const solid=[],LOSS={tree:.09,sign:.015,crate:.03,barrel:.045,boom:.05,fence:.025,fuel:.13,pane:.01};
 const gather=c=>{if(!c.log)solid.push(c)};
-function planar(){for(let i=0;i<solid.length;i++){const c=solid[i];if(c.off||c.tk>time)continue;if(!(c.box?hitBox(c):hitCirc(c.x,c.z,c.r)))continue;
+/** a truck that leans swings its cab sideways: trees are met at the height of the roof too */
+const lean=new V.Vector3(),leanCirc=c=>{if(!c.tall||lean.x*lean.x+lean.z*lean.z<.008||hypot(c.x-TR.p.x,c.z-TR.p.z)>5.5)return false;const x0=TR.z0,x1=TR.z1;TR.z0=-1.9;TR.z1=1.4;const q=hitCirc(c.x-lean.x*1.6,c.z-lean.z*1.6,c.r);TR.z0=x0;TR.z1=x1;return q};
+function planar(){lean.set(0,1,0).applyQuaternion(TR.q);for(let i=0;i<solid.length;i++){const c=solid[i];if(c.off||c.tk>time)continue;if(!(c.box?hitBox(c):hitCirc(c.x,c.z,c.r)||leanCirc(c)))continue;
   const sp=-(TR.v.x+TR.w.y*(con.z-TR.p.z))*con.nx-(TR.v.z-TR.w.y*(con.x-TR.p.x))*con.nz;
   if(c.brk&&sp>1.4&&!quiet){c.tk=time+.7;const L=(LOSS[c.brk.kind]??.04)*(UP.ram?.45:1),s0=hypot(TR.v.x,TR.v.z);wpt.set(con.x,ground(con.x,con.z)+.8,con.z);const w=wpt.clone(),front=toLocal(w,t4).z<-2.7;ev.hitBreakable(c.brk,TR.v.x,TR.v.z,s0);TR.v.x*=1-L;TR.v.z*=1-L;TR.w.y+=(rnd()-.5)*L*2;imp(ra.set(con.x-TR.p.x,-.3,con.z-TR.p.z),J.set(con.nx,.3,con.nz).multiplyScalar(T.mass*sp*L*.35));if(front&&L>.04&&!UP.ram){hurt('bonnet',sp*L*8);hurt(con.x*cy-con.z*sy<ox*cy-oz*sy?'lampL':'lampR',sp*L*14)}if(L>.08)dent(w,min(.1,sp*.008));snd('smash',sp);continue}
   resolve()}
