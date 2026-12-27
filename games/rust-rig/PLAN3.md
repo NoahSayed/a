@@ -10,6 +10,8 @@ Read `WISHES.md` first, then this. `PLAN.md` and `PLAN2.md` hold the module cont
 3. `index.html` is the playable build. Only rebuild it when the simulated trips pass.
 4. Agents work in their own git worktree. A script copies their unfinished work to branches named `rust-rig-wip-*` every few minutes.
 
+5. **Make and fix loop.** Look at every picture and write down the answer to three questions: is it good, does it look real, could it physically exist (nothing floats, cuts through, bends wrong, glows without a source, or is the wrong size)? One no means: fix it and take the picture again before going on.
+
 ## Style in one paragraph
 A made-up world with its own character: chunky, exaggerated, hand-built shapes with real parts and thickness, strong silhouettes, bold colours against dark nights, worn materials with believable light on them. Think of a stylised adventure film, not a photo and not a flat cartoon. Everyday things are oversized and a bit crooked: fat tyres, bulging bonnets, leaning houses, huge signs, trees with thick twisted trunks. The infected break the style on purpose: thin, wrong, wet, quiet and truly frightening. Original designs only.
 

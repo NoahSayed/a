@@ -95,3 +95,4 @@ Newest first inside each part. If two lines disagree, the newer one wins.
 - **Cutscene**: make one that plays before the game's name shows, then we go on with our "road trip of hell".
 - **Assets** need a lot of improvement: all the cars and all the things made so far get made again. The owner will drop in assets soon. Study them, understand how they are built, make our own things with what was learned, and use that to improve everything we already have.
 - "For now focus on stuff and write all of this down."
+- **Check every picture**: "recheck and confirm every photo, ask yourself: is this even good, real, or physically possible? If not, fix it, all the time, so you are in a make and fix loop."
