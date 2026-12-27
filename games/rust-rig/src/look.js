@@ -91,7 +91,7 @@ const C=c=>new V.Color(c),PL=[
 // fog: times the usual thickness. bolt: seconds between strikes on average
 const WT={clear:{fog:.75,cloud:.12,wind:.8,dust:.2},haze:{fog:1.25,cloud:.35,wind:2,dust:1},dry:{fog:1,cloud:.8,wind:1.7,dust:.5,bolt:7},sandstorm:{fog:1.1,cloud:.45,wind:3.2,dust:.6,storm:1},
  drizzle:{fog:1.1,cloud:.8,wind:1,rain:.3,wet:.75},rain:{fog:1.15,cloud:.92,wind:1.6,rain:.62,wet:1},thunder:{fog:1.35,cloud:1,wind:2.8,rain:1,wet:1,bolt:9,dark:.85},mist:{fog:2.1,cloud:.6,wind:.4,wet:.7},
- still:{fog:.7,cloud:.15,wind:.5,snow:.06},flurry:{fog:.9,cloud:.6,wind:1.2,snow:.4},snow:{fog:1.1,cloud:.9,wind:2,snow:.8},blizzard:{fog:3.9,cloud:1,wind:4.2,snow:1,dark:1.1},
+ still:{fog:.7,cloud:.15,wind:.5,snow:.06},flurry:{fog:.9,cloud:.6,wind:1.2,snow:.4},snow:{fog:1.1,cloud:.9,wind:2,snow:.8},blizzard:{fog:2.15,cloud:1,wind:4.2,snow:1},
  fog:{fog:2.1,cloud:.8,wind:.5,ash:.3,wet:.25},ash:{fog:1,cloud:.7,wind:1.1,ash:1},smoke:{fog:1.5,cloud:.9,wind:1.4,ash:.7}};
 export const WEATHER=Object.keys(WT);const PLAN=[['clear','clear','haze','dry'],['rain','thunder','rain','mist','thunder','drizzle'],['flurry','snow','blizzard','still','snow'],['fog','ash','smoke','ash']];
 const now={fog:.75,cloud:.12,wind:.8,dust:.2,rain:0,snow:0,ash:0,wet:0,dark:1,bolt:0},stm={k:0,on:false,f:0,a:.35,t:0,done:false};let wn='clear',wt=0,wp=-1,forced=false,lastN=0,bT=5,splT=0;

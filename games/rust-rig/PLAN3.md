@@ -23,7 +23,7 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
 - [x] C. Characters: limbs kept apart, hands on wheel and guns, four player builds, scarier infected
   - [x] Driver sees their own hands on the wheel
   - [ ] Check hand and meter placement with the real gun models, ragdolls and raiders up close, 16 bodies at once
-  - [ ] "LAST FUEL" sign text is cut off at both ends
+  - [x] "LAST FUEL" sign text is cut off at both ends
 - [x] D. Guns and items models, explosions and breaking, sounds (nobody has listened to the sounds yet)
 - [x] Fixes from the owner's first real play (26 Dec): invalid pixels at the rim of every light beam (glowing rings), crossed lumpy driver arms (now sleeves, upper arms and own legs), never see from inside a head, brighter road, steadier flashlight
 - [ ] Better materials for road, sand, cloth, metal: owner pointed at Fab; licence must allow use inside a game that is sold. Owner allowed fab.com, ambientcg.com and polyhaven.com on 26 Dec; the last two are CC0. Shrink to 512 or 1024 and keep the one-file size sane
@@ -31,7 +31,7 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
   - [x] W1. Aiming: hold to look down the sights of every gun, sights in the middle of the view, less spread, slower walk, small zoom
   - [x] W2. Cans are real: each can holds its own litres; carry, pour, siphon into it, stow it in the truck, see it on the rack, take it out. No painted-on cans
   - [x] W3. Other things (loot, wheels, bottles, junk) can be stowed in the truck and taken out, and stay where they are left, saved with the trip
-  - [ ] W4. (arc and same buttons done; left: test with a real controller) Pick up, drop, throw: same simple buttons on a controller and keys, with a clear prompt and a throw arc
+  - [ ] W4. (arc and same buttons done; every action played through with two pretend controllers on 27 Dec, menus work with stick or d-pad, unplugging pauses; left: feel with a real controller in the hand) Pick up, drop, throw: same simple buttons on a controller and keys, with a clear prompt and a throw arc
   - [x] W5. (all sentences read once more on 27 Dec) (done: own font built in, key and controller buttons drawn as buttons, clearer prompts, health bar, big ammo count, tidy garage menus) Words: one more read of everything at the end
   - [x] W6. (done: tyre tracks, gear nod and sound, view into bends, wider view with speed, rumble per ground) Driving: weight, steering, camera, sound, rumble; test on a pad mapping
   - [x] W7. AI: infected spread out, climb after you and pull you down (dogs and diggers cannot reach you up there); raiders search corners, throw fire at people who sit still, flank, break and run; bosses carry the heavy machine gun after the desert
