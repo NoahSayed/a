@@ -7,7 +7,7 @@ export const CAN=20,DECK=1.02;
 export const SLOT=[];for(const z of[4.12,4.86])for(const x of[-.78,-.26,.26,.78])SLOT.push([x,z,DECK]);for(const x of[-.62,0,.62])SLOT.push([x,5.72,.8]);
 const SLOT0=SLOT.map(a=>[...a]);let nSlot=0,b0=2.7,b1=7.4;
 // a car with an open back carries things too. x, z, height of the floor there
-const BACK={pickup:[.9,[-.6,2.34],[-.2,2.34],[.2,2.34],[.6,2.34],[-.62,.84],[.62,.84]],crew:[.92,[-.6,2.52],[-.2,2.52],[.2,2.52],[.6,2.52],[-.62,1.5],[.62,1.5]],box:[1.0,[-.86,3.12],[-.43,3.12],[0,3.12],[-.86,1.4],[-.86,.9],[-.43,.9]]};
+const BACK={pickup:[.9,[-.6,2.34],[-.2,2.34],[.2,2.34],[.6,2.34],[-.62,.84],[.62,.84]],crew:[.92,[-.6,2.52],[-.2,2.52],[.2,2.52],[.6,2.52],[-.62,1.5],[.62,1.5]],bus:[.66,[-.66,3.22],[-.22,3.22],[.22,3.22],[.66,3.22],[-.66,2.7],[-.22,2.7],[.22,2.7],[.66,2.7]],box:[1.0,[-.86,3.12],[-.43,3.12],[0,3.12],[-.86,1.4],[-.86,.9],[-.43,.9]]};
 /** c: the car that is the main ride, or null for the truck */
 export function slotsFor(c){const B=c&&BACK[c.type];nSlot=B?B.length-1:0;b0=B?.9:2.7;b1=B?c.K.z1+1.9:7.4;for(let i=0;i<11;i++){const s=SLOT[i];if(B&&i<nSlot){s[0]=B[i+1][0];s[1]=B[i+1][1];s[2]=B[0]}else if(!c){s[0]=SLOT0[i][0];s[1]=SLOT0[i][1];s[2]=SLOT0[i][2]}if(mesh[i])mesh[i].position.set(s[0],s[2]+.215,s[1]);for(const e in eng[i]||{})eng[i][e].position.set(s[0],s[2]+.225,s[1])}}
 /** three more places on the rack behind the tailgate, once it is built */

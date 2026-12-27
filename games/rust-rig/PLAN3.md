@@ -38,7 +38,7 @@ Mechanics
   - [ ] f. Ask the owner for the numbers from "Show speed". Checked: 355 draw calls alone, 785 with four players, moon shadow drawn every second frame, so the processor side is light. Only go further if the owner's numbers are still low
 - [ ] X12. OWNER, 27 Dec later. Vehicles and roads:
   - [x] a. Tank size per vehicle (28 L buggy to 170 L tanker), shown on the filler cap, while siphoning and in the corner of the screen
-  - [ ] a2. Show it when picking a truck in the yard too
+  - [x] a2. Show it when picking a truck in the yard too (done 27 Dec)
   - [x] b1. Dead motorway at 0 to 125 m: four 3.7 m lanes, hard shoulders, broken concrete barrier with two gaps, two sign gantries, 22 cars, a bus and a lorry all facing the border, dropped cases (`motorway()` in `places.js`, `WIDE`, `laneX` in `world.js`)
   - [x] b2. City avenue: 20 m between the houses, now with rows of left cars pointing at the bridge on both sides and one lane pushed free (`avenue()` in places.js)
   - [ ] b3. More left cars on the forest and mountain roads, a crash or two that you have to push or go round
@@ -47,7 +47,7 @@ Mechanics
   - [x] Raiders walk to a parked car, open or beat in the door and drag you out
   - [x] d2. Pickup remade, double cab and box truck (`bed`, `cargo` in `SPEC`); people standing in the back turn with their feet, the two in the box look out of the open door
   - [x] d3. Any car as the main ride (`ride.js`): `TR.ghost` is the car, TR follows it. A pickup and a four by four stand ready in the yard; drive off in any car and leave the truck, or take a truck at a garage again. Cans and things ride in an open back (`BACK` in cargo.js). The fallen tree is sawn by hand. Saved with the trip
-  - [ ] d4. A bus you can drive
+  - [x] d4. A bus you can drive (done 27 Dec)
   - [x] e1. Five front parts for the truck (`FRONT` in `truck.js`, `ram1`..`ram5` in `truckbody.js`): ram bar, spear rack, road plough, saw blades, cage. Each one hits, protects and weighs differently (`hit.cjs` numbers in the commit). Garage page 'Front of the truck', one free in the yard
   - [x] e2. Three guns for the back of the truck and for any car: twin machine gun, scrap cannon (scrap, throws people and cars back), bomb launcher (pipe bombs that go off on what they hit). Garage page 'Gun in the back', `setMount`, `fitGun(c,id)`. The gun is seen on its post when nobody stands there
   - [x] e3. Side parts (`sides.js`): hub blades (cut tyres of cars alongside, hurt whoever stands too close), flame pipes (hold the horn, 0.9 L a second)

@@ -2,7 +2,7 @@
 // TR has no body of its own: it rides along with the car (TR.ghost), so raids, story, checkpoints and the finish work as they do with the truck.
 import {V,G,hypot,abs} from './core.js';import {TR,setGhost,parkRig,resetTruck,PNT} from './truck.js';import {CARS,addCar,fitGun} from './cars.js';
 import {P,live,enterCar} from './players.js';import {slotsFor,cargo} from './cargo.js';import {save,keptRide} from './gear.js';
-const NAME={buggy:'the buggy',pickup:'the pickup',crew:'the double cab',box:'the box truck',sedan:'the car',muscle:'the muscle car',estate:'the estate car',hatch:'the little car',jeep:'the four by four',van:'the van',tanker:'the tanker'};
+const NAME={buggy:'the buggy',pickup:'the pickup',crew:'the double cab',box:'the box truck',bus:'the bus',sedan:'the car',muscle:'the muscle car',estate:'the estate car',hatch:'the little car',jeep:'the four by four',van:'the van',tanker:'the tanker'};
 export const rideName=c=>NAME[c.type]||'the car';
 const crew=c=>c.who.filter(p=>p&&P.includes(p)&&p.on).length;
 /** the car somebody of us is driving, the fullest one first */

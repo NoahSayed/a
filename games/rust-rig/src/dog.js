@@ -2,7 +2,7 @@
 import {G,sin,cos,atan2,hypot,min,max,abs,PI,clamp,lerp,ease,wrap,rnd,floor,V} from './core.js';
 import {ground,rside,roadX,collide,inside,INTER} from './world.js';import {makeBeast} from './mutants.js';import {M,moveTo,hurtM} from './monsters.js';import {RA,hurtRaider} from './raiders.js';import {TR} from './truck.js';import {S} from './sound.js';import {bag,note} from './gear.js';
 // where it lies while you drive: the back of the truck, an open bed, or behind the seats of a car
-const bed=()=>{const c=TR.ghost;return c?c.type==='pickup'?[0,.92,1.95]:c.type==='crew'?[0,.94,1.45]:c.type==='box'?[0,1.02,1.5]:[0,c.K.seats[0].y-.16,c.K.seats[0].z+.62]:BED};
+const bed=()=>{const c=TR.ghost;return c?c.type==='pickup'?[0,.92,1.95]:c.type==='crew'?[0,.94,1.45]:c.type==='box'?[0,1.02,1.5]:c.type==='bus'?[0,.66,.1]:[0,c.K.seats[0].y-.16,c.K.seats[0].z+.62]:BED};
 export const DOG={on:false,own:false,s:'wait',t:'stray',x:0,z:0,yaw:0,ph:0,spd:0,stuck:0,side:1};let b=null;const v=new V.Vector3(),w=new V.Vector3(),BED=[.12,1.03,2.25],LOOTY=new Set(['locker','fridge','drawer','crate','medbox','gunsafe','vending','toolbox']);
 export const dogInit=()=>{b=makeBeast('dog');b.far(true);b.far(false);b.show(false)};
 export function resetDog(k){const own=DOG.own&&k>0,s0=[-400,345,668,1040][k];Object.assign(DOG,{on:false,own,s:own?'ride':'wait',bh:0,spd:0,lie:0,wag:0,jaw:0,jt:0,j:null,bt:0,al:0,ft:12,find:null,foe:null,voice:3,seen:0,ld:null,pet:0,look:0,stuck:0});b?.show(false);

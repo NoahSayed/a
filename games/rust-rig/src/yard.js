@@ -22,9 +22,9 @@ export function startYard(build){const L=P.filter(p=>p.on),n=L.length,gt=YARD.ga
  const g=[...L.map(()=>'sawn'),'pistol','crossbow','machete','bat','revolver'].slice(0,6);g.forEach((id,i)=>put('gun',YARD.guns[i],{gid:id,ry:0}));
  [['bullets',.5],['shells',1.6],['shells',2.7],['bullets',3.8]].forEach(([k,i])=>{const a=YARD.guns[0],b=YARD.guns[1];put(k,{x:a.x+(b.x-a.x)*i,z:a.z+(b.z-a.z)*i+0,y:a.y-.02},{ry:rnd()})});
  // not everyone wants a truck: a pickup and a four by four stand here too, ready to go
- for(const[t,x,g,n]of[['pickup',5.6,'scrap',4],['jeep',9.3,'timber',1]]){const c=addCar?.(t,x,Z(21.5),0,{fuel:26,gang:g});if(c){c.looted=true;c.paint(n,PNT[n])}}
+ for(const[t,x,g,n]of[['pickup',5.6,'scrap',4],['jeep',9.3,'timber',1],['bus',-6.4,'scrap',-1]]){const c=addCar?.(t,x,Z(21.5),0,{fuel:26,gang:g});if(c){c.looted=true;if(n>=0)c.paint(n,PNT[n])}}
  L.forEach((p,i)=>{resetPlayer(p,0);const[x,z]=YARD.spawn[i];Object.assign(p,{mode:'foot',seat:-1,x,z:Z(z),yaw:PI,wyaw:PI,pitch:-.03,vx:0,vz:0,lock:true})});
- gt.k=0;gateAt(0);gt.lamp.c.set('#ff3a20');gt.bulb.material.color.set('#ff3a20');G.msgT=0;G.say?.(build?'Put a truck together, or take the pickup or the four by four. Take your time, nothing gets in here':'The truck is ready. Take what you need, then drive out through the gate',7)}
+ gt.k=0;gateAt(0);gt.lamp.c.set('#ff3a20');gt.bulb.material.color.set('#ff3a20');G.msgT=0;G.say?.(build?'Put a truck together, or take the pickup, the four by four or the bus. Take your time, nothing gets in here':'The truck is ready. Take what you need, then drive out through the gate',7)}
 const gateAt=k=>{const g=YARD.gate;g.k=k;g.g.position.x=k*8.7;g.g.updateMatrix();g.c.off=k>.95};
 export function endYard(){G.yard=null;gateAt(0)}
 const missing=()=>{const a=[],w=WHEEL.filter(k=>TR.parts[k]<=0).length;if(w)a.push(w>1?w+' wheels':'a wheel');if(TR.gone.engine)a.push('the engine');if(TR.noB)a.push('the battery');for(const[k,t]of[['doorL','the left door'],['doorR','the right door']])if(TR.gone[k])a.push(t);{const l=['lampL','lampR'].filter(k=>TR.gone[k]).length;if(l)a.push(l>1?'both headlights':'a headlight')}if(TR.fuel<8)a.push('petrol');return a};
