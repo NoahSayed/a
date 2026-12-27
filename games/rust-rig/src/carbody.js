@@ -42,18 +42,6 @@ const M={
   // ram bar with teeth, and a spare
   k.use(P);k.tube([[-.8,.5,-1.86],[-.4,.52,-1.95],[.4,.52,-1.95],[.8,.5,-1.86]],.045,8,{sm:3});k.mirror(()=>k.tube([[.35,.52,-1.93],[.3,.42,-1.4]],.03,7));spikes(k,[-.7,.52,-1.92],[.7,.52,-1.92],7,.2,[-PI/2,0,0],ST.bone);k.use(K2);k.pic(0,.0,0,.001,.001,0,0,0,PIC.x);k.pic(.672,.66,.02,.42,.34,0,PI/2,0,PIC.num);k.pic(-.672,.66,.02,.42,.34,0,-PI/2,0,PIC.num);tarp(k,0,.92,.92,.7,.2,.3,ST.canvas,3);
   return{sw:[-.36,.98,-.4],swr:-1.05,lampY:1}},
- pickup(k,g,Q){const O=tint(ST.paint,Q.a),C=tint(ST.paint,Q.b),B=ST.black;under(k,-2.3,2.45,[-1.62,.48,.7],[1.55,.48,.7],.52);
-  k.use(O);shell(k,[[-2.42,.5,.62,1.08,.5],[-2.1,.6,.6,1.24,.5],[-1.5,.68,.6,1.33,.5],[-.92,.78,.6,1.36,.5]],{crease:1});k.use(C);k.sheet(seq(-1,1,4),seq(0,1,8),(u,v)=>{const z=lerp(-2.2,-.98,v);return[u*.17,lerp(1.232,1.375,v**.55)+.012,z]},{t:.012,o:[0,1,0]});k.use(ST.worn);k.bx(0,1.42,-1.45,.36,.13,.5,.05,-.05);k.use(B);k.bx(0,1.42,-1.71,.28,.08,.03,.01);
-  grille(k,.46,.62,1.08,-2.46,7);k.use(O);k.mirror(()=>{wing(k,.88,-1.62,.48,.62,.46,-.18,3.0,{up:.04,lip:B});wing(k,.9,1.55,.48,.62,.42,-.05,3.2,{up:.03,lip:B});side(k,-.9,.46,.56,1.3,.86,{b:.09});k.use(B);k.bx(.95,.48,-.2,.22,.06,1.75,.02);k.use(C);side(k,-.88,.44,.98,1.12,.945,{b:.01,n:4});handle(k,.96,1.2,.28)});
-  k.use(O);k.bx(0,.95,.5,1.7,.75,.06,.02);k.use(ST.black);k.bx(0,.6,-.2,1.7,.05,1.4,.01);cab(k,g,{zb:-.92,zf:-.56,zr:.36,ze:.48,yb:1.33,yr:1.9,wb:.84,wr:.72,s:O,roof:C});
-  // bed: planks, rolled rails, stakes, tailgate
-  k.use(ST.wood);for(let i=0;i<7;i++)k.bx(-.66+i*.22,.88,1.55,.2,.05,1.96,.01);k.use(O);k.mirror(()=>{side(k,.56,2.52,.84,1.32,.86,{b:.035,n:10});k.use(B);k.tube([[.88,1.33,.56],[.9,1.34,1.5],[.88,1.33,2.52]],.035,7);k.use(ST.rusty);for(const z of[.85,2.25])k.bx(.93,1.08,z,.05,.5,.09,.01);k.use(O)});k.at(0,1.08,2.55,0,0,0,()=>{k.use(O);k.bx(0,0,0,1.7,.48,.05,.015);k.use(C);k.bx(0,.02,.03,1.3,.2,.015,.005);k.use(C);k.pic(0,.02,.042,.9,.24,0,0,0,PIC.teeth)});
-  // roll hoop with lamps, spare wheel, junk
-  k.use(ST.iron);k.tube([[-.74,.9,.72],[-.74,1.85,.7],[-.6,2.02,.7],[.6,2.02,.7],[.74,1.85,.7],[.74,.9,.72]],.045,9,{sm:3});k.mirror(()=>{k.tube([[.7,1.9,.72],[.78,.95,1.5]],.032,7)});k.mirror(()=>{lamp(k,.42,2.13,.66,.1,1);lamp(k,.14,2.13,.66,.1,1)},1);k.use(ST.iron);k.bx(.0,1.02,.86,1.2,.24,.24,.02);k.at(-.25,1.32,2.36,0,PI/2,0,()=>wheel(k,.4,.26,{rim:.22,lug:1,n:22,nuts:5}));jerry(k,.62,.92,2.34);
-  k.mirror(()=>lamp(k,.72,1.12,-2.32,.17,1,{s:O}),1);k.mirror(()=>tail(k,.78,.78,2.56,3),1);
-  k.use(ST.steel);k.bx(0,.62,-2.62,2.0,.24,.13,.03);k.use(ST.rusty);k.bx(-.55,.62,-2.7,.5,.3,.05,.015,0,0,.06);k.use(ST.yellow);for(let i=0;i<4;i++)k.bx(.15+i*.2,.62,-2.69,.08,.23,.015,.004,0,0,.5);k.use(ST.steel);k.bx(0,.62,2.62,1.8,.17,.1,.03);k.mirror(()=>{k.tube([[.5,.7,-2.64],[.52,1.18,-2.66],[.2,1.22,-2.68],[0,1.22,-2.68]],.036,8,{sm:3})});plate(k,'p1',.4,.8,2.64,0);
-  chair(k,-.42,.94,-.1);chair(k,.42,.94,-.1);k.use(ST.dash);k.bx(0,1.28,-.78,1.56,.2,.26,.06);k.use(ST.face,{gl:6});k.pic(-.42,1.32,-.645,.17,.17,-.2,0,0,PIC.g2);k.pic(-.2,1.32,-.645,.13,.13,-.2,0,0,PIC.g0);k.use(ST.iron);k.tube([[0,.62,-.3],[0,1.05,-.36]],.014,6);
-  k.mirror(()=>{k.use(B);k.tube([[.86,1.4,-.84],[1.02,1.46,-.86]],.014,6);k.bx(1.04,1.5,-.86,.06,.2,.15,.03)});return{sw:[-.42,1.32,-.56],swr:-.95,lampY:1.1}},
  van(k,g,Q){const O=tint(ST.paint,Q.a),C=tint(ST.paint,Q.b),B=ST.black;under(k,-2.1,2.6,[-1.6,.43,.72],[1.7,.43,.72],.46);
   // nose
   k.use(O);shell(k,[[-2.38,.62,.56,1.02,.5],[-2.24,.78,.52,1.24,.5],[-2.0,.9,.52,1.4,.45],[-1.86,.96,.52,1.44,.42]],{crease:1});grille(k,.42,.58,.98,-2.42,5,C);
@@ -94,13 +82,13 @@ const M={
   drum(k,-.62,2.52,-1.2,ST.rusty,.16,.42);k.use(ST.rope);k.tube([[-.82,2.5,-1.2],[-.62,2.97,-1.2],[-.42,2.5,-1.2]],.012,4);plate(k,'p3',-.6,.68,3.84,0);
   chair(k,-.46,1.3,-1.18);chair(k,.46,1.3,-1.18,ST.canvas);k.use(ST.dash);k.bx(0,1.64,-1.8,1.7,.18,.26,.06);k.use(ST.face,{gl:6});k.pic(-.46,1.69,-1.66,.16,.16,-.3,0,0,PIC.g2);k.pic(-.27,1.69,-1.66,.12,.12,-.3,0,0,PIC.g0);
   return{sw:[-.46,1.7,-1.6],swr:-.8,lampY:1.2}}};
-Object.assign(M,bodies({cab,lamp,chair,grille,plate:(...a)=>plate(...a),spikes,under,handle,wheel}));
-const WH={buggy:[[.42,.3,{rim:.21,lug:2,n:24,nuts:5}],[.54,.42,{rim:.25,lug:2,n:26,nuts:5}]],pickup:[[.48,.36,{rim:.25,lug:2,n:28,nuts:6}],[.58,.46,{rim:.28,lug:2,n:28,nuts:6}]],tanker:[[.52,.36,{rim:.28,lug:2,n:30,nuts:8}],[.6,.58,{rim:.31,lug:2,n:30,nuts:8}]],van:[[.43,.3,{rim:.25,lug:1,n:28,nuts:6}],[.52,.4,{rim:.28,lug:2,n:28,nuts:6}]]};
+Object.assign(M,bodies({cab,lamp,chair,grille,plate:(...a)=>plate(...a),spikes,under,handle,wheel,jerry}));
+const WH={buggy:[[.42,.3,{rim:.21,lug:2,n:24,nuts:5}],[.54,.42,{rim:.25,lug:2,n:26,nuts:5}]],tanker:[[.52,.36,{rim:.28,lug:2,n:30,nuts:8}],[.6,.58,{rim:.31,lug:2,n:30,nuts:8}]],van:[[.43,.3,{rim:.25,lug:1,n:28,nuts:6}],[.52,.4,{rim:.28,lug:2,n:28,nuts:6}]]};
 // ---- salvage: what each gang welds on. One body mesh per car, so all of it costs no extra draw calls ----
 export const GANG={scrap:{a:'#7a4326',b:'#9a8a66',d:'#2b2430'},salt:{a:'#cfc6ad',b:'#8a2e1c',d:'#6a2a1a'},timber:{a:'#3c4a2c',b:'#b85a1a',d:'#2a2118'},toll:{a:'#41464b',b:'#c99a1c',d:'#1c1f23'}};
 // per car: nose, tail, half width, roof y and z, height of the flank plates, engine spot, load spot
-for(const t in SPEC)WH[t]=SPEC[t].R.map((R,i)=>[R,(SPEC[t].flare?.29:.25)+i*.04,{rim:R*.62,lug:SPEC[t].flare?2:1,n:26,nuts:5}]);
-const DIM={buggy:{f:-1.95,r:1.55,x:.64,ry:1.86,rz:.2,py:.6,door:0,load:[0,.98,.75]},pickup:{f:-2.66,r:2.62,x:.95,ry:1.97,rz:-.1,py:.9,door:-.2,eng:[1.43,-1.45],load:[0,.93,1.7]},
+for(const t in SPEC)WH[t]=SPEC[t].R.map((R,i)=>[R,(SPEC[t].bed?.33:SPEC[t].flare||SPEC[t].cargo?.29:.25)+i*.04,{rim:R*.62,lug:SPEC[t].flare?2:1,n:26,nuts:5}]);
+const DIM={buggy:{f:-1.95,r:1.55,x:.64,ry:1.86,rz:.2,py:.6,door:0,load:[0,.98,.75]},
  van:{f:-2.46,r:2.76,x:1.0,ry:2.44,rz:.3,py:.9,door:.2,load:[-.4,2.5,1.4]}};
 // a plate welded on: lumpy seam bead all round, rivets at the corners. Faces out sideways
 for(const t in SPEC)DIM[t]=dimOf(t);
@@ -113,7 +101,7 @@ function engine(k,[y,z]){k.use(ST.iron);k.bx(0,y,z,.46,.2,.66,.04);k.use(ST.worn
  k.use(ST.chrome);k.bx(0,y+.21,z,.34,.18,.44,.06);k.use(ST.iron);for(let i=0;i<6;i++)k.bx(0,y+.31,z-.17+i*.068,.36,.012,.022,.004);k.use(ST.red);k.bx(0,y+.39,z-.02,.3,.13,.3,.05);k.use(ST.black);for(const q of[-1,0,1])k.cyl(q*.085,y+.4,z-.19,.035,.04,.05,PI/2,0,0,8);k.use(ST.worn);k.cyl(0,y+.05,z-.42,.11,.11,.05,PI/2,0,0,12);k.cyl(0,y+.27,z-.36,.07,.07,.05,PI/2,0,0,10);k.use(ST.black);k.tube([[0,y+.16,z-.44],[-.08,y+.3,z-.38],[0,y+.34,z-.37],[.1,y+.1,z-.44],[0,y-.06,z-.44],[0,y+.16,z-.44]],.012,4)}
 function harpoon(k,x,y,z){k.use(ST.iron);k.cyl(x,y+.25,z,.05,.08,.5,0,0,0,8);k.bx(x,y+.55,z,.12,.1,.5,.02);k.use(ST.rusty);for(const q of[-1,1])k.tube([[x,y+.57,z-.18],[x+q*.3,y+.6,z-.08],[x+q*.36,y+.6,z+.08]],.02,5,{sm:3});k.use(ST.rope);k.tube([[x-.36,y+.6,z+.08],[x,y+.62,z+.2],[x+.36,y+.6,z+.08]],.008,4);k.use(ST.worn);k.tube([[x,y+.63,z+.3],[x,y+.63,z-.85]],.022,6);k.at(x,y+.63,z-.85,-PI/2,0,0,()=>{k.lathe([[.06,0],[0,.22]],4,0,0,0);k.bx(.05,-.02,0,.02,.1,.02,.004,0,0,.6);k.bx(-.05,-.02,0,.02,.1,.02,.004,0,0,-.6)});k.use(ST.wood);k.ring(x,y+.3,z+.12,.11,.022,0,PI/2,0,12,5)}
 // the front doors: hinge line z0, back edge z1, bottom, belt line, how far out things count as door
-export const HINGE={pickup:[-.9,.46,.56,1.3,.8],van:[-1.9,-.62,.5,1.42,.88],tanker:[-1.95,-.62,.78,1.7,.9]};for(const t in SPEC)HINGE[t]=hingeOf(t);
+export const HINGE={van:[-1.9,-.62,.5,1.42,.88],tanker:[-1.95,-.62,.78,1.7,.9]};for(const t in SPEC)HINGE[t]=hingeOf(t);
 /** take everything that belongs to a door out of a finished body. Gives back [left, right] and leaves the rest in k */
 function cutDoors(k,t){const H=HINGE[t];if(!H)return null;const[z0,z1,y0,y1,x0]=H,n=k.P.length/3,up=new Int32Array(n).map((_,i)=>i),f=i=>{while(up[i]!==i)i=up[i]=up[up[i]];return i};for(let i=0;i<k.I.length;i+=3){const a=f(k.I[i]);up[f(k.I[i+1])]=a;up[f(k.I[i+2])]=a}
  const bad=new Map();for(let i=0;i<n;i++){const r=f(i),x=k.P[i*3],y=k.P[i*3+1],z=k.P[i*3+2],s=x>0?1:0,o=bad.get(r);if(o===-1)continue;bad.set(r,abs(x)<x0-.05||z<z0-.05||z>z1+.05||y<y0-.06||y>y1+.09||o!==undefined&&o!==s?-1:s)}
@@ -131,10 +119,10 @@ function salvage(k,t,n,Q){const patch=(k,x,y,z,w,h,s,tl)=>patch_(k,x,y,clear(t,z
  // drum and spare wheel tied on, a harpoon post
  const[lx,ly,lz]=D.load;drum(k,lx+(t==='van'?0:.42),ly,lz+(SPEC[t]?.2:t==='buggy'?.2:-.1),ST.rusty,.2,t==='buggy'?.45:.54);lash(k,lx+(t==='van'?0:.42),ly,lz+(SPEC[t]?.2:t==='buggy'?.2:-.1),.27,.1,t==='buggy'?.47:.56);
  if(t!=='buggy'){k.at(-.4,ly+.16,lz,0,0,PI/2,()=>wheel(k,.34,.22,{rim:.19,lug:1,n:20,nuts:5}));lash(k,-.4,ly,lz,.14,.2,.34)}
- harpoon(k,t==='buggy'?-.22:-.25,t==='van'?2.42:t==='pickup'?1.95:SPEC[t]?D.ry-.02:1.84,t==='van'?-.7:t==='pickup'?.62:SPEC[t]?D.rz+.15:.55);
+ harpoon(k,t==='buggy'?-.22:-.25,D.post?D.post[0]:t==='van'?2.42:SPEC[t]?D.ry-.02:1.84,D.post?D.post[1]:t==='van'?-.7:SPEC[t]?D.rz+.15:.55);
  chain(k,[x+.1,py+.1,r-.3],[.3,.55,r+.06],9,.2);chain(k,[-x-.1,.6,f+.5],[-.5,.55,f-.05],7,.1);
  // ---- the gang's own things ----
- const tx=-x*.82,tz=r-.35,top=D.ry+1.35;
+ const tx=-x*.82,tz=t==='box'?.35:r-.35,top=D.ry+1.35;
  if(n==='salt'){
   // red hands on the doors, salt crust along the sills, a long pole with skull and torn red cloth
   k.use(tint(ST.paint,'#9a1c10'));for(const q of[-1,1])for(const[dz,dy,s,a]of[[0,.1,1,.25],[.42,-.02,.85,-.35],[-.5,-.1,.7,.6]])k.at(q*(x+.105),py+.08+dy,D.door+dz,q*a,0,0,()=>{k.bx(0,0,0,.012,.13*s,.12*s,.004);for(let i=0;i<4;i++)k.bx(0,.12*s-abs(i-1.4)*.012,(i-1.5)*.033*s,.012,.13*s,.025*s,.008,(i-1.5)*.13);k.bx(0,.02,-.095*s,.012,.11*s,.032*s,.008,-.8)});
@@ -173,8 +161,8 @@ export function carModel(t,n='scrap',low=false){const key=t+n+(low?'~':'');if(ma
  CARSTAT[key]={tris:k.tris,wheel:ws.map(c=>c.tris),ms:Math.round(performance.now()-t0)};return made[key]={...o,doors:drs&&drs.map((q,i)=>q.geo((i?1:-1)*(H[4]+.06),0,H[0])),body:k.geo(),wheel:w.length>1?w:[w[0],w[0]],steer:st}}
 
 // ---- what a garage can bolt on: a plough, plates, straight pipes ----
-const KD={buggy:[-1.95,.86,.74,.4,.9,-.62,.62,.62],pickup:[-2.68,1.0,1.03,.6,1.24,-.95,.5,.55],van:[-2.5,1.04,1.12,.55,1.62,-1.5,1.5,.5],tanker:[-3.25,1.02,1.1,.75,1.6,-1.9,-.65,.8]},kits={};for(const t in SPEC)KD[t]=kitOf(t);
+const KD={buggy:[-1.95,.86,.74,.4,.9,-.62,.62,.62],van:[-2.5,1.04,1.12,.55,1.62,-1.5,1.5,.5],tanker:[-3.25,1.02,1.1,.75,1.6,-1.9,-.65,.8]},kits={};for(const t in SPEC)KD[t]=kitOf(t);
 export function carKit(t){if(kits[t])return kits[t];const[z0,w,x,y0,y1,a,b,yp]=KD[t],mk=(f,dr)=>{const k=new Coach();f(k);bake([k],{cell:.07,len:.6});const D=dr?cutDoors(k,t):null,H=HINGE[t],g=k.geo();if(D)g.userData.doors=D.map((q,i)=>q.geo((i?1:-1)*(H[4]+.06),0,H[0]));return g};
  return kits[t]={ram:mk(k=>{k.use(ST.steel);k.sheet(seq(-1,1,14),seq(0,1,6),(u,v)=>[u*w*1.04,.24+.62*v,z0-.42+.36*abs(u)**1.3-.1*sin(v*PI)+.1*v],{t:.035,o:[0,0,-1],in:ST.rusty});k.use(ST.yellow);for(const u of[-.8,-.4,.4,.8])k.bx(u*w,.55,z0-.46+.36*abs(u)**1.3-.055,.1,.42,.012,.004,0,-Math.sign(u)*.3,.45);k.use(ST.iron);k.mirror(()=>{k.tube([[w*.5,.42,z0-.22],[w*.42,.45,z0+.5]],.05,8);k.tube([[w*.5,.8,z0-.16],[w*.44,.6,z0+.45]],.036,7);k.rivets([w*.15,.8,z0-.45],[w*.95,.8,z0-.13],7,[0,0,-1],.014)});k.use(ST.rusty);k.tube(seq(-1,1,10).map(u=>[u*w*1.04,.87,z0-.33+.36*abs(u)**1.3]),.034,7);spikes(k,[-w*.85,.87,z0-.2],[-w*.15,.87,z0-.33],4,.2,[-1.0,0,0]);spikes(k,[w*.15,.87,z0-.33],[w*.85,.87,z0-.2],4,.2,[-1.0,0,0])}),
-  armor:mk(k=>{const H=HINGE[t],cut=H?[a,...(H[0]>a+.2?[H[0]]:[]),...(H[1]<b-.2?[H[1]]:[]),b]:[a,(a+b)/2,b],n=cut.length-1;k.mirror(()=>{for(let i=0;i<n;i++){const p=cut[i]+.02,q=cut[i+1]-.02,h=y1-(i%2)*.05,z=(p+q)/2;k.use(i%2?ST.rusty:ST.steel);k.bx(x+.012*(i%2),(y0+h)/2,z,.028,h-y0,q-p,.012,0,0,.02);k.use(ST.worn);for(const y of[y0+.06,h-.06])k.rivets([x+.03,y,p+.06],[x+.03,y,q-.06],4,[1,0,0],.013)}k.use(ST.iron);for(let i=0;i<n;i++)k.bx(x+.03,(y0+y1)/2,(cut[i]+cut[i+1])/2,.03,.05,cut[i+1]-cut[i]-.02,.01);k.use(ST.frame);for(const z of[a+.12,b-.12])k.bx(x-.06,y0+.1,z,.14,.05,.05,.006)});const q=t==='van'?2.82:t==='buggy'?1.72:2.66;k.use(ST.steel);k.bx(0,t==='buggy'?.62:.86,q,w*1.5,.42,.03,.012);k.use(ST.worn);for(const y of[-.15,.15])k.rivets([-w*.68,(t==='buggy'?.62:.86)+y,q+.02],[w*.68,(t==='buggy'?.62:.86)+y,q+.02],7,[0,0,1],.013)},1),
+  armor:mk(k=>{const H=HINGE[t],cut=H?[a,...(H[0]>a+.2?[H[0]]:[]),...(H[1]<b-.2?[H[1]]:[]),b]:[a,(a+b)/2,b],n=cut.length-1;k.mirror(()=>{for(let i=0;i<n;i++){const p=cut[i]+.02,q=cut[i+1]-.02,h=y1-(i%2)*.05,z=(p+q)/2;k.use(i%2?ST.rusty:ST.steel);k.bx(x+.012*(i%2),(y0+h)/2,z,.028,h-y0,q-p,.012,0,0,.02);k.use(ST.worn);for(const y of[y0+.06,h-.06])k.rivets([x+.03,y,p+.06],[x+.03,y,q-.06],4,[1,0,0],.013)}k.use(ST.iron);for(let i=0;i<n;i++)k.bx(x+.03,(y0+y1)/2,(cut[i]+cut[i+1])/2,.03,.05,cut[i+1]-cut[i]-.02,.01);k.use(ST.frame);for(const z of[a+.12,b-.12])k.bx(x-.06,y0+.1,z,.14,.05,.05,.006)});const q=t==='van'?2.82:t==='buggy'?1.72:KD[t][8]||2.66;k.use(ST.steel);k.bx(0,t==='buggy'?.62:.86,q,w*1.5,.42,.03,.012);k.use(ST.worn);for(const y of[-.15,.15])k.rivets([-w*.68,(t==='buggy'?.62:.86)+y,q+.02],[w*.68,(t==='buggy'?.62:.86)+y,q+.02],7,[0,0,1],.013)},1),
   engine:mk(k=>{const e=t==='buggy'?1.1:1.0,xs=t==='buggy'?.72:w+.1;k.mirror(()=>{k.use(ST.chrome);for(let i=0;i<3;i++)k.tube([[xs-.22,yp+.1,-.95+i*.13],[xs+.02,yp+.08,-.9+i*.15],[xs+.04,yp-.02,-.62+i*.12]],.03,7,{sm:3});k.tube([[xs+.04,yp-.03,-.7],[xs+.05,yp-.06,0],[xs+.04,yp-.05,e-.4]],.058,9,{sm:2});k.use(ST.rusty);k.at(xs+.04,yp-.05,e-.42,PI/2,0,0,()=>k.lathe([[.058,0],[.06,.1],[.082,.2],[.07,.2],[.05,.08]],12,0,0,0));k.use(ST.iron);for(const z of[-.3,.3])k.ring(xs+.05,yp-.06,z,.066,.012,0,0,0,12,5)})})}}

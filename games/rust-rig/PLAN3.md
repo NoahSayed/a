@@ -44,7 +44,8 @@ Mechanics
   - [ ] c. Car bodies with real proportions: smooth bonnet, wings, doors, roof line, glass, bumpers; wasteland parts go on top
   - [x] c1/d1. `src/bodies.js`: sedan, muscle car, estate, hatch and jeep from real measurements, one skin each with cut wheel arches, shut lines, pedals, doors that open; each gang drives its own kinds; feet rest on the floor
   - [x] Raiders walk to a parked car, open or beat in the door and drag you out
-  - [ ] d. More body types: muscle car, estate, pickup with double cab, box truck, bus, small hatch, and a pickup and a car as the main ride
+  - [x] d2. Pickup remade, double cab and box truck (`bed`, `cargo` in `SPEC`); people standing in the back turn with their feet, the two in the box look out of the open door
+  - [ ] d3. Still to do: a bus you can drive, and a pickup or a car as the main ride
   - [ ] e. Front parts to choose: plough, spikes, ram bar, cage, saw teeth; and more car guns
 - [ ] X8. Physics pass: people, loose things, doors, cars and truck all push each other in a believable way
 Visuals (after the owner's assets arrive, study first)

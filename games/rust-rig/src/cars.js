@@ -11,7 +11,11 @@ export const CARS=[];CARS.ev={crash(){},boom(){},hitBreakable(){},sound(){},ranO
 const seat=(x,y,z,out,stand)=>({x,y,z,eye:[x,y+.73,z-.1],out:[sign(x)*out[0],out[1]],side:sign(x),stand:!!stand});
 export const CAR={
  buggy:{tank:28,m:780,com:[.56,.12],in:[.95,1.05,.35],x:1.0,z0:-1.95,z1:1.75,top:1.84,wh:[[.86,-1.32,.42],[.84,1.18,.54]],hz:1.75,F:6600,v:[7.5,14,22],rwd:1,lock:.6,hp:85,seats:[seat(-.36,.66,.1,[1.6,-.1]),seat(.36,.66,.1,[1.6,-.1])]},
- pickup:{tank:65,m:1550,com:[.68,-.1],in:[1.05,1.1,.42],x:1.06,z0:-2.62,z1:2.6,top:1.98,wh:[[.88,-1.62,.48],[.92,1.55,.58]],hz:1.6,F:11200,v:[6.5,12,18,24],rwd:.7,lock:.56,hp:100,seats:[seat(-.42,.98,-.12,[1.7,-.3]),seat(.42,.98,-.12,[1.7,-.3]),seat(-.45,1.84,1.25,[1.7,1.3],1),seat(.45,1.84,1.7,[1.7,1.8],1)]},
+ pickup:{tank:65,m:1650,com:[.66,-.1],in:[1.05,1.1,.42],x:1.04,z0:-2.64,z1:2.62,top:1.98,wh:[[.83,-1.62,.46],[.84,1.5,.5]],hz:1.6,F:11600,v:[6.5,12,18,24],rwd:.7,lock:.56,hp:110,seats:[seat(-.42,.86,-.1,[1.7,-.2]),seat(.42,.86,-.1,[1.7,-.2]),seat(-.45,1.87,1.25,[1.7,1.3],1),seat(.45,1.87,1.75,[1.7,1.8],1)]},
+ // two rows of seats and a short bed with room for one more to stand
+ crew:{tank:80,m:1980,com:[.7,-.05],in:[1.05,1.1,.45],x:1.06,z0:-2.86,z1:2.82,top:2.02,wh:[[.84,-1.8,.47],[.85,1.72,.5]],hz:1.5,F:13200,v:[6,11.5,17,23],rwd:.6,lock:.52,hp:130,seats:[seat(-.42,.88,-.24,[1.7,-.4]),seat(.42,.88,-.24,[1.7,-.4]),seat(-.42,.88,.68,[1.7,.55]),seat(.42,.88,.68,[1.7,.55]),seat(0,1.89,1.95,[1.75,2.0],1)]},
+ // a goods truck with the back door pushed up: slow, thirsty, and a big target
+ box:{tank:95,m:3100,com:[.92,.35],in:[1,1,.55],x:1.14,z0:-2.44,z1:3.42,top:3.2,wh:[[.8,-1.5,.45],[.9,1.75,.47]],hz:1.35,F:16500,v:[5,9.5,14,18.5],rwd:1,lock:.56,hp:210,seats:[seat(-.44,.96,-.26,[1.75,-.45]),seat(.44,.96,-.26,[1.75,-.45]),{...seat(-.55,1.96,2.3,[.4,4.1],1),back:1},{...seat(.55,1.96,2.8,[.4,4.1],1),back:1}]},
  sedan:{tank:48,m:1350,com:[.52,-.1],in:[1,1.1,.4],x:.97,z0:-2.6,z1:2.55,top:1.58,wh:[[.79,-1.5,.37],[.79,1.42,.39]],hz:1.6,F:9200,v:[8,14,20,26],rwd:1,lock:.56,hp:85,seats:[seat(-.38,.5,-.05,[1.6,-.2]),seat(.38,.5,-.05,[1.6,-.2]),seat(-.38,.5,.86,[1.6,.7]),seat(.38,.5,.86,[1.6,.7])]},
  // low, loud and quick. Two seats, a small boot, thirsty
  muscle:{tank:60,m:1480,com:[.48,-.15],in:[1,1.1,.38],x:.99,z0:-2.65,z1:2.48,top:1.47,wh:[[.8,-1.55,.37],[.81,1.35,.42]],hz:1.7,F:13200,v:[9,16,23,30],rwd:1,lock:.54,hp:90,seats:[seat(-.38,.4,.12,[1.6,0]),seat(.38,.4,.12,[1.6,0])]},
@@ -24,7 +28,7 @@ export const CAR={
  tanker:{tank:170,m:4700,com:[.98,.55],in:[1,1,.6],x:1.26,z0:-3.35,z1:3.85,top:2.8,wh:[[1.02,-2.3,.52],[1.02,2.35,.6]],hz:1.3,F:26000,v:[5,8.5,12.5,16.5],rwd:1,lock:.5,hp:420,seats:[seat(-.46,1.36,-1.2,[1.95,-1.2]),seat(.46,1.36,-1.2,[1.95,-1.2]),seat(-.55,2.0,3.42,[1.95,3.4],1),seat(.55,2.0,3.42,[1.95,3.4],1)]}};
 for(const k in CAR){const q=CAR[k],L=q.z1-q.z0,w=q.x*2,W1=q.wh;q.k=q.m/4*(6.283*q.hz)**2;q.dmp=.85*sqrt(q.k*q.m/4);q.C=v3(0,q.com[0],q.com[1]);q.I=v3(q.m*(L*L+q.top*q.top)/12*q.in[0],q.m*(L*L+w*w)/12*q.in[1],q.m*(w*w+q.top*q.top)/12*q.in[2]*2.2);q.L=W1[1][1]-W1[0][1];
  const f=(W1[1][1]-q.com[1])/q.L;q.sh=[f*q.m*GRAV/2,(1-f)*q.m*GRAV/2];q.gb={top:q.v,F:q.F,back:[6.5,q.F*.75]};
- q.hull=[];for(const s of[-1,1]){for(const z of[q.z0+.12,0,q.z1-.12])q.hull.push([s*q.x*.92,.42,z,.45]);for(const z of k==='tanker'?[-1.2,2.8]:k==='van'?[-1.5,q.z1-.2]:k==='pickup'?[-.6,.55]:k==='buggy'?[-.3,.8]:[-.4,.95])q.hull.push([s*q.x*.72,q.top,z,.45])}for(const s of[-1,1])q.hull.push([s*.6,q.top*.62,q.z0+.4,.45],[s*.7,q.top*(k==='van'?.9:.6),q.z1-.2,.45])}
+ q.hull=[];for(const s of[-1,1]){for(const z of[q.z0+.12,0,q.z1-.12])q.hull.push([s*q.x*.92,.42,z,.45]);for(const z of k==='tanker'?[-1.2,2.8]:k==='van'?[-1.5,q.z1-.2]:k==='pickup'?[-.4,.45]:k==='crew'?[-.6,1.0]:k==='box'?[.6,3.1]:k==='buggy'?[-.3,.8]:[-.4,.95])q.hull.push([s*q.x*.72,q.top,z,.45])}for(const s of[-1,1])q.hull.push([s*.6,q.top*.62,q.z0+.4,.45],[s*.7,q.top*(k==='van'?.9:.6),q.z1-.2,.45])}
 // ---- scratch ----
 const t1=v3(),t2=v3(),t3=v3(),nn=v3(),J=v3(),fw=v3(),sd=v3(),vc=v3(),ra=v3(),qa=new V.Quaternion(),qi=new V.Quaternion(),ex=v3(),ey=v3(),ez=v3();let time=0;
 const basis=c=>{ex.set(1,0,0).applyQuaternion(c.q);ey.set(0,1,0).applyQuaternion(c.q);ez.set(0,0,1).applyQuaternion(c.q)};
@@ -124,9 +128,9 @@ export function stepCars(d){d=min(d,.1);if(!(d>0)||!CARS.length)return;const n=m
 // ---- how they look while driving ----
 const FC={r:1,gn:.36,b:.05};
 // windscreen opening of each kind: y low, y high, half width low, high; z low, high
-const WIN={buggy:{win:[.92,1.84,.72,.72],winz:[-.64,-.24,1.22]},pickup:{win:[1.33,1.9,.84,.72],winz:[-.92,-.56,1.38]},van:{win:[1.42,2.24,.9,.84],winz:[-1.96,-1.57,1.47]},tanker:{win:[1.72,2.42,.94,.86],winz:[-1.98,-1.72,1.5]}};for(const t in SPEC)WIN[t]=winOf(t);
+const WIN={buggy:{win:[.92,1.84,.72,.72],winz:[-.64,-.24,1.22]},van:{win:[1.42,2.24,.9,.84],winz:[-1.96,-1.57,1.47]},tanker:{win:[1.72,2.42,.94,.86],winz:[-1.98,-1.72,1.5]}};for(const t in SPEC)WIN[t]=winOf(t);
 // head lamps x,y,z of each kind, the last is an extra pair
-const HLAMP={buggy:[[.27,.98,-1.2],[.2,1.95,-.3]],pickup:[[.72,1.12,-2.42],[.42,2.13,.58]],van:[[.64,1.12,-2.38]],tanker:[[.74,1.22,-3.2],[.4,2.62,-1.7]],...Object.fromEntries(Object.keys(SPEC).map(t=>[t,lampOf(t)]))},hl0=v3(),hl1=v3();
+const HLAMP={buggy:[[.27,.98,-1.2],[.2,1.95,-.3]],van:[[.64,1.12,-2.38]],tanker:[[.74,1.22,-3.2],[.4,2.62,-1.7]],...Object.fromEntries(Object.keys(SPEC).map(t=>[t,lampOf(t)]))},hl0=v3(),hl1=v3();
 function carGlare(c){c.toWorld(hl0.set(0,1,0),hl0);c.toWorld(hl1.set(0,.96,-1),hl1);hl1.sub(hl0).normalize();const L=HLAMP[c.type];for(let i=0;i<L.length;i++)for(let e=-1;e<2;e+=2){const q=L[i];c.toWorld(hl0.set(q[0]*e,q[1],q[2]),hl0);glare(hl0.x,hl0.y,hl0.z,hl1.x,hl1.y,hl1.z,i?.2:.42,i?.4:.9)}}
 export function drawCars(n,d){for(const c of CARS){if(c.gm)c.gm.visible=!!c.gun&&!c.who[c.gunSeat]?.src;const K=c.K,E=c.mt.u.uEm.value;for(const w of c.wh){if(w.off)continue;w.a=(w.a-w.sp/w.R*d)%(PI*2);const wb=w.hp<45?(45-w.hp)*.0025*sin(w.a):0;w.o.position.set(w.x,w.y-w.L,w.z);w.o.rotation.set(0,w.f?-c.st:0,wb,'YXZ');w.m3.rotation.x=w.a}
   if(c.dr)for(let i=0;i<2;i++){const q=c.dr.pv[i];q.visible=c.dr.parts[NAME[i]]>0;q.rotation.y=(i?1:-1)*c.dr.doorA[i]}c.swm.rotation.z=-c.st*5;const li=c.lights&&!c.dead&&(c.on||c.fuel>0)?1:0;if(!c.dead){E[1]=E[2]=li*2;E[3]=E[4]=(c.brk>K.m*7?5:.7)*li;E[6]=li*.6;E[7]=c.on?.8:0}c.bm.visible=li>0;if(li)carGlare(c);
@@ -137,7 +141,7 @@ export function drawCars(n,d){for(const c of CARS){if(c.gm)c.gm.visible=!!c.gun&
 // ---- getting one ----
 const pool={};
 /** what each gang likes to drive */
-export const DRIVES={scrap:['hatch','buggy','estate','pickup'],salt:['muscle','buggy','pickup','sedan'],timber:['pickup','jeep','estate'],toll:['jeep','muscle','sedan','van']};
+export const DRIVES={scrap:['hatch','buggy','estate','pickup'],salt:['muscle','buggy','pickup','sedan'],timber:['pickup','jeep','crew','estate'],toll:['jeep','crew','muscle','box','sedan','van']};
 // gang cars carry a machine gun on a post: at the standing place in the back, or on the passenger's window sill. Whoever sits there uses it
 function fitGun(c,on){c.gunSeat=c.seats.length>2&&c.seats[2].stand?2:1;c.gun=on?{id:'mounted',n:40,lv:0}:null;if(on&&!c.gm){const s=c.seats[c.gunSeat],g=c.gm=new V.Group(),up=s.stand;const b=gunMesh('mounted',1);b.position.set(0,.06,0);g.add(b);const post=new V.Mesh(postG,postM);post.scale.set(1,up?.62:.3,1);post.position.y=up?-.31:-.15;g.add(post);g.position.set(up?s.x:s.x+s.side*.42,s.y+(up?.18:.42),s.z-.62);g.traverse(m=>{if(m.isMesh){m.castShadow=false;m.receiveShadow=true}});c.g.add(g)}if(c.gm)c.gm.visible=on}
 const postG=new V.CylinderGeometry(.028,.045,1,10),postM=new V.MeshStandardMaterial({color:'#3a332c',roughness:.7,metalness:.5});
