@@ -34,10 +34,10 @@ export function stepChase(d,{M,RA,spawn,spawnRaider,say,TY}){stepJolt(d);if(!CH.
  for(const r of RA)if(r.ch&&r.s!=='dead'&&r.s!=='off'){c++;rf++;if((-r.z-s)*dir<-70){r.ch=false}}
  if(!riding)return;
  // the runners
- const lull=CH.still>7,raid=RA.chase&&!RA.chase.off,down=P.some(p=>p.on&&p.mode==='down'),cap=min(9,3+n+(G.stage>1?1:0))-(G.stage?0:1)-(lull?2:0)-(raid?2:0)-(big?1:0);
+ const lull=CH.still>7,raid=RA.chase&&!RA.chase.off,down=P.some(p=>p.on&&p.mode==='down'),cap=min(10,3+G.mod.cap+n+(G.stage>1?1:0))-(G.stage?0:1)-(lull?2:0)-(raid?2:0)-(big?1:0);
  // one kind of trouble at a time: a raid holds back the big ones, and nothing new comes while a friend is on the ground
  if(down)CH.t=max(CH.t,4);else CH.t-=d;
- if(CH.t<=0){CH.t=(mov?2.8:lull?22:7)*(G.stage?1:1.3)*(n>2?.8:n>1?1:1.35)*(.7+rnd()*.6);if(c<cap&&all<cap+1&&G.hunt?.ph!=='quiet'&&G.hunt?.ph!=='attack'){
+ if(CH.t<=0){CH.t=G.mod.spawn*(mov?2.8:lull?22:7)*(G.stage?1:1.3)*(n>2?.8:n>1?1:1.35)*(.7+rnd()*.6);if(c<cap&&all<cap+1&&G.hunt?.ph!=='quiet'&&G.hunt?.ph!=='attack'){
    const k=mov?1+(n>1&&rnd()<.5?1:0):1,side=rnd()<.5?-1:1,ahead=mov&&rnd()<.62;
    for(let i=0;i<k&&c+i<cap;i++)for(let q=0;q<6;q++){const e=(ahead?46+rnd()*18:-(20+rnd()*9))*dir,zs=s+e;if(zs<START+4||zs>END-14)break;
      const x=roadX(zs)+(ahead?side*(7+rnd()*7):(rnd()-.5)*9)+i*1.3,z=-zs-i*1.1;if(!clear(x,z,.4))continue;if(L.some(p=>hypot(p.x-x,p.z-z)<15))continue;
@@ -46,5 +46,5 @@ export function stepChase(d,{M,RA,spawn,spawnRaider,say,TY}){stepJolt(d);if(!CH.
      else{const t=G.stage===1?pick(['runner','runner','stray','roofer']):pick(['runner','runner','runner','stray']),m=spawn(t,x,z,0,'hunt',{gt:12,goal:{x:TR.p.x+TR.v.x*2,z:TR.p.z+TR.v.z*2}});m.ch=true;m.Y={...TY[t],v:SPRINT[t]||TY[t].v}}
      break}}}
  // the big ones, one at a time, standing in one lane with the other lane free
- if(mov&&dir>0){CH.far+=v*d;if(CH.far>CH.big&&!big&&!raid&&!down&&!RA.deal){const zs=s+74;if(CH.big&&v>5&&!NOBIG.some(q=>zs>q[0]&&zs<q[1])){const x=roadX(zs)+(rnd()<.5?-1:1)*1.7;if(clear(x,-zs,.8)){const t=G.stage===0?'brute':pick(['hauler','brute']),m=spawn(t,x,-zs,PI,'idle',{wait:0});m.blk=true;m.Y={...TY[t],v:TY[t].v*.45};CH.far=0;CH.big=230+rnd()*150;if(CH.told++<2)say('Something huge is on the road. Steer round it',4)}}else if(!CH.big){CH.big=(G.stage?170:270)+rnd()*90}}}}
+ if(mov&&dir>0){CH.far+=v*d;if(CH.far>CH.big&&!big&&!raid&&!down&&!RA.deal){const zs=s+74;if(CH.big&&v>5&&!NOBIG.some(q=>zs>q[0]&&zs<q[1])){const x=roadX(zs)+(rnd()<.5?-1:1)*1.7;if(clear(x,-zs,.8)){const t=G.stage===0?'brute':pick(['hauler','brute']),m=spawn(t,x,-zs,PI,'idle',{wait:0});m.blk=true;m.Y={...TY[t],v:TY[t].v*.45};CH.far=0;CH.big=(230+rnd()*150)*G.mod.big;if(CH.told++<2)say('Something huge is on the road. Steer round it',4)}}else if(!CH.big){CH.big=((G.stage?170:270)+rnd()*90)*G.mod.big}}}}
 export function resetChase(){CH.t=9;CH.big=0;CH.far=0;CH.told=0;CH.hits=0;CH.still=0;G.jx=G.jv=0}

@@ -100,14 +100,14 @@ export function setWeather(k,fast=true){forced=!!k;if(!k){wt=0;return}wn=k;const
 // the front starts far ahead and rolls towards the truck
 export function stormIn(dist=230){stm.on=true;stm.k=.02;stm.t=0;stm.a=(rnd()-.5)*.7;stm.d=-dist}
 G.vis=60;G.storm=0;G.weather='clear';const col=C('#000'),mix4=(o,k,f,w,c,dn)=>{o.copy(PL[0][k]).lerp(PL[1][k],f).lerp(PL[2][k],w).lerp(PL[3][k],c);if(dn&&DAWN[k])o.lerp(DAWN[k],dn);return o};
-export function mood(s,n,d){const f=smooth(300,370,s),w=smooth(640,700,s),c=smooth(975,1050,s),dn=smooth(1360,1650,s)*.8,mx=k=>lerp(lerp(lerp(PL[0][k],PL[1][k],f),PL[2][k],w),PL[3][k],c),pl=s<340?0:s<665?1:s<1010?2:3,play=G.mode==='play';
+export function mood(s,n,d){const f=smooth(300,370,s),w=smooth(640,700,s),c=smooth(975,1050,s),dn=smooth(1360,1650,s)*.8,mx=k=>lerp(lerp(lerp(PL[0][k],PL[1][k],f),PL[2][k],w),PL[3][k],c),pl=s<340?0:s<665?1:s<1010?2:3,play=G.mode==='play',NK=play?G.mod.dark:0;
  // which weather now
- if(!forced){if(pl!==wp||s<lastN-60){wp=pl;wt=0;if(s<lastN-60){stm.done=false;stm.on=false;stm.k=0}wn=PLAN[pl][0]}else if(play&&(wt+=d)>38+18*sin(s)){wt=0;const o=PLAN[pl].filter(k=>k!==wn);wn=o[floor(rnd()*o.length)]}
-  if(play&&pl===0&&!stm.done&&s>-235&&s<30&&G.t>10){stm.done=true;stormIn()}if(play&&pl===2&&s>885&&s<960&&wn!=='blizzard'){wn='blizzard';wt=0}}lastN=s;
+ if(!forced){if(pl!==wp||s<lastN-60){wp=pl;wt=0;if(s<lastN-60){stm.done=false;stm.on=false;stm.k=0}wn=PLAN[pl][0]}else if(play&&G.mod.storm)wn=['dry','thunder','blizzard','smoke'][pl];else if(play&&(wt+=d)>38+18*sin(s)){wt=0;const o=PLAN[pl].filter(k=>k!==wn);wn=o[floor(rnd()*o.length)]}
+  if(play&&pl===0&&!stm.done&&s>(G.mod.storm?-370:-235)&&s<30&&G.t>(G.mod.storm?4:10)){stm.done=true;stormIn()}if(play&&pl===2&&s>885&&s<960&&wn!=='blizzard'){wn='blizzard';wt=0}}lastN=s;
  const T=WT[wn],e=k=>ease(k,d);for(const k in now){const t=T[k]??(k==='dark'?1:0);now[k]+=(t-now[k])*e(k==='wet'?(t>now.wet?.12:.03):.16)}
  // sandstorm: the front rolls in at 13 m/s, stays, then thins out
  const here=()=>-s*cos(stm.a)+roadX(s)*sin(stm.a);
- if(stm.on&&!(forced&&stm.f>9000)){stm.t+=d;if(stm.d){stm.f=here()+stm.d;stm.d=0}stm.f+=13*d;const out=s>105||stm.t>150;stm.k=clamp(stm.k+(out?-.09:.12)*d,0,1);if(out&&stm.k<=0){stm.on=false;wn='haze'}}
+ if(stm.on&&!(forced&&stm.f>9000)){stm.t+=d;if(stm.d){stm.f=here()+stm.d;stm.d=0}stm.f+=13*d;const out=G.mod.storm?s>325:s>105||stm.t>150;stm.k=clamp(stm.k+(out?-.09:.12)*d,0,1);if(out&&stm.k<=0){stm.on=false;wn='haze'}}
  else if(!stm.on){stm.k=max(0,stm.k-d*.2);if(stm.k<=0)stm.f=-9999}
  const inside=stm.k*smooth(-4,16,stm.f-here());G.storm=inside;
  G.flash=max(0,G.flash-d*(G.flash>.6?4.5:1.5));const age=1-G.flash,fl=G.flash>.02?(G.calm?G.flash*.3:G.flash*G.flash*(sin(n*.09)>-.35?1:.3)*(age>.25&&age<.42?.35:1)):0;if(G.flash<.35)bolt.visible=false;U.flash.value=fl;if(fl>.02)SKY.bd.value.set(boltAt.x-roadX(s),30,boltAt.z+s);
@@ -116,8 +116,8 @@ export function mood(s,n,d){const f=smooth(300,370,s),w=smooth(640,700,s),c=smoo
  // the city burns behind the towers, and later the sun
  const gl=c*(1-dn)*(.8+(G.calm?0:.12*sin(n*.0021)+.08*sin(n*.0057))),gv=SKY.glow.value.setRGB(.17*gl+.4*dn,.058*gl+.22*dn,.016*gl+.1*dn);SKY.gd.value.set(lerp(-.55,.12,dn),.06,-1).normalize();const oc=1-inside;FOG.set([gv.r*.15*oc,gv.g*.16*oc,gv.b*.2*oc,0,SKY.gd.value.x,SKY.gd.value.y,SKY.gd.value.z,0],8);
  const sc=SKY.lum.value;FOG.set([sin(stm.a),cos(stm.a),stm.f,stm.k*.13,.04+fl*.2,.026+fl*.2,.0145+fl*.24,.035],0);const wd=stm.f-here();if(stm.k>0&&wd<25&&stm.f<9000){const x0=roadX(s),z0=-s;drawWall(x0+sin(stm.a)*(wd-14),ground(x0,z0)-2,z0+cos(stm.a)*(wd-14),stm.a,min(1,stm.k*3)*smooth(25,2,wd),col.set('#5a4430').multiplyScalar(.62))}else if(wall[0].visible)drawWall(0,-900,0,0,0,sc);
- mix4(hemi.color,'hm',f,w,c,dn);mix4(hemi.groundColor,'hg',f,w,c,dn);hemi.intensity=mx('hi')*1.3*now.dark*(1+dn*1.6)*(1-.25*inside)+fl*2.2;moon.intensity=mx('mi')*(1-st*.62)*(1-dn*.5)*(1-inside*.92)+fl*11;moon.color.set(fl>.05?'#cfe0ff':'#9fb6da');if(inside>.02)hemi.color.lerp(col.set('#c08a55'),inside*.6);
- scene.environment=envs[s<335?0:s<660?1:s<1010?2:3];scene.environmentIntensity=(1.05-.3*st)*(1-.5*inside)+fl*5+dn*1.4;
+ mix4(hemi.color,'hm',f,w,c,dn);mix4(hemi.groundColor,'hg',f,w,c,dn);hemi.intensity=mx('hi')*1.3*now.dark*(1+dn*1.6)*(1-.25*inside)*(1-.62*NK)+fl*2.2;moon.intensity=mx('mi')*(1-st*.62)*(1-dn*.5)*(1-inside*.92)*(1-.85*NK)+fl*11;moon.color.set(fl>.05?'#cfe0ff':'#9fb6da');if(inside>.02)hemi.color.lerp(col.set('#c08a55'),inside*.6);
+ scene.environment=envs[s<335?0:s<660?1:s<1010?2:3];scene.environmentIntensity=(1.05-.3*st)*(1-.5*inside)*(1-.5*NK)+fl*5+dn*1.4;
  const gust=1+.4*sin(n*.0007)*sin(n*.00023+1)+.18*sin(n*.0019);G.wind=(now.wind+inside*3.2)*gust;U.wind.value+=(G.wind-U.wind.value)*ease(.6,d);U.wet.value=now.wet*(1-w*(1-c));G.rain=now.rain*(1-w);G.snow=now.snow*w*(1-c);G.dust=now.dust*(1-f)*(1-inside);G.ash=now.ash*c;G.weather=inside>.3?'sandstorm':wn;
  WX.rain.set(G.rain,d);WX.snow.set(G.snow,d);WX.dust.set(G.dust,d);WX.sand.set(inside,d);WX.ash.set(G.ash,d);U.t.value=(n/1000)%3600;U.haze.value=lerp(U.haze.value,clamp(.55+dens*13+inside*1.1+G.rain*.5,.6,2.4),ease(1,d));
  LIT.amb.value.copy(hemi.color).lerp(hemi.groundColor,.35).multiplyScalar(hemi.intensity*.28);LIT.key.value.copy(moon.color).multiplyScalar(moon.intensity*.2);
