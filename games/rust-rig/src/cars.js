@@ -94,7 +94,8 @@ function planar(c){for(let i=0;i<solid.length;i++){const q=solid[i];if(q.off||q.
   if(q.brk){const sp=-(c.v.x+c.w.y*(con.z-c.p.z))*con.nx-(c.v.z-c.w.y*(con.x-c.p.x))*con.nz;if(sp>2.2){q.tc=time+.7;const L=LOSS[q.brk.kind]??.08;ev.hitBreakable(q.brk,c.v.x,c.v.z,hypot(c.v.x,c.v.z));c.v.x*=1-L;c.v.z*=1-L;c.w.y+=(rnd()-.5)*L*3;c.hurt(sp*L*9,v3(con.x,ground(con.x,con.z)+.7,con.z));continue}}
   meet(c,null,q.wr?G.wreckBody(q.wr):null)}}
 // ---- one step for one car ----
-function sub(c,h){const K=c.K,v=c.v,w=c.w,cp=c.p;v.y-=GRAV*h;basis(c);const sp=-v.dot(ez),sd_=v.dot(ex),slide=abs(sp)>3?atan2(sd_,abs(sp)):0,mu0=c.mu||.7,W4=c.wh,want=clamp(clamp(c.steer||0,-1,1)*steerLimit(K.lock,K.L,sp,mu0*1.05)+(sp>3?clamp(slide*.6,-.35,.35):0),-K.lock,K.lock);c.st+=clamp(want-c.st,-1,1)*min(1,10*h);
+G.carPush=c=>{c.pushT=time;wake(c)};
+function sub(c,h){if(c.pushT>time-.12){c.hand=false;c.brk=0}const K=c.K,v=c.v,w=c.w,cp=c.p;v.y-=GRAV*h;basis(c);const sp=-v.dot(ez),sd_=v.dot(ex),slide=abs(sp)>3?atan2(sd_,abs(sp)):0,mu0=c.mu||.7,W4=c.wh,want=clamp(clamp(c.steer||0,-1,1)*steerLimit(K.lock,K.L,sp,mu0*1.05)+(sp>3?clamp(slide*.6,-.35,.35):0),-K.lock,K.lock);c.st+=clamp(want-c.st,-1,1)*min(1,10*h);
  const roll=abs(ex.y),arm=clamp(1-max(0,roll-.2)*2.2,.1,1),me=K.m/4,gb=c.gb,n1=W4[2].n+W4[3].n,n0=W4[0].n+W4[1].n,rw=n1<40?0:n0<40?1:K.rwd,hold=clamp(abs(c.steer||0)*4-.4,0,1);let touch=0,pull=0;for(const q of W4)if(q.hp<30)pull+=sign(q.x)*(q.f?.05:.02);
  for(const q of W4){if(q.off)continue;ra.set(q.x,q.y,q.z).sub(K.C).applyQuaternion(c.q);const mx=cp.x+ra.x,my=cp.y+ra.y,mz=cp.z+ra.z,flat=q.hp<30;q.R=flat?q.R0-.08:q.R0;normal(mx,mz,nn);const un=ey.dot(nn);let L=9;q.lock=q.spin=false;
   if(un>.3){const sf=q.sf=surf(mx,mz);q.s=sf.n;const rg=(sf.n==='road'||sf.n==='wood'?.01:sf.n==='ice'?.005:.034)*(vn(mx*1.1+200,mz*1.1+4000)-.5)*2;L=(my-ground(mx,mz)-rg)*nn.y/un-q.R}

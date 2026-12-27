@@ -3,6 +3,7 @@
 import {V,G,hypot,abs} from './core.js';import {TR,setGhost,parkRig,resetTruck,PNT} from './truck.js';import {CARS,addCar,fitGun} from './cars.js';
 import {P,live,enterCar} from './players.js';import {slotsFor,cargo} from './cargo.js';import {save,keptRide} from './gear.js';
 const NAME={buggy:'the buggy',pickup:'the pickup',crew:'the double cab',box:'the box truck',bus:'the bus',sedan:'the car',muscle:'the muscle car',estate:'the estate car',hatch:'the little car',jeep:'the four by four',van:'the van',tanker:'the tanker'};
+G.rideName=c=>rideName(c);
 export const rideName=c=>NAME[c.type]||'the car';
 const crew=c=>c.who.filter(p=>p&&P.includes(p)&&p.on).length;
 /** the car somebody of us is driving, the fullest one first */

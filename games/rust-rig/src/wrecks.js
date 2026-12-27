@@ -23,7 +23,7 @@ function meets(w,q,r){const c=q;let hit=false;near(c.z-r-.1,c.z+r+.1,k=>{if(k.wr
   const f=o?.5:1;w.x+=nx*pen*.6*f;w.z+=nz*pen*.6*f;if(o&&o.on){o.x-=nx*pen*.3;o.z-=nz*pen*.3}hit=true});return hit}
 let snd=0;
 export function stepWrecks(d){if(!live.length)return;snd-=d;for(let i=live.length;i--;){const w=live[i],n=max(1,Math.ceil(d*60)),h=d/n;let sp=0;
-  for(let k=0;k<n;k++){sp=hypot(w.vx,w.vz);const mu=(MU[surf(w.x,w.z).n]||.6)*9.8*h,f=sp>mu?1-mu/sp:0;w.vx*=f;w.vz*=f;const aw=mu*1.05;w.w_=abs(w.w_)>aw?w.w_-sign(w.w_)*aw:0;w.x+=w.vx*h;w.z+=w.vz*h;w.yaw+=w.w_*h;const a=w.yaw-w.yaw0,c=cos(a),s=sin(a);for(let j=0;j<w.c.length;j++){const q=w.c[j],[x,z]=w.o[j];moveCirc(q,w.x+x*c+z*s,w.z-x*s+z*c)}for(const q of w.c)if(meets(w,q,q.r))break}
+  for(let k=0;k<n;k++){sp=hypot(w.vx,w.vz);const mu=(MU[surf(w.x,w.z).n]||.6)*9.8*h,f=sp>mu?1-mu/sp:0;if(w.hT>=G.t-.05){const a=min(1,h*3);w.vx+=(w.hx-w.vx)*a;w.vz+=(w.hz-w.vz)*a;w.w_+=(clamp(w.ht,-.5,.5)-w.w_)*a}else{w.vx*=f;w.vz*=f}const aw=mu*1.05;if(!(w.hT>=G.t-.05))w.w_=abs(w.w_)>aw?w.w_-sign(w.w_)*aw:0;w.x+=w.vx*h;w.z+=w.vz*h;w.yaw+=w.w_*h;const a=w.yaw-w.yaw0,c=cos(a),s=sin(a);for(let j=0;j<w.c.length;j++){const q=w.c[j],[x,z]=w.o[j];moveCirc(q,w.x+x*c+z*s,w.z-x*s+z*c)}for(const q of w.c)if(meets(w,q,q.r))break}
   place(w);sp=hypot(w.vx,w.vz);
   if(sp>1&&snd<0){const[v,p]=S.at(w.x,w.z);S.noise(.2,700+sp*60,min(.4,sp*.05)*v,p,'bandpass',420);const q=w.c[rnd()*w.c.length|0];burst(3,q.x,ground(q.x,q.z)+.06,q.z,2+sp*.2,{glow:4,r:1,gn:.6,b:.2,s:.024,g:0,l:.4,gr:7});puff(q.x,ground(q.x,q.z)+.1,q.z,{vy:.4,s:.3,g:1.2,l:1,a:.2,r:.3,gn:.27,b:.23})}
   if(sp>2.5)for(const q of w.c){for(const m of[...M,...RA])if(m.b&&m.s!=='dead'&&m.s!=='off'&&!(m.wrT>G.t)&&hypot(m.x-q.x,m.z-q.z)<q.r+.45){m.wrT=G.t+.6;hit1(m,sp*14,w.vx*.9,w.vz*.9,true)}for(const p of P)if(p.on&&p.mode==='foot'&&!(p.wrT>G.t)&&hypot(p.x-q.x,p.z-q.z)<q.r+.45){p.wrT=G.t+1;hurt(p,min(30,sp*3),4);knock(p,w.vx*.8,2,w.vz*.8,.9)}}
@@ -35,4 +35,8 @@ export function resetWrecks(){if(!ready)init();live.length=0;for(const w of WRK)
 G.wreckBlast=(x,z,R,J)=>{for(const w of WRK){if(w.fixed||w.m===undefined)continue;const dx=w.x-x,dz=w.z-z,e=hypot(dx,dz);if(e>R+1.5)continue;start(w);const k=J*(1-e/(R+2))/w.m,l=e||1;w.vx+=dx/l*k;w.vz+=dz/l*k;w.w_=clamp(w.w_+(rnd()-.5)*k*.9,-4,4)}};
 /** a heavy shot along ux uz that ends at x z */
 G.wreckShot=(x,z,ux,uz,J)=>{for(const w of WRK)if(!w.fixed&&w.m&&w.c.some(c=>hypot(c.x-x,c.z-z)<c.r+.35)){start(w);w.vx+=ux*J/w.m;w.vz+=uz*J/w.m;w.w_=clamp(w.w_+((z-w.z)*ux-(x-w.x)*uz)*J/w.I,-4,4);return}};
+/** the dead car somebody on foot is standing against and looking at. roll: it has tyres. lead: they push along its length */
+G.wreckNear=p=>{const fx=-sin(p.yaw),fz=-cos(p.yaw);let r=null,b=.95;near(p.z-3,p.z+3,c=>{const w=c.wr;if(!w||w.b===0)return;const dx=c.x-p.x,dz=c.z-p.z,l=hypot(dx,dz)||1,e=l-c.r;if(e<b&&(dx*fx+dz*fz)/l>.55){b=e;r=w}});if(!r)return null;r.roll=!r.burnt;r.lead=r.roll&&abs(fx*sin(r.yaw)+fz*cos(r.yaw))>.7;return r};
+G.wreckHands=w=>w.hT>G.t-.2?w.hn0||1:0;
+G.wreckPush=(w,p,d)=>{start(w);if(w.hT!==G.t){w.hT=G.t;w.hn0=w.hn1||1;w.hn1=0;w.hx=w.hz=w.ht=0}w.hn1++;const fx=-sin(p.yaw),fz=-cos(p.yaw),k=1250/w.m*(w.lead?.85:w.roll?.3:.2);w.hx+=fx*k;w.hz+=fz*k;if(!w.lead)w.ht+=((p.z-w.z)*fx-(p.x-w.x)*fz)*k*.22;p.x+=w.vx*d;p.z+=w.vz*d;p.show=undefined;if((p.sawT=(p.sawT||0)-d)<0){p.sawT=w.lead?.8:.5;S.noise(w.lead?.3:.4,w.lead?260:520,.22,0,w.lead?'lowpass':'bandpass',w.lead?110:260);noise(p.x,p.z,w.lead?14:24)}};
 G.resetWrecks=resetWrecks;G.wreckBody=body;

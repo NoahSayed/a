@@ -54,6 +54,7 @@ Mechanics
   - [ ] e4. Raiders that carry the new guns and blades; side parts for cars
 - [ ] X8. Physics pass: people, loose things, doors, cars and truck all push each other in a believable way
   - [x] a. Dead cars give way (`wrecks.js`): rammed, blown up or shot they slide, turn, scrape, hit each other and hurt whoever stands there. Their own points move inside the merged meshes, so no extra drawing. Back in place at every start
+  - [x] a2. Push a dead car or an empty one by hand (hold use): along its length one person rolls it, sideways or burnt out it takes two (`G.wreckPush`, `G.carPush`, test `ph.cjs`)
   - [ ] b. Buses and lorries (heavy, only a little), people walking into loose things and doors, bodies under wheels, what lies on a bonnet or in an open back
 Visuals (after the owner's assets arrive, study first)
 - [ ] X9. Study the owner's assets: write down in `ASSETS.md` how they are built (shape, bevels, materials, wear, size of detail) and the licence of each. Make our own, never copy one in without a licence that allows it
