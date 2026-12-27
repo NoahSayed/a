@@ -35,7 +35,7 @@ Mechanics
   - [x] c. `pace()` in `main.js`: measures the real frame time and changes sharpness within 1 second, then the level
   - [x] d. Surfaces are built ahead (`buildShaders`), in the menu and before the start: 18 stutters during a trip became 3 small ones
   - [x] e. Weak graphics chips start on Low, a warning when the browser uses no graphics card, "Show speed" in the settings under Screen
-  - [ ] f. Ask the owner for the numbers from "Show speed". Then: fewer triangles in shadows (1.1 million for the moon), lighter grass, simpler far cars, four-player views
+  - [ ] f. Ask the owner for the numbers from "Show speed". Checked: 355 draw calls alone, 785 with four players, moon shadow drawn every second frame, so the processor side is light. Only go further if the owner's numbers are still low
 - [ ] X12. OWNER, 27 Dec later. Vehicles and roads:
   - [x] a. Tank size per vehicle (28 L buggy to 170 L tanker), shown on the filler cap, while siphoning and in the corner of the screen
   - [ ] a2. Show it when picking a truck in the yard too
@@ -45,7 +45,8 @@ Mechanics
   - [x] c1/d1. `src/bodies.js`: sedan, muscle car, estate, hatch and jeep from real measurements, one skin each with cut wheel arches, shut lines, pedals, doors that open; each gang drives its own kinds; feet rest on the floor
   - [x] Raiders walk to a parked car, open or beat in the door and drag you out
   - [x] d2. Pickup remade, double cab and box truck (`bed`, `cargo` in `SPEC`); people standing in the back turn with their feet, the two in the box look out of the open door
-  - [ ] d3. Still to do: a bus you can drive, and a pickup or a car as the main ride
+  - [x] d3. Any car as the main ride (`ride.js`): `TR.ghost` is the car, TR follows it. A pickup and a four by four stand ready in the yard; drive off in any car and leave the truck, or take a truck at a garage again. Cans and things ride in an open back (`BACK` in cargo.js). The fallen tree is sawn by hand. Saved with the trip
+  - [ ] d4. A bus you can drive
   - [x] e1. Five front parts for the truck (`FRONT` in `truck.js`, `ram1`..`ram5` in `truckbody.js`): ram bar, spear rack, road plough, saw blades, cage. Each one hits, protects and weighs differently (`hit.cjs` numbers in the commit). Garage page 'Front of the truck', one free in the yard
   - [ ] e2. More guns for the truck and the cars; side parts (blades on the hubs, flame pipes)
 - [ ] X8. Physics pass: people, loose things, doors, cars and truck all push each other in a believable way

@@ -21,7 +21,7 @@ function lay(i,x,z,w,k,c){const q=W[i];if(!q.on){q.x=x;q.z=z;q.on=true;q.l=null;
  q.l=R;q.lk=k;q.x=x;q.z=z}
 const T3=new V.Vector3();
 export function stepTracks(){
- for(let i=0;i<4;i++){const w=TR.wh[i];if(!w)continue;if(!(w.n>0)||TR.parts[w.k]<=0){W[i].on=false;continue}TR.toWorld(T3.set(w.x,0,w.z),T3);const K=KIND[w.s]||KIND.dirt,sl=w.lock||w.spin?1:clamp((w.slip-1.1)*.6,0,1);lay(i,T3.x,T3.z,.17,K[0]+(K[1]-K[0])*sl,K[2])}
+ for(let i=0;i<4;i++){const w=TR.wh[i];if(!w)continue;if(TR.ghost||!(w.n>0)||TR.parts[w.k]<=0){W[i].on=false;continue}TR.toWorld(T3.set(w.x,0,w.z),T3);const K=KIND[w.s]||KIND.dirt,sl=w.lock||w.spin?1:clamp((w.slip-1.1)*.6,0,1);lay(i,T3.x,T3.z,.17,K[0]+(K[1]-K[0])*sl,K[2])}
  for(let c=0;c<6;c++){const o=CARS[c];for(let j=0;j<2;j++){const i=4+c*2+j;if(!o||!o.on||!o.wh){W[i].on=false;continue}const w=o.wh[o.wh.length-2+j]||o.wh[0];if(w.off||!(w.n>0)){W[i].on=false;continue}T3.set(w.x-o.K.C.x,0,w.z-o.K.C.z).applyQuaternion(o.q);const x=o.p.x+T3.x,z=o.p.z+T3.z,K=KIND[surf(x,z).n]||KIND.dirt,sl=w.lock||w.spin?1:0;lay(i,x,z,.12,K[0]+(K[1]-K[0])*sl,K[2])}}
  if(dirty){dirty=false;aP.needsUpdate=aU.needsUpdate=aC.needsUpdate=true}}
 export function clearTracks(){col.fill(0);for(const q of W){q.on=false;q.l=null}dirty=true}

@@ -35,7 +35,7 @@ export const topOf=c=>c.log?ground(c.x,c.z)+.8:c.brk?.kind==='pane'?(c.top=INF):
 // boxes of the truck and the cars in their own space: x0, y0, z0, x1, y1, z1
 const TBOX=[[-1.28,.5,-3.6,1.28,1.42,-1.3],[-1.15,.6,-1.3,1.15,2.62,1.3],[-1.27,.6,1.3,1.27,1.02,5.42],[-1.05,1,1.3,1.05,1.47,2.6],[-1.3,1,1.3,-1.13,1.86,5.42],[1.13,1,1.3,1.3,1.86,5.42],[-1.2,1,5.28,1.2,1.75,5.45]];
 const CBOX={buggy:[[-.85,.3,-1.9,.85,.82,1.7],[-.7,.8,-.4,.7,1.84,.95]],van:[[-1.08,.35,-2.43,1.08,1.35,-1.75],[-1.08,.35,-1.8,1.08,2.48,2.73]]};
-const RIDE=[];const rides=()=>{RIDE.length=0;RIDE.push(TR);for(const c of CARS)if(c.g.visible)RIDE.push(c);return RIDE};
+const RIDE=[];const rides=()=>{RIDE.length=0;if(!TR.ghost)RIDE.push(TR);for(const c of CARS)if(c.g.visible)RIDE.push(c);return RIDE};
 for(const t in SPEC)CBOX[t]=boxOf(t);const boxes=o=>o===TR?TBOX:CBOX[o.type]||CBOX.sedan,L=v3(),Wp=v3(),rl=v3();
 /** speed of a point fixed to a vehicle */
 export const velOf=(o,x,y,z,out)=>out.crossVectors(o.w,rl.set(x-o.p.x,y-o.p.y,z-o.p.z)).add(o.v);

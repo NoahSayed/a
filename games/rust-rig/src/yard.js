@@ -2,9 +2,9 @@
 // Choose a truck, carry its parts to it and fit them, take guns and clothes, then drive out through the gate.
 import {V,G,sin,cos,hypot,min,max,abs,PI,rnd,smooth,wrap,atan2} from './core.js';
 import {YARD,YZ,INTER,ground} from './world.js';
-import {TR,W,RIG,ENG,parkRig,resetTruck,strip} from './truck.js';import {S} from './sound.js';
+import {TR,W,RIG,ENG,PNT,parkRig,resetTruck,strip} from './truck.js';import {S} from './sound.js';
 import {P,items,addItem,resetPlayer} from './players.js';import {bag,note,newGun,hasKit,save,open} from './gear.js';
-import {cargo} from './cargo.js';import {addCar} from './cars.js';
+import {cargo} from './cargo.js';import {addCar} from './cars.js';import {lead,setRide,rideName} from './ride.js';
 const at=q=>({x:q.x,z:q.z}),Z=z=>YZ+z,WHEEL=['fl','fr','rl','rr'],v=new V.Vector3();
 export const goal='Reach the convoy at the city bridge before dawn';
 /** build: the truck still has to be put together */
@@ -21,18 +21,19 @@ export function startYard(build){const L=P.filter(p=>p.on),n=L.length,gt=YARD.ga
  // the counter in the gun house: a shotgun for each, then things to argue about
  const g=[...L.map(()=>'sawn'),'pistol','crossbow','machete','bat','revolver'].slice(0,6);g.forEach((id,i)=>put('gun',YARD.guns[i],{gid:id,ry:0}));
  [['bullets',.5],['shells',1.6],['shells',2.7],['bullets',3.8]].forEach(([k,i])=>{const a=YARD.guns[0],b=YARD.guns[1];put(k,{x:a.x+(b.x-a.x)*i,z:a.z+(b.z-a.z)*i+0,y:a.y-.02},{ry:rnd()})});
- if(n>2)addCar?.('pickup',15.5,Z(31),0,{fuel:12});
+ // not everyone wants a truck: a pickup and a four by four stand here too, ready to go
+ for(const[t,x,g,n]of[['pickup',5.6,'scrap',4],['jeep',9.3,'timber',1]]){const c=addCar?.(t,x,Z(21.5),0,{fuel:26,gang:g});if(c){c.looted=true;c.paint(n,PNT[n])}}
  L.forEach((p,i)=>{resetPlayer(p,0);const[x,z]=YARD.spawn[i];Object.assign(p,{mode:'foot',seat:-1,x,z:Z(z),yaw:PI,wyaw:PI,pitch:-.03,vx:0,vz:0,lock:true})});
- gt.k=0;gateAt(0);gt.lamp.c.set('#ff3a20');gt.bulb.material.color.set('#ff3a20');G.msgT=0;G.say?.(build?'Pick a truck and put it together. Take your time, nothing gets in here':'The truck is ready. Take what you need, then drive out through the gate',7)}
+ gt.k=0;gateAt(0);gt.lamp.c.set('#ff3a20');gt.bulb.material.color.set('#ff3a20');G.msgT=0;G.say?.(build?'Put a truck together, or take the pickup or the four by four. Take your time, nothing gets in here':'The truck is ready. Take what you need, then drive out through the gate',7)}
 const gateAt=k=>{const g=YARD.gate;g.k=k;g.g.position.x=k*8.7;g.g.updateMatrix();g.c.off=k>.95};
 export function endYard(){G.yard=null;gateAt(0)}
 const missing=()=>{const a=[],w=WHEEL.filter(k=>TR.parts[k]<=0).length;if(w)a.push(w>1?w+' wheels':'a wheel');if(TR.gone.engine)a.push('the engine');if(TR.noB)a.push('the battery');for(const[k,t]of[['doorL','the left door'],['doorR','the right door']])if(TR.gone[k])a.push(t);{const l=['lampL','lampR'].filter(k=>TR.gone[k]).length;if(l)a.push(l>1?'both headlights':'a headlight')}if(TR.fuel<8)a.push('petrol');return a};
 const and=a=>a.length<2?a[0]||'':a.slice(0,-1).join(', ')+' and '+a.at(-1);
 /** the line at the top of the screen while you are here */
-export function yardGoal(){const y=G.yard,m=missing();if(m.length)return RIG[TR.rig].n.replace(/^t/,'T')+' still needs '+and(m);
+export function yardGoal(){const y=G.yard,m=missing(),c=lead();if(c&&!inTruck()){if(YARD.gate.k<.95)return'Drive up to the gate';const w=waiting();return w.length&&c.p.z<YZ-6?'Wait for '+and(w.map(p=>'player '+(p.i+1))):'Drive out through the gate'}if(m.length)return RIG[TR.rig].n.replace(/^t/,'T')+' still needs '+and(m)+(y.t<40?'. Or take one of the cars':'');
  if(YARD.gate.k>.95){const w=waiting();return w.length&&TR.p.z<YZ-6?'Wait for '+and(w.map(p=>'player '+(p.i+1))):'Drive out through the gate'}
  return TR.on?'Drive up to the gate':'Load what you need, get in and start the engine'}
-const waiting=()=>P.filter(p=>p.on&&p.mode!=='dead'&&p.z>YZ-1.5&&!(p.mode==='seat'||p.mode==='move'));
+const waiting=()=>P.filter(p=>p.on&&p.mode!=='dead'&&p.z>YZ-1.5&&!(p.mode==='seat'||p.mode==='move')||p.on&&p.car&&p.car.p.z>YZ-1.5);const inTruck=()=>P.some(p=>p.on&&!p.car&&(p.mode==='seat'||p.mode==='move'));
 /** things to do with a part in the hands, or with nothing in them, at the truck */
 export function yardHere(p){if(abs(TR.spd)>.6)return null;const c=p.carry;if(!c&&hypot(p.x-YARD.wear.x,p.z-YARD.wear.z)<1.7)return{k:'we',t:'{use}: change clothes',do(){open(p,'wear')}};TR.toLocal(v.set(p.x,TR.p.y,p.z),v);const x=v.x,z=v.z,nose=z<-1.9&&z>-5.2&&abs(x)<2.2;
  if(c?.k==='battery')return TR.noB&&nose?{k:'fb',t:'Hold {use}: fit the battery',h:2.4,snd:1,do(){used(p,c);TR.noB=false;TR.batt=100;S.ui(2);S.metal(p.x,p.z,.5);say_(p,'The battery is in')}}:null;
@@ -49,9 +50,9 @@ const say_=(p,t)=>{note(p,t);save()};
 export function stepYard(d){const y=G.yard,g=YARD.gate;if(!y){if(g.k>0&&g.g)gateAt(max(0,g.k-d/3.4));return false}y.t+=d;
  for(const p of P)if(p.on){p.hp=max(p.hp,min(100,p.hp+8*d));p.rads=0;p.calm=max(p.calm,20)}
  if(TR.stand&&WHEEL.every(k=>TR.parts[k]>0)){TR.stand=false;S.thud(TR.p.x,TR.p.z,1.6);S.metal(TR.p.x,TR.p.z,1);G.shake=max(G.shake,.18);if(missing().length===0)G.say('She is whole again',3)}
- const dz=TR.p.z-YZ,open=!TR.stand&&(y.open||TR.on&&dz<34);
+ const c=inTruck()?null:lead(),dz=(c?c.p.z:TR.p.z)-YZ,open=y.open||(c?c.on&&dz<27:!TR.stand&&TR.on&&dz<34);
  if(open&&!y.open){y.open=1;g.lamp.c.set('#5aff8a');g.bulb.material.color.set('#4aff7a');S.metal(0,YZ,1.2);S.noise(1.2,260,.4,0,'lowpass',90);const bare=P.filter(p=>p.on&&!p.guns.some(q=>q.id!=='wrench'));if(bare.length&&y.new)G.say(y.n>1?and(bare.map((p,i)=>(i?'player ':'Player ')+(p.i+1)))+(bare.length>1?' have':' has')+' no gun yet':'You have no gun yet. The gun house is on the left',5)}
  if(open&&g.k<1){gateAt(min(1,g.k+d/3.6));if((y.w-=d)<0){y.w=.3;S.metal(4*g.k,YZ,.25);S.ratchet?.()}}
- if(dz<-10.5&&!waiting().length)leave();return true}
+ if(dz<-10.5&&!waiting().length){if(c)setRide(c);leave()}return true}
 /** out on the road: now it counts */
 function leave(){G.yard=null;G.t=0;G.cue.start=0;G.calm0=8;for(const p of P)if(p.on){p.safe=2;p.calm=14}S.metal(0,YZ,1.4);S.sting?.();save();G.onTrip?.()}
