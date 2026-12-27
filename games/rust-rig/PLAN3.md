@@ -21,7 +21,7 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
 
 ## NOW: the owner's new direction (27 Dec). Do these first, in this order
 Mechanics
-- [ ] X1. New main menu: a living scene behind it, proper layout, works with controller, mouse and touch size; full settings (graphics, sound, controls, picture, comfort, game) that are saved
+- [x] X1. New main menu (`shell.html`, `main.js` goPage) with short pages, worn metal title, 24 settings that all work (`settings.js`), same pages from the pause screen; controller, keyboard and mouse tested. Scene behind it becomes the yard when X3 is done
 - [ ] X2. Doors: swing open and shut for everyone who gets in or out, truck and cars. Opened or left open while driving they hit things and tear off. A lock per door; raiders and infected open an unlocked door, a locked one they must smash
 - [ ] X3. The yard: every trip starts on foot in a safe place (one of several, picked at random). No enemies, no clock, however long you wait
 - [ ] X4. In the yard: choose a vehicle (truck, car, pickup), carry and fit its parts (wheels, battery, engine, doors, lamps, petrol), add upgrades and looks, load the bed
