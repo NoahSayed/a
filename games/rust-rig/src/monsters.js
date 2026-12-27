@@ -1,6 +1,6 @@
 // The infected. They share one step function; each kind has its own rules inside it.
 import {V,G,T,sin,cos,atan2,hypot,min,max,abs,PI,floor,clamp,lerp,smooth,ease,wrap,rnd,pick} from './core.js';
-import {ground,collide,los,route,inside,near,SPAWN,HOT,LAMPS,roadX,placeAt} from './world.js';
+import {ground,collide,los,route,inside,near,SPAWN,HOT,LAMPS,roadX,placeAt,WRK} from './world.js';
 import {burst,puff,U} from './look.js';import {makeBody} from './body.js';import {makeBeast,kit,dress,CHUNKS,chunkPool} from './mutants.js';import {ENG,TR,SEATS} from './truck.js';import {S} from './sound.js';import {rumble} from './input.js';
 import {P,live,startGrab,hurt,knock,seatP,tally} from './players.js';import {smash} from './breaks.js';import {RA,hurtRaider} from './raiders.js';import * as Cars from './cars.js';import {truckHit} from './chase.js';
 export const M=G.M;const v1=new V.Vector3(),v2=new V.Vector3(),hA=new V.Vector3(),hB=new V.Vector3();
@@ -11,7 +11,7 @@ const pool={};
 export const poolInit=()=>{for(const t in TY)pool[t]=Array.from({length:TY[t].n},()=>{const beast=t==='stray'||t==='digger',b=beast?makeBeast(t):makeBody(t,{});kit(b,t);b.mesh.frustumCulled=true;b.mesh.boundingSphere=new V.Sphere(new V.Vector3(0,beast?0:.2,0),b.height*.95+.5);b.far(true);b.far(false);b.show(false);return b});chunkPool()};
 export function spawn(t,x,z,yaw=0,s='idle',o={}){const m={t,x,z,yaw,s,sw:0,sign:t==='hauler'?420:0,ang:rnd()*6.28,air:0,hp:TY[t].hp,vx:0,vz:0,ph:rnd()*6,spd:0,lit:0,goal:null,gt:0,at:0,jaw:0,wait:0,stuck:0,side:1,voice:rnd()*3,bang:0,seen:0,age:0,b:null,tgt:null,reach:0,...o};M.push(m);return m}
 const used=()=>{let n=0;for(const m of M)if(m.b)n++;for(const o of RA)if(o.b)n++;return n},eyeD=m=>{let e=1e9;for(const p of G.P)if(p.on)e=min(e,hypot(p.x-m.x,p.z-m.z));return e};
-const bind=m=>{if(used()>=CAP){let w=null,wd=eyeD(m)+4;for(const o of M)if(o.b&&(o.s==='idle'||o.s==='dead')){const e=eyeD(o)+(o.s==='dead'?25:0);if(e>wd){wd=e;w=o}}if(!w)return false;drop(w);if(w.s==='dead')w.s='off'}const a=pool[m.t],b=a.find(q=>!q.by);if(!b)return false;b.by=m;m.b=b;b.show(true);b.anim({x:m.x,y:ground(m.x,m.z),z:m.z,yaw:m.yaw,crawl:m.t==='crawler'});b.isFar=undefined;if(m.t==='digger'&&!m.dg)m.dg={under:1,up:0,st:'under',t:0};return true},drop=m=>{if(m.b){m.b.show(false);m.b.pin(11,null);m.b.by=null;if(m.b.kit?.earth)m.b.kit.earth.visible=false;m.b=null}};
+const bind=m=>{if(used()>=CAP){let w=null,wd=eyeD(m)+4;for(const o of M)if(o.b&&(o.s==='idle'||o.s==='dead'||o.play&&o.s==='rag')){const e=eyeD(o)+(o.s==='dead'?25:o.play?12:0);if(e>wd){wd=e;w=o}}if(!w)return false;drop(w);if(w.play&&w.s==='rag')w.s='idle';if(w.s==='dead')w.s='off'}const a=pool[m.t],b=a.find(q=>!q.by);if(!b)return false;b.by=m;m.b=b;b.show(true);b.anim({x:m.x,y:ground(m.x,m.z),z:m.z,yaw:m.yaw,crawl:m.t==='crawler'});b.isFar=undefined;if(m.t==='digger'&&!m.dg)m.dg={under:1,up:0,st:'under',t:0};return true},drop=m=>{if(m.b){m.b.show(false);m.b.pin(11,null);m.b.by=null;if(m.b.kit?.earth)m.b.kit.earth.visible=false;m.b=null}};
 export function clearM(){for(const m of M)drop(m);M.length=0;for(const c of CHUNKS){c.on=0;c.g.visible=false}calmNow(34)}
 export const stageM=(a,b)=>{for(const s of[...SPAWN,...extra()])if(-s.z>=a&&-s.z<b)spawn(s.t,s.x,s.z,s.yaw,s.t==='watcher'?'stalk':'idle',s.o)};
 /** a sound at x,z heard r metres away. Bangs (r 40 and up) scare strays, wake callers; diggers go for any of them */
@@ -28,6 +28,7 @@ export function hurtM(m,n,ix,iz,heavy,up=1.6){if(m.s==='off'||!m.b||m.dg?.under>
  if(m.t==='roofer'&&m.air>.2&&m.s!=='dead'){n*=2.2;m.air=0;m.lp=null;m.hp-=n;blood(m,6);if(m.hp>0){S.rasp(m.x,m.z,1.5);knockM(m,ix*1.1,1,iz*1.1,2.6);return}m.hp+=n}
  if(m.t==='roofer'&&m.s==='ride'&&m.hp>n){m.hp-=n;blood(m,4);knockM(m,ix,2.4,iz,2);return}
  if(m.t==='caller'&&m.s!=='dead'){if(m.sw>.05||heavy)n*=1.9;if(m.sw>0){m.sw=0;m.cd=9;m.st='run';m.rt2=5;S.gurgle(m.x,m.z)}}
+ if(m.play===2){m.play=0;m.s='dead';m.age=0;m.b.ragStart(ix*.5,1.2,iz*.5);blood(m,2);S.thud(m.x,m.z,.6);return}if(m.play){m.play=0;m.rt=.1;n*=2.5;S.scream(m.x,m.z,.7)}
  m.hp-=n;blood(m,heavy?7:2);S.thud(m.x,m.z,.6);const held=m.s==='grab'||m.s==='drag';if(m.s==='idle'||m.s==='hold'||m.s==='stalk'&&m.t!=='watcher')m.s='hunt';m.gt=9;const big=HULK(m),f=hypot(ix,iz);
  if(m.hp<=0&&m.s!=='dead'){m.s='dead';m.age=0;m.tgt=null;G.kills++;tally('k');if(m.t==='lantern'){popLantern(m);ix*=.4;iz*=.4}m.sw=0;if(m.dg)m.dg.under=0;m.b.ragStart(m.vx+ix*(big?.35:.8),big?.4:up,m.vz+iz*(big?.35:.8),{i:rnd()<.5?1:rnd()<.5?3:6,x:ix*.9,y:1.5,z:iz*.9});cry(m,.7);return}
  if(m.s==='dead'){m.b.ragStart(ix*.5,1.2,iz*.5);return}
@@ -54,13 +55,21 @@ function reachUp(m,p,e,d){const h=high(p);if(h<=1||e>2.6||!(m.cl>0)&&e>1.45&&!(m
  else if(m.at<=0&&h<2.6&&m.t!=='crawler'&&M.filter(o=>o.cl>0).length<2&&(m.t==='runner'||rnd()<.35)){m.cl=.01;S.growl(m.x,m.z,.7);S.metal(m.x,m.z,.5)}
  else if(m.at<=0){m.at=1.3+rnd()*.6;m.jaw=1;S.metal(m.x,m.z,.35);if(h<1.7&&e<1.7){hurt(p,6,2);p.body.flinch(p.x-m.x,p.z-m.z,.6)}}
  pose(m,d);return true}
+const layDown=m=>{m.s='rag';m.rt=1e9;m.age=0;m.b.ragStart(rnd()-.5,.2,rnd()-.5,{i:1,x:(rnd()-.5)*3,y:0,z:(rnd()-.5)*3})};
 function stepM1(m,d,Y){if(m.yc&&!(m.cl>0))m.yc=max(0,m.yc-d*5);
  if(!m.b){let e=1e9;for(const p of live())e=min(e,hypot(p.x-m.x,p.z-m.z));if(e<(M.length>40?60:72)&&m.s!=='away')bind(m);if(m.s==='away'&&(m.away-=d)<0)m.s='stalk';return}
  m.wait-=d;m.at-=d;m.age+=d;m.voice-=d;const spd0=m.spd;m.spd=0;let nearP=null,nd=1e9;for(const p of live()){if(p.mode==='down')continue;const e=hypot(p.x-m.x,p.z-m.z);if(e<nd){nd=e;nearP=p}}
- if(nd>95&&m.s!=='grab'&&m.s!=='drag'){drop(m);if(m.s==='dead'||m.s==='hunt'||m.s==='rag'||m.s==='hold'||m.s==='flee'||m.s==='ride'){m.s='off'}return}
+ if(nd>95&&m.s!=='grab'&&m.s!=='drag'){drop(m);if(m.play&&m.s==='rag')m.s='idle';else if(m.s==='dead'||m.s==='hunt'||m.s==='dash'||m.s==='rag'||m.s==='hold'||m.s==='flee'||m.s==='ride'){m.s='off'}return}
  // the truck hits whatever is in its way
  if(m.s!=='dead'&&m.s!=='rag'&&m.s!=='grab'&&m.s!=='drag'&&m.s!=='away'&&m.s!=='ride'&&!(m.air>.3)&&!(m.dg?.under>.5)){let v=TR.pushOut(m,Y.r),byCar=false;if(!v){v=Cars.pushOutCars?.(m,Y.r);if(v&&!('x'in v))v=null;byCar=!!v}if(v){const s=hypot(v.x,v.z),into=byCar||((m.x-TR.p.x)*v.x+(m.z-TR.p.z)*v.z)>0;if(s>3.6&&into){const big=HULK(m);if(!byCar&&big){if((m.rh||0)>G.t)return;m.rh=G.t+.7;m.hp-=truckHit(m,v,true);blood(m,8);m.b.flinch(v.x,v.z,1.4);m.wait=max(m.wait,1.1);m.s=m.s==='idle'?'hunt':m.s;m.gt=20;if(m.hp<=0){m.hp=1;hurtM(m,5,v.x*.5,v.z*.5,true,1.2)}return}if(!byCar){m.hp-=truckHit(m,v)*(m.ch?1.4:1);blood(m,12);if(m.hp<=0){m.hp=1;hurtM(m,5,v.x*1.35,v.z*1.35,true,2.6+s*.12)}else knockM(m,v.x*1.15,2.8,v.z*1.15,2.2)}else{S.thud(m.x,m.z,1.6);G.shake=max(G.shake,.45);for(const p of live())if(p.seat>=0)rumble(p,200,.9);m.hp-=s*(big?22:17);blood(m,10);if(m.hp<=0){m.hp=1;hurtM(m,5,v.x*1.35,v.z*1.35,true,3.4)}else knockM(m,v.x*1.15,2.8,v.z*1.15,2.2)}return}}}
  if(m.s==='dead'){m.b.ragStep(d,TR.pushPoint);m.x=m.b.p[0].x;m.z=m.b.p[0].z;m.lift=0;if(m.t==='lantern')m.glow=max(0,1-m.age*1.1);if(m.age>45&&nd>16){drop(m);m.s='off'}return}
+ if(m.play&&m.s==='idle')layDown(m);
+ // playing dead: it lies there like the others until somebody is close enough, or looks away
+ if(m.play&&m.s==='rag'){m.b.ragStep(d,TR.pushPoint);m.x=m.b.p[0].x;m.z=m.b.p[0].z;if(m.play===2||m.age<3)return;const p=nearP;if(!p||p.mode!=='foot'||p.safe>0)return;const away=abs(wrap(atan2(-(m.x-p.x),-(m.z-p.z))-p.wyaw))>1.3;
+  if(nd<4.5&&!m.tw&&!away&&rnd()<d*.5){m.tw=1;m.b.ragStart(0,0,0,{i:rnd()<.5?6:9,x:rnd()-.5,y:1.7,z:rnd()-.5});S.gurgle(m.x,m.z)} // a hand moves: the only warning
+  if(nd<(away?3.6:1.7)){m.play=0;m.rt=0;S.sting();S.scream(m.x,m.z,.9);for(const q of live())if(q.mode==='foot'&&hypot(q.x-m.x,q.z-m.z)<6){q.sc=max(q.sc,.6);rumble(q,260,1)}}return}
+ // runs across the edge of the light and is gone
+ if(m.s==='dash'){if((m.dt-=d)<0||moveTo(m,m.goal,TY.runner.v*1.35,d)<1.2){if(nd<11){m.s='hunt';m.gt=6}else{drop(m);m.s='off'}return}m.jaw=.2;pose(m,d);return}
  if(m.s==='rag'){m.b.ragStep(d,TR.pushPoint);m.x=m.b.p[0].x;m.z=m.b.p[0].z;if((m.rt-=d)<=0){m.s='hunt';m.gt=8;m.wait=.7;m.b.riseStart();collide(m,Y.r)}return}
  if(m.s==='away'){if((m.away-=d)<0){const p=nearP;if(!p){return}for(let k=0;k<20;k++){const a=rnd()*6.28,r=22+rnd()*10,x=p.x+cos(a)*r,z=p.z+sin(a)*r;if(inside(x,z)||-z<345||-z>668)continue;m.x=x;m.z=z;if(watched(m))continue;m.s='stalk';m.b.show(true);m.jaw=0;break}if(m.s==='away')m.away=4}return}
  if(m.s==='grab'){poseGrab(m,d);return}
@@ -182,6 +191,8 @@ function popLantern(m){const y=m.b.p[1].y;S.burstwet(m.x,m.z);if(!G.calm)G.shake
 // ---------------------------------------------------------------- where they live
 // strays and diggers in the sand, roofers and callers among houses, the lit ones where the ground is hot, one hauler per big place
 let EX=null;function extra(){if(EX)return EX;EX=[];const put=(t,s,x,n=1,o)=>{for(let i=0;i<n;i++){let X=roadX(s)+x+(i%2?1.6:-1.6)*(i>0),Z=-s-1.7*floor(i/2+.5);for(let k=0;k<12&&inside(X,Z);k++)X+=Math.sign(x)*2;EX.push({t,x:X,z:Z,yaw:rnd()*6,o})}};
+  // bodies by the wrecks. Most are dead. Some are only waiting
+ WRK.forEach((w,i)=>{if(i%3||w.s<-330||w.s>1500)return;const e=i%2?1:-1,c=cos(w.yaw),n=sin(w.yaw),lx=e*(w.w+.75),lz=((i*7)%5-2)*.35,x=w.x+c*lx+n*lz,z=-w.s-n*lx+c*lz;if(!inside(x,z))EX.push({t:'runner',x,z,yaw:i,o:{play:(i/3|0)%5<2?1:2}})});
  put('stray',-215,16,3);put('stray',62,-15,4);put('stray',330,13,3);put('stray',566,-12,3);put('digger',-70,17);put('digger',38,14);put('digger',186,-16);
  for(const h of HOT)if(-h.z>180)EX.push({t:'lantern',x:h.x+2,z:h.z+1.5,yaw:rnd()*6});put('lantern',1345,-11);
  put('caller',262,-10);put('caller',1180,11);put('caller',1395,-10);put('roofer',428,11);put('roofer',622,-12);put('roofer',1100,-10);put('roofer',1272,10);put('roofer',1425,11);put('hauler',1312,8);put('hauler',1478,-7);return EX}
@@ -192,7 +203,7 @@ function bring(t,n,p,goal,r0=27){let a0=rnd()*6.28,made=0;const L=live();for(let
 export const HU=G.hunt={ph:'calm',t:40,n:0,kind:''};
 function calmNow(t){HU.ph='calm';HU.t=t;HU.lampOff?.();HU.lampOff=null;S.hq=0;if(HU.fl){TR.flick=false;HU.fl=false}}
 function stepHunt(d){ // raiders take bodies without asking, so the farthest of ours give theirs back
- for(let k=used()-CAP;k>0;k--){let w=null,wd=14;for(const o of M)if(o.b&&!['grab','drag','ride','stand'].includes(o.s)&&!o.lp){const e=eyeD(o)+(o.s==='dead'?25:o.s==='idle'?8:0);if(e>wd){wd=e;w=o}}if(!w)break;drop(w);if(w.s==='dead')w.s='off'}
+ for(let k=used()-CAP;k>0;k--){let w=null,wd=14;for(const o of M)if(o.b&&!['grab','drag','ride','stand'].includes(o.s)&&!o.lp){const e=eyeD(o)+(o.s==='dead'?25:o.s==='idle'?8:0);if(e>wd){wd=e;w=o}}if(!w)break;drop(w);if(w.play&&w.s==='rag')w.s='idle';if(w.s==='dead')w.s='off'}
  const L=live(),n=L.length;if(!n||G.over)return;HU.t-=d;const s=-TR.p.z;S.hq=lerp(S.hq,HU.ph==='quiet'?.92:HU.ph==='sign'?.35:0,ease(HU.ph==='quiet'?2.5:1,d));
  if(HU.ph==='calm'){if(HU.t<=0){const busy=M.filter(m=>m.b&&m.s==='hunt'&&m.t!=='digger').length;if(busy>1||G.gcd>0||L.some(p=>p.gr||p.mode==='down')||RA.some(r=>r.b&&(r.s==='hunt'||r.s==='cover'||r.s==='drive'))){HU.t=9;return}
    HU.ph='sign';HU.t=HU.len=6.5;HU.kind=pick(KINDS(s));HU.p=pick(L);S.omen(1);const near_=LAMPS.filter(l=>l.on!==false&&L.some(p=>hypot(p.x-l.x,p.z-l.z)<26)),old=near_.map(l=>l.flick);for(const l of near_)l.flick=.12;HU.lampOff=()=>near_.forEach((l,i)=>l.flick=old[i])

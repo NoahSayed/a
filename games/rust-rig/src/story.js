@@ -3,7 +3,7 @@ import {resetChase} from './chase.js';
 import {V,G,T,sin,cos,atan2,hypot,min,max,abs,PI,floor,clamp,lerp,smooth,wrap,rnd,pick} from './core.js';
 import {ground,los,inside,roadX,roadYaw,roadY,LOG_S,GATE_S,END,CHECK,STN,CAB,CHK,gate,genLamp,LAMPS,log,restore,stationSign} from './world.js';
 import {strike,burst,puff,tracer,muzzle} from './look.js';import {TR,W,resetTruck,SEATS,clearRigs,parkRig} from './truck.js';import {S} from './sound.js';import {rumble} from './input.js';
-import * as World from './world.js';import {bag,save as saveKit,resetUse,note} from './gear.js';import {CARS,resetCars} from './cars.js';import {RA,clearRaiders,stageRaiders,raidCars,hurtRaider} from './raiders.js';
+import * as World from './world.js';import {INTER} from './places.js';import {bag,save as saveKit,resetUse,note} from './gear.js';import {CARS,resetCars} from './cars.js';import {RA,clearRaiders,stageRaiders,raidCars,hurtRaider} from './raiders.js';
 import {litres} from './cargo.js';import {P,ID4,live,items,resetPlayer,seatFree,startGrab,hurt} from './players.js';import {regrow} from './breaks.js';import {M,spawn,stageM,clearM,noise,watched} from './monsters.js';
 const v=new V.Vector3();export const NAMES=['Desert','Forest','Snow','City'],LAST=CHECK.length-1;
 // a level place beside the road with nothing standing in it, long enough for a truck
@@ -40,8 +40,13 @@ G.onDown=p=>{say(live().filter(q=>q.mode!=='down').length?'Player '+(p.i+1)+' is
 function check(){const on=P.filter(p=>p.on);if(on.length===1&&on[0].mode==='down'&&!G.second){G.second=true;on[0].selfUp=3.6;for(const m of M)if(m.s==='hunt')m.wait=5;return}if(!G.over&&!P.some(p=>p.on&&p.mode!=='down'&&p.mode!=='dead')){G.over=1;G.overT=2.6;S.sting()}}
 // ---- scares nobody can shoot ----
 // not bitten: only real things. Bitten: anything goes, and more often as it spreads
-function scare(p){const a=[],foot=p.mode==='foot',out=foot&&!inside(p.x,p.z);if(out&&M.some(q=>realNear(p,q)))a.push('behind');if(p.bite){if(out)a.push('behind','rustle');if(p.mode==='seat'&&p.seat<2)a.push('knock','face','face','meter');a.push('whisper','phantom','phantom','friend')}if(!a.length){p.calm=6;return}const k=pick(a);
- if(k==='whisper'){S.whisper(rnd()<.5?-.9:.9)}else if(k==='rustle'){const r=rnd()*6.28;S.step(p.x+cos(r)*7,p.z+sin(r)*7,'dirt',2.4);setTimeout(()=>S.step(p.x+cos(r)*5,p.z+sin(r)*5,'dirt',2.4),380)}
+function scare(p){const a=[],foot=p.mode==='foot',out=foot&&!inside(p.x,p.z);if(out&&M.some(q=>realNear(p,q)))a.push('behind');if(p.bite){if(out)a.push('behind','rustle');if(p.mode==='seat'&&p.seat<2)a.push('knock','face','face','meter');a.push('whisper','phantom','phantom','friend')}if(out&&!M.some(q=>realNear(p,q))&&abs(TR.spd)<1)a.push('dash');const B=foot&&inside(p.x,p.z);if(B&&INTER.some(o=>o.k==='door'&&o.isOpen&&hypot(o.x-p.x,o.z-p.z)>2.2&&hypot(o.x-p.x,o.z-p.z)<9))a.push('slam','slam');if(!a.length){p.calm=6;return}const k=pick(a);
+ // a door slams somewhere in the house and the lamps stutter
+ if(k==='slam'){for(const o of INTER){const e=hypot(o.x-p.x,o.z-p.z);if(o.k!=='door'||!o.isOpen||e<2.2||e>9||P.some(q=>q.on&&hypot(q.x-o.x,q.z-o.z)<1.3))continue;o.isOpen=false;o.slam=1;if(o.c)o.c.off=false;S.thud(o.x,o.z,1.7);S.metal(o.x,o.z,.5);S.noise(.3,300,.8,0,'lowpass',80);break}const near=LAMPS.filter(l=>l.on!==false&&hypot(l.x-p.x,l.z-p.z)<11),old=near.map(l=>l.flick);for(const l of near)l.flick=.12;setTimeout(()=>near.forEach((l,i)=>l.flick=old[i]),2600);p.lampF=1.1;p.sc=max(p.sc,.5);rumble(p,180,.8)}
+ // one of them crosses in front of the light, close enough to see, far enough to doubt it
+ else if(k==='dash'){for(let i=0;i<8;i++){const e=12+rnd()*5,w=rnd()<.5?-1:1,X=(r,q)=>[p.x-sin(p.wyaw)*r+cos(p.wyaw)*q,p.z-cos(p.wyaw)*r-sin(p.wyaw)*q],[x,z]=X(e,w*(8+rnd()*2)),[gx,gz]=X(e+rnd()*4-1,-w*13);if(inside(x,z)||inside(gx,gz)||!los(x,z,gx,gz)||!los(p.x,p.z,...X(e,0))||live().some(q=>q!==p&&hypot(q.x-x,q.z-z)<9))continue;const m=spawn('runner',x,z,0,'dash',{goal:{x:gx,z:gz},dt:3.4});S.step(x,z,'dirt',2.2);S.gurgle(x,z);p.calm=(30+rnd()*30);return void m}p.calm=8;return}
+
+ else if(k==='whisper'){S.whisper(rnd()<.5?-.9:.9)}else if(k==='rustle'){const r=rnd()*6.28;S.step(p.x+cos(r)*7,p.z+sin(r)*7,'dirt',2.4);setTimeout(()=>S.step(p.x+cos(r)*5,p.z+sin(r)*5,'dirt',2.4),380)}
  else if(k==='knock'){[0,300,600].forEach(q=>setTimeout(()=>{S.metal(TR.p.x+1,TR.p.z,.9);rumble(p,80,.5)},q))}else if(k==='meter')p.fake=2.2;
  else if(k==='phantom'){const r=p.wyaw+(rnd()-.5)*.8,e=9+rnd()*6,x=p.head.x-sin(r)*e,z=p.head.z-cos(r)*e;if(los(p.x,p.z,x,z)){p.gx=x;p.gz=z;p.pg=3.2;p.face1=false;p.pr0=rnd()<.6;if(p.pr0)S.scream(x,z,1.1)}}
  else if(k==='friend')p.wr=5;else if(k==='face')p.wf=1.6;else if(k==='behind'){p.beh=7;if(p.bite)S.whisper(0);S.step(p.x+sin(p.yaw)*2,p.z+cos(p.yaw)*2,'dirt',2.6)}

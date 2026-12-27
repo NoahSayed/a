@@ -113,7 +113,7 @@ export function useHere(p,can){let b=null,bd=1.9;for(const o of INTER){if(o.off|
  return null}
 const v=new V.Vector3();
 function fuelFrom(p,o,t,no){if(o.fuel<=0)return{k:'em',t:no,soft:1};const hose=o.k==='pump'&&TR.near(o.x,o.z,5.5)&&TR.fuel<(TR.tank||100)-1;const can=p.carry?.k==='can'?p.carry:null;if(!hose&&!can)return{k:'fl',t:Math.ceil(o.fuel)+' L of petrol. Bring a can'+(o.k==='pump'?', or park the truck here':' to siphon it'),soft:1};if(!hose&&can.L>=CAN)return{k:'fl',t:'This can is full',soft:1};return{k:'fu2',t:'Hold {use}: '+(hose?'pump petrol into the truck. ':t+'. ')+Math.ceil(o.fuel)+' L left',h:99,snd:2,tick(d){const n=min(o.fuel,(hose?9:5)*d);if(hose){TR.fuel=min(TR.tank||100,TR.fuel+n);o.fuel-=n}else{const m=min(n,CAN-can.L);can.L+=m;o.fuel-=m}G.cans=max(G.cans,1);p.show=hose?TR.fuel/(TR.tank||100):can.L/CAN;if((o.nz=(o.nz||0)-d)<0){o.nz=1;noise(p.x,p.z,18)}}}}
-export function stepUse(d){for(const o of INTER){const t=o.isOpen?1:0;if(o.tv===undefined)o.tv=0;if(abs(o.tv-t)>.002){o.tv+=(t-o.tv)*(1-Math.exp(-7*d));o.open?.(o.tv)}}for(const p of P)if(p.ntT>0)p.ntT-=d}
+export function stepUse(d){for(const o of INTER){const t=o.isOpen?1:0;if(o.tv===undefined)o.tv=0;if(abs(o.tv-t)>.002){o.tv+=(t-o.tv)*(1-Math.exp(-(o.slam?30:7)*d));o.open?.(o.tv)}else if(o.slam)o.slam=0}for(const p of P)if(p.ntT>0)p.ntT-=d}
 export function resetUse(s0){for(const o of INTER){o.f0??=o.fuel;if(-o.z>s0-40){o.used=o.isOpen=false;o.fuel=o.f0;if(o.c)o.c.off=false}}clearThrown()}
 // ---- keeping things ----
 const KEY='rust-rig-kit';let kept=null;try{kept=JSON.parse(localStorage.getItem(KEY)||'null')}catch{}
