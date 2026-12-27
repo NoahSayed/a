@@ -20,7 +20,13 @@ let cut=0,fire=0,snd=0;
 export const FLAME={get on(){return fire>0}};
 /** the horn is held in one of the front seats */
 export const blow=G.blow=p=>{if(!(TR.up.pipes>0)||TR.fuel<1)return false;fire=.12;p.sc=max(p.sc||0,.12);return true}
-export function stepSides(d){cut-=d;if(TR.ghost)return;
+// the wild cars carry long spikes on their hubs. Wheel to wheel they eat tyres: yours, and in a car of your own theirs
+const KEY=['fl','fr','rl','rr'];let sp=0,told=0;
+const sparks=(a,b,y)=>{burst(4,(a.x+b.x)/2,y,(a.z+b.z)/2,3.2,{glow:5,r:1,gn:.6,b:.2,s:.028,g:0,l:.45,gr:6});S.crash?.(a.x,a.z,.16)};
+function spikes(d){if((sp-=d)>0)return;sp=.15;for(const c of CARS){const his=c.who[0]?.t==='raider',mine=!!c.who[0]&&!his;if(c.dead||!(his||mine)||abs(c.spd)<4)continue;
+  if(his&&!TR.ghost&&hypot(c.p.x-TR.p.x,c.p.z-TR.p.z)<7.5)for(const w of c.wh){if(w.off)continue;c.toWorld(w1.set(w.x+Math.sign(w.x)*.4,.42,w.z),w1);for(let i=0;i<4;i++){const k=KEY[i];if(!(TR.parts[k]>0))continue;TR.toWorld(v.set((i%2?1:-1)*1.12,.56,i<2?-2.3:3.3),v);if(hypot(v.x-w1.x,v.z-w1.z)>.62)continue;TR.hurt(k,2.4,v);sparks(v,w1,w1.y);if(G.t-told>25){told=G.t;G.say?.('Their hub spikes are eating your tyre. Shake them off or ram them',3)}}}
+  for(const o of CARS)if(o!==c&&!o.dead&&(o.who[0]?.t==='raider')!==his&&o.who[0]&&hypot(o.p.x-c.p.x,o.p.z-c.p.z)<6)for(const w of c.wh){if(w.off)continue;c.toWorld(w1.set(w.x+Math.sign(w.x)*.4,.42,w.z),w1);for(const q of o.wh){if(q.off||q.hp<=0)continue;o.toWorld(v.set(q.x,.4,q.z),v);if(hypot(v.x-w1.x,v.z-w1.z)<.55){o.tyreHurt(q,4);sparks(v,w1,w1.y)}}}}}
+export function stepSides(d){cut-=d;spikes(d);if(TR.ghost)return;
  if(TR.up.hub>0&&abs(TR.spd)>3){for(let i=0;i<4;i++){const q=TR.wheels[i],sx=i%2?1:-1;if(!q.g.visible)continue;TR.toWorld(v.set(sx*1.5,.56,i<2?-2.3:3.3),v);
    for(const c of CARS){if(c.dead||hypot(c.p.x-v.x,c.p.z-v.z)>3.4||abs(c.p.y-v.y)>1.6)continue;for(const w of c.wh){if(w.off||w.hp<=0)continue;c.toWorld(w1.set(w.x,.3,w.z),w1);if(hypot(w1.x-v.x,w1.z-v.z)>.85)continue;const b=w.hp;c.tyreHurt(w,95*d);if(rnd()<.6)burst(3,(v.x+w1.x)/2,v.y,(v.z+w1.z)/2,3.4,{glow:5,r:1,gn:.6,b:.2,s:.03,g:0,l:.5,gr:6});if((w.sn=(w.sn||0)-d)<0){w.sn=.16;S.crash?.(v.x,v.z,.2);G.shake=max(G.shake,.1)}if(b>=30&&w.hp<30)G.say?.('The hub blades cut a tyre open',2.5)}}
    if(cut<0){for(const m of[...M,...RA]){if(!m.b||m.s==='dead'||m.s==='off'||m.s==='grab'||hypot(m.x-v.x,m.z-v.z)>.75)continue;cut=.35;n0.set(sx,0,0).applyQuaternion(TR.q);hit1(m,75,n0.x*5+TR.v.x*.3,n0.z*5+TR.v.z*.3,true);S.thud(m.x,m.z,1);rumble(P[0],120,.4)}

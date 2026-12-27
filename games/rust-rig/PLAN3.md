@@ -51,7 +51,8 @@ Mechanics
   - [x] e1. Five front parts for the truck (`FRONT` in `truck.js`, `ram1`..`ram5` in `truckbody.js`): ram bar, spear rack, road plough, saw blades, cage. Each one hits, protects and weighs differently (`hit.cjs` numbers in the commit). Garage page 'Front of the truck', one free in the yard
   - [x] e2. Three guns for the back of the truck and for any car: twin machine gun, scrap cannon (scrap, throws people and cars back), bomb launcher (pipe bombs that go off on what they hit). Garage page 'Gun in the back', `setMount`, `fitGun(c,id)`. The gun is seen on its post when nobody stands there
   - [x] e3. Side parts (`sides.js`): hub blades (cut tyres of cars alongside, hurt whoever stands too close), flame pipes (hold the horn, 0.9 L a second)
-  - [ ] e4. Raiders that carry the new guns and blades; side parts for cars
+  - [x] e4a. Hub spikes of the wild cars are real: wheel to wheel they eat your tyres, and in your own car yours eat theirs (`spikes()` in sides.js, test `sk.cjs`)
+  - [ ] e4b. NEXT: a raider on a scrap cannon or bomb launcher (gang boss car, `fitGun`, own entry in the gun table of raiders.js, posed at the post), flame pipes for your own car
 - [ ] X8. Physics pass: people, loose things, doors, cars and truck all push each other in a believable way
   - [x] a. Dead cars give way (`wrecks.js`): rammed, blown up or shot they slide, turn, scrape, hit each other and hurt whoever stands there. Their own points move inside the merged meshes, so no extra drawing. Back in place at every start
   - [x] a2. Push a dead car or an empty one by hand (hold use): along its length one person rolls it, sideways or burnt out it takes two (`G.wreckPush`, `G.carPush`, test `ph.cjs`)
