@@ -24,7 +24,7 @@ export function truckHit(o,v,big=false){const s=hypot(v.x,v.z),y=ground(o.x,o.z)
  for(let i=0;i<4;i++)puff(o.x+(rnd()-.5),y+.2,o.z+(rnd()-.5),{vx:v.x*.2+(rnd()-.5)*2,vz:v.z*.2+(rnd()-.5)*2,vy:.6,s:.4,g:1.4,l:1.3,a:.2,r:.4,gn:.35,b:.28});burst(9,o.x,y+.2,o.z,2.4,{s:.35,g:1.2,l:1.1,a:.3,r:.34,gn:.29,b:.23,up:.8,gr:.6});return s*17}
 
 const clear=(x,z,r)=>{if(inside(x,z))return false;const q={x,z};collide(q,r+.3);return hypot(q.x-x,q.z-z)<.05};
-const NOBIG=[[-420,-330],[120,185],[455,505],[720,800],[880,925],[1600,1700]];
+const NOBIG=[[-420,-330],[-10,134],[120,185],[455,505],[720,800],[880,925],[1600,1700]];
 /** Who comes next, from where. Called every step while the game runs. */
 export function stepChase(d,{M,RA,spawn,spawnRaider,say,TY}){stepJolt(d);if(!CH.on||G.mode!=='play'||G.over)return;const L=live(),n=L.length;if(!n||!TR.on&&!TR.spd)return;
  const s=-TR.p.z,v=TR.spd,mov=abs(v)>2.5,dir=v<-1?-1:1,riding=L.some(p=>p.seat>=0||p.mode==='car');CH.still=mov?0:CH.still+d;

@@ -1,11 +1,11 @@
 // A dog by the road. Give it something to eat and it comes along: it warns you, pulls the infected off you, finds loot and rides in the back.
 import {G,sin,cos,atan2,hypot,min,max,abs,PI,clamp,lerp,ease,wrap,rnd,floor,V} from './core.js';
-import {ground,roadX,collide,inside,INTER} from './world.js';import {makeBeast} from './mutants.js';import {M,moveTo,hurtM} from './monsters.js';import {RA,hurtRaider} from './raiders.js';import {TR} from './truck.js';import {S} from './sound.js';import {bag,note} from './gear.js';
+import {ground,rside,roadX,collide,inside,INTER} from './world.js';import {makeBeast} from './mutants.js';import {M,moveTo,hurtM} from './monsters.js';import {RA,hurtRaider} from './raiders.js';import {TR} from './truck.js';import {S} from './sound.js';import {bag,note} from './gear.js';
 export const DOG={on:false,own:false,s:'wait',t:'stray',x:0,z:0,yaw:0,ph:0,spd:0,stuck:0,side:1};let b=null;const v=new V.Vector3(),w=new V.Vector3(),BED=[.12,1.03,2.25],LOOTY=new Set(['locker','fridge','drawer','crate','medbox','gunsafe','vending','toolbox']);
 export const dogInit=()=>{b=makeBeast('dog');b.far(true);b.far(false);b.show(false)};
 export function resetDog(k){const own=DOG.own&&k>0,s0=[-400,345,668,1040][k];Object.assign(DOG,{on:false,own,s:own?'ride':'wait',bh:0,spd:0,lie:0,wag:0,jaw:0,jt:0,j:null,bt:0,al:0,ft:12,find:null,foe:null,voice:3,seen:0,ld:null,pet:0,look:0,stuck:0});b?.show(false);
  if(own){DOG.on=true;TR.toWorld(v.set(2.4,0,1),v);DOG.x=v.x;DOG.z=v.z;return}
- for(let i=0;i<40;i++){const s=s0+45+rnd()*130,o=(rnd()<.5?-1:1)*(5.6+rnd()*2.4),x=roadX(s)+o,q={x,z:-s};if(inside(x,-s)||abs(ground(x,-s)-ground(roadX(s),-s))>.9)continue;collide(q,.9);if(hypot(q.x-x,q.z+s)>.01)continue;DOG.on=true;DOG.x=x;DOG.z=-s;DOG.yaw=o>0?PI/2:-PI/2;break}}
+ for(let i=0;i<40;i++){const s=s0+45+rnd()*130,o=(rnd()<.5?-1:1)*(5.6+rnd()*2.4),x=rside(s,o),q={x,z:-s};if(inside(x,-s)||abs(ground(x,-s)-ground(roadX(s),-s))>.9)continue;collide(q,.9);if(hypot(q.x-x,q.z+s)>.01)continue;DOG.on=true;DOG.x=x;DOG.z=-s;DOG.yaw=o>0?PI/2:-PI/2;break}}
 const bark=(n=1)=>{DOG.jaw=.9;DOG.bk=n-1;DOG.bw=.24;S.bark(DOG.x,DOG.z)},face=(x,z,d,r=7)=>{DOG.yaw+=wrap(atan2(-(x-DOG.x),-(z-DOG.z))-DOG.yaw)*ease(r,d)};
 const jump=(to,then)=>{DOG.j={t:0,x:DOG.x,y:DOG.y??ground(DOG.x,DOG.z),z:DOG.z,to,then}};
 export function stepDog(P,d){const g=DOG;if(!g.on)return;g.jaw=max(0,g.jaw-d*3.5);g.voice-=d;g.pet=max(0,g.pet-d);g.al-=d;if(g.bk>0&&(g.bw-=d)<0){g.bk--;g.bw=.26;g.jaw=.9;S.bark(g.x,g.z)}

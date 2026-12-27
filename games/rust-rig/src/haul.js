@@ -1,16 +1,16 @@
 // The raiders' fuel tanker. It drives ahead of you with a gunner on the back. Stop it in one piece and it is a petrol station.
 import {V,G,sin,cos,min,max,abs,hypot,PI,rnd,pick,floor} from './core.js';
-import {ground,roadX,roadYaw} from './world.js';import {RA,spawnRaider,dropRaider} from './raiders.js';import {addCar,dropCar} from './cars.js';import {TR} from './truck.js';
+import {ground,laneX,roadX,roadYaw} from './world.js';import {RA,spawnRaider,dropRaider} from './raiders.js';import {addCar,dropCar} from './cars.js';import {TR} from './truck.js';
 import {S} from './sound.js';import {fuelFrom} from './gear.js';import {boom} from './breaks.js';
 export const HAUL={s:'no'};const H=HAUL,WIN=[[160,435],[500,860],[1084,1490]],v=new V.Vector3(),w=new V.Vector3();
 const say=(t,s)=>G.say?.(t,s);
 /** k: the area the trip starts in. One tanker at least, two at most */
 export function resetHaul(k){Object.assign(H,{s:'no',c:null,e:null,t:0,seen:0});const a=WIN.map((q,i)=>i<k-1?null:rnd());const m=max(...a.filter(q=>q!==null));H.at=WIN.map((q,i)=>a[i]===null||a[i]<m&&a[i]<.6?null:q[0]+rnd()*(q[1]-q[0]-190))}
 function crew(c,list){c.who??=[];for(const[seat,o]of list)spawnRaider(c.p.x,c.p.z,{car:c,seat,...o})}
-function start(i){const s=-TR.p.z+74,x=roadX(s)+1.3,yaw=roadYaw(s),n=G.P.filter(p=>p.on).length,c=addCar('tanker',x,-s,yaw,{raider:true});if(!c)return;c.on=true;c.fuel=110+floor(rnd()*60);c.v.set(-sin(yaw),0,-cos(yaw)).multiplyScalar(9);c.hand=false;
+function start(i){const s=-TR.p.z+74,x=laneX(s,1,1.3),yaw=roadYaw(s),n=G.P.filter(p=>p.on).length,c=addCar('tanker',x,-s,yaw,{raider:true});if(!c)return;c.on=true;c.fuel=110+floor(rnd()*60);c.v.set(-sin(yaw),0,-cos(yaw)).multiplyScalar(9);c.hand=false;
  crew(c,[[0,{gun:'pistol'}],[2,{gun:n>1?'shotgun':'pistol',rank:n>1?'heavy':'normal'}],...(n>1?[[3,{gun:'rifle'}]]:[]),...(n>2?[[1,{gun:'smg'}]]:[])]);c.ai={t:0,job:'haul',lim:WIN[i][1],lane:i===2?-.4:1.2,side:1,stuck:0,rev:0,ram:99,by:0,want:0};
  Object.assign(H,{s:'run',c,e:null,t:0,seen:0,still:0,boom:0,fuel0:c.fuel});
- if(n>1&&G.stage>0){const s2=s-15,y=roadYaw(s2),e=addCar('buggy',roadX(s2)-1.2,-s2,y,{raider:true,gang:'scrap'});if(e){e.on=true;e.fuel=20;e.hand=false;e.v.copy(c.v);crew(e,[[0,{gun:'pistol'}],[1,{gun:'smg'}]]);e.ai={t:0,job:'haul',lim:0,lead:c,lane:-1.4,side:-1,stuck:0,rev:0,ram:99,by:0,want:0};H.e=e}}}
+ if(n>1&&G.stage>0){const s2=s-15,y=roadYaw(s2),e=addCar('buggy',laneX(s2,-1,1.2),-s2,y,{raider:true,gang:'scrap'});if(e){e.on=true;e.fuel=20;e.hand=false;e.v.copy(c.v);crew(e,[[0,{gun:'pistol'}],[1,{gun:'smg'}]]);e.ai={t:0,job:'haul',lim:0,lead:c,lane:-1.4,side:-1,stuck:0,rev:0,ram:99,by:0,want:0};H.e=e}}}
 const clearCar=c=>{if(!c)return;for(const r of RA)if(r.car===c||c.who?.includes(r)){dropRaider(r);r.s='off'}dropCar(c)};
 export function stepHaul(P,d){const s=-TR.p.z;H.t+=d;
  if(H.s==='no'){if(!H.at||G.mode!=='play')return;for(let i=0;i<3;i++){const a=H.at[i];if(a===null||s<a)continue;if(s>WIN[i][1]-150){H.at[i]=null;continue}if(TR.spd>5&&!RA.chase&&!RA.deal&&!RA.camps.some(c=>c.st==='fight'||c.st==='warn')&&!P.some(p=>p.on&&(p.mode==='down'||p.mode==='foot'))){H.at[i]=null;start(i);return}}return}

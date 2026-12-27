@@ -88,8 +88,8 @@ float rdX(float s){float x=clamp((s-rR.x)*rR.y,0.,rR.z-1.01);int i=int(x);return
 float band(float a,float b,float e,float s){return smoothstep(a-e,a+e,s)*(1.-smoothstep(b-e,b+e,s));}`)
  .replace('#include <map_fragment>',`float s=-vP.z,dist=length(vViewPosition);vec4 n0=texture2D(tN,vP.xz*.011),n1=texture2D(tN,vP.xz*.09),n2=texture2D(tN,vP.xz*.47),n3=texture2D(tN,vP.xz*1.9);
 float f=smoothstep(325.,365.,s+(n0.r-.5)*50.),w=smoothstep(650.,695.,s+(n0.g-.5)*60.)*(1.-smoothstep(985.,1030.,s+(n0.g-.5)*40.)),ct=smoothstep(990.,1030.,s+(n0.r-.5)*30.);f*=1.-ct;
-float ox=vP.x-rdX(s),ax=abs(ox),rd=ax+((n1.r-.5)*.55+(n2.g-.5)*.5+(n3.b-.5)*.3)*(1.-ct),road=1.-smoothstep(3.5,4.7,rd),edge=smoothstep(3.2,4.4,rd)*(1.-smoothstep(4.6,6.5,rd));road=mix(road,1.,ct*(1.-smoothstep(5.,6.,ax)));
-float steep=1.-smoothstep(.78,.93,normalize(vN).y+(n1.g-.5)*.12),rut=exp(-pow((ax-1.05)*2.6,2.));
+float ox=vP.x-rdX(s),aw=abs(ox),hw=5.6*smoothstep(-6.,16.,s)*(1.-smoothstep(108.,130.,s)),wd=smoothstep(3.,5.,hw),ax=max(min(aw,2.),aw-hw),rd=ax+((n1.r-.5)*.55+(n2.g-.5)*.5+(n3.b-.5)*.3)*(1.-ct),road=1.-smoothstep(3.5,4.7,rd),edge=smoothstep(3.2,4.4,rd)*(1.-smoothstep(4.6,6.5,rd));road=mix(road,1.,ct*(1.-smoothstep(5.,6.,ax)));
+float steep=1.-smoothstep(.78,.93,normalize(vN).y+(n1.g-.5)*.12),rut=mix(exp(-pow((ax-1.05)*2.6,2.)),exp(-pow((abs(abs(aw-4.85)-1.85)-.78)*2.8,2.)),wd);
 float mud=max(band(392.,408.,2.,s),band(556.,570.,2.,s)),ice=band(736.,784.,4.,s);
 // how much of each layer: sand gravel moss snow asphalt cracked
 float W[6];W[0]=(1.-f)*(1.-w)*(1.-ct);W[1]=edge*.8*(1.-w)+vTr*1.5*f+f*smoothstep(.55,.75,n1.g)*.8;W[2]=f*(1.-w)*1.05*(1.-vTr);W[3]=w*(1.1-steep*.9);W[4]=0.;W[5]=steep*1.3+(1.-f)*(1.-w)*smoothstep(.56,.72,n0.b*.6+n1.b*.4)*.95;
@@ -110,7 +110,7 @@ c*=1.+.75*max(road,ct)*tar*(1.-sandy);
 // slopes are rock: beds that dip a little, darker and mossy in the forest, blue-grey under the snow
 if(steep>.02&&road<.5){float yb=vP.y+vP.x*.11+n0.r*5.+n1.g*1.1,b1=texture2D(tN,vec2(yb*.075,(vP.x+vP.z)*.0045)).r,b2=texture2D(tN,vec2(yb*.31,(vP.x-vP.z)*.013)).g,bd=(b1-.5)*.95+(b2-.5)*.5,cr=smoothstep(.12,0.,abs(b1-.47)*2.)*smoothstep(.35,.6,n1.b);float sl=steep*(1.-road)*(1.-ct);vec3 tn=mix(mix(vec3(1.05,.92,.8),vec3(.5,.54,.5),f),vec3(.62,.7,.82),w);c=mix(c,c*tn*(1.+bd)*(1.-.45*cr),sl);float ms=f*(1.-w)*smoothstep(.44,.66,n1.a*.6+n2.g*.25+.2*(1.-b2));c=mix(c,vec3(.032,.05,.017)*(.6+.9*n2.r),ms*sl*.85);g+=(vec2(b2,b1)-.5)*sl*.35;}
 // painted lines, tyre ruts, mud, ice
-float ln=(1.-smoothstep(.055,.075,ax))*step(.5,fract(s/6.)),eg=1.-smoothstep(.05,.08,abs(ax-3.35));float worn=smoothstep(.38,.62,n2.g*.5+n3.b*.5+.08);c=mix(c,vec3(.42,.33,.12)*(.6+.6*n3.a),ln*tar*road*worn*(1.-sandy));c=mix(c,vec3(.4,.4,.38)*(.6+.6*n3.a),eg*tar*road*worn*(1.-sandy)*.8);
+float ln=(1.-smoothstep(.055,.075,mix(aw,abs(aw-4.85),step(.5,wd))))*step(.5,fract(s/6.)),eg=1.-smoothstep(.05,.08,min(abs(ax-3.35+wd*.35),mix(9.,abs(aw-1.),step(.5,wd))));float worn=smoothstep(.38,.62,n2.g*.5+n3.b*.5+.08);c=mix(c,vec3(.42,.33,.12)*(.6+.6*n3.a),ln*tar*road*worn*(1.-sandy));c=mix(c,vec3(.4,.4,.38)*(.6+.6*n3.a),eg*tar*road*worn*(1.-sandy)*.8);
 if(ct>.5&&s<1512.){float e=min(min(abs(s-1085.),abs(s-1175.)),min(abs(s-1290.),abs(s-1400.))),fw=fwidth(ox)*.7+.012,zz=abs(fract((ox+.525)/1.05)-.5)*1.05,bar=(1.-smoothstep(.275-fw,.275+fw,zz))*(1.-smoothstep(1.28,1.34,abs(e-8.4)))*(1.-smoothstep(5.55,5.62,ax)),mid=(1.-smoothstep(.08-fw*.5,.08+fw*.5,ax))*step(fract((s-1044.8)/5.),.48)*step(9.,e);
  // tyres wear the paint away first where the wheels run, cracks and grit do the rest
  float wr=smoothstep(.3,.62,n2.g*.42+n3.b*.34+n1.r*.3-A.a*.12-.16*exp(-pow((ax-1.6)*1.5,2.)));vec3 pc=mix(vec3(.36,.35,.32),vec3(.42,.32,.1),mid)*(.55+.5*n3.a)*(.8+.4*A.a);float pk=max(bar,mid)*wr*.9;c=mix(c,pc,pk);g*=1.-pk*.5;}

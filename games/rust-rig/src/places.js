@@ -2,7 +2,7 @@
 // A place is drawn with At: local x along the front, +z out of the front, y up. All sizes in metres.
 import {V,G,sin,cos,hypot,min,max,abs,PI,floor,clamp,lerp,smooth,rng,sqrt} from './core.js';
 import {M,U} from './look.js';import {photo} from './mats.js';
-import {ground,circ,rect,root,lamp,FIRES,SPAWN,ITEMS,HOT,ANCH,LAMPS,BLD,HK,addBreakable as brk,roadX,roadY,roadYaw,CROSS,BRIDGE,STN,YZ,tube as bent} from './world.js';
+import {ground,circ,rect,root,lamp,FIRES,SPAWN,ITEMS,HOT,ANCH,LAMPS,BLD,HK,addBreakable as brk,roadX,roadY,roadYaw,CROSS,BRIDGE,STN,YZ,rside,roadHW,WIDE,tube as bent} from './world.js';
 let R=rng(77);const cR=rng(5),PI2=PI/2,pk=a=>a[floor(R()*a.length)],rr=(a,b)=>a+R()*(b-a);
 export const GARAGES=[],CAMPS=[],INTER=[];
 // ---- chunks: one group per 40 m, hidden when nobody is near ----
@@ -115,7 +115,8 @@ function sheet(){
  art('books',128,48,(x,w,h)=>{x.fillStyle='#17120d';x.fillRect(0,0,w,h);for(let i=0;i<128;){const q=3+R()*5;x.fillStyle=pk(['#5a2a22','#2f4a3c','#6b5a34','#28384f','#7b7462','#40303c']);x.fillRect(i,4+R()*14,q,48);i+=q+.6}});
  art('screen',64,48,(x,w,h)=>{x.fillStyle='#0a0f0c';x.fillRect(0,0,w,h);for(let i=0;i<6;i++){x.fillStyle='#3f7a52';x.fillRect(5,6+i*6,10+R()*40,2)}});
  for(const[k,c]of[['plateA','#d9d6c8'],['plateB','#d8b63c']])art(k,64,20,(x,w,h)=>{x.fillStyle=c;x.fillRect(0,0,w,h);txt(x,k==='plateA'?'HC 4471':'RX 2093',32,16,15,'#1b1a18');wear(x,w,h)});
- {const r0=R;R=rng(311);board('yard',384,64,'#2a2621','#d8b25a',['LAST SAFE YARD'],44,{edge:4,font:'Impact,sans-serif'});R=r0}
+ {const r0=R;R=rng(311);board('yard',384,64,'#2a2621','#d8b25a',['LAST SAFE YARD'],44,{edge:4,font:'Impact,sans-serif'});
+  board('hwA',256,112,'#1c4a34','#e4e8dc',['BORDER   2 KM','REDFIELD   1/4 KM'],25,{edge:4});board('hwB',256,112,'#1d4d8f','#e8ecf2',['EVACUATION ROUTE','ALL LANES OUT'],27,{edge:4});board('hwC',256,112,'#17140f','#ffb43a',['BORDER CLOSED','STAY IN YOUR CAR'],27,{edge:4});R=r0}
  const t=new V.CanvasTexture(AC);t.colorSpace=V.SRGBColorSpace;t.anisotropy=8;return t}
 const ATEX=sheet();X.sign=weather(new V.MeshStandardMaterial({map:ATEX,roughness:.75}));X.lit=new V.MeshBasicMaterial({map:ATEX,color:new V.Color(1.7,1.6,1.5)});X.lit.nc=true;X.bulb=new V.MeshBasicMaterial({vertexColors:false,color:new V.Color(1.5,1.25,.9)});X.bulb.nc=true;
 // ---- mesh buffers ----
@@ -476,10 +477,10 @@ function desert(){
  roadblock('highway',-120);
  // lattice pylons far off, billboards, wrecks along the straight
  for(let i=0;i<7;i++){const k=siteAt(-395+i*92,44,1);for(const[a,b]of[[-1,-1],[1,-1],[1,1],[-1,1]])k.bar(X.metal,'#5a5f61',a*2.2,-.5,b*2.2,a*.5,17,b*.5,.09,4);for(let j=0;j<5;j++){const y=j*3.4,r=2.2-1.7*y/17,y2=y+3.4,r2=2.2-1.7*y2/17;for(const[a,b,c,d]of[[-1,-1,1,-1],[1,-1,1,1],[1,1,-1,1],[-1,1,-1,-1]])k.bar(X.metal,'#5a5f61',a*r,y,b*r,c*r2,y2,d*r2,.045,3)}for(const y of[12.5,16])k.box(X.metal,'#5a5f61',0,y,0,.3,.25,9)}
- for(const[s,sd,n]of[[-352,-1,'bill'],[-20,1,'evac'],[118,-1,'bill']]){const k=siteAt(s,12,sd).at(0,0,0,sd*.9);for(const x of[-2.4,0,2.4]){k.box(X.wood,'#5c4a38',x,2.1,-.2,.18,4.6,.18);k.bar(X.wood,'#5c4a38',x,2.8,-.25,x,-.2,-2,.07,5)}k.sign(n,0,3.6,0,n==='bill'?6.4:4.6);k.col(-2.6,-.4,2.6,0,{tall:false})}
- for(const[t,s,x,y,o]of[['sedan',-376,-6.2,.4],['pickup',-340,7.4,2.6,{use:1}],['sedan',-268,-3.6,.5,{burnt:1}],['van',-252,6.8,1.9,{use:1,fuel:16}],['hatch',-182,2.9,.9],['sedan',-172,-6.4,1.7,{use:1}],['pickup',-92,-7,2.9],['hatch',-66,6.4,.3,{burnt:1}],['van',-14,-6.6,1.2],['sedan',22,-6.2,2.2,{use:1,fuel:8}],['sedan',62,6,1.9],['hatch',104,-6.2,3.4],['sedan',205,3.4,2.7],['pickup',281,-5.6,.5],['sedan',310,6,1.9,{use:1}]])car(new At(roadX(s),0,-s),t,x,0,y,o);
- for(const[s,x,y]of[[-206,-9.5,.35],[86,10.5,2.5]])s<0?bus(new At(roadX(s),0,-s),x,0,y,{col:'#a07a28',use:1}):lorry(new At(roadX(s),0,-s),x,0,y,{box:'#7a4a34',open:.7,use:1});
- for(const s of[-388,-330,-244,-160,-84,-30])brk('barrel',roadX(s)+(s%4?6.2:-6),-s);for(const[s,x]of[[-318,-6],[-196,6.4],[-74,-5.8],[4,6]])brk('crate',roadX(s)+x,-s,{r:R()});for(const[s,x]of[[-224,5.8],[-50,-6.4]])brk('boom',roadX(s)+x,-s);for(let i=0;i<14;i++)brk('fence',roadX(0)-8.4,412-i*2.55,{r:PI2});for(let i=0;i<9;i++)brk('fence',8.4,60+i*2.55,{r:PI2});
+ for(const[s,sd,n]of[[-352,-1,'bill'],[-20,1,'evac'],[118,-1,'bill']]){const k=siteAt(s,12+WIDE(s),sd).at(0,0,0,sd*.9);for(const x of[-2.4,0,2.4]){k.box(X.wood,'#5c4a38',x,2.1,-.2,.18,4.6,.18);k.bar(X.wood,'#5c4a38',x,2.8,-.25,x,-.2,-2,.07,5)}k.sign(n,0,3.6,0,n==='bill'?6.4:4.6);k.col(-2.6,-.4,2.6,0,{tall:false})}
+ for(const[t,s,x,y,o]of[['sedan',-376,-6.2,.4],['pickup',-340,7.4,2.6,{use:1}],['sedan',-268,-3.6,.5,{burnt:1}],['van',-252,6.8,1.9,{use:1,fuel:16}],['hatch',-182,2.9,.9],['sedan',-172,-6.4,1.7,{use:1}],['pickup',-92,-7,2.9],['hatch',-66,6.4,.3,{burnt:1}],['van',-14,-6.6,1.2],['sedan',22,-6.2,2.2,{use:1,fuel:8}],['sedan',62,6,1.9],['hatch',104,-6.2,3.4],['sedan',205,3.4,2.7],['pickup',281,-5.6,.5],['sedan',310,6,1.9,{use:1}]])car(new At(roadX(s),0,-s),t,x+Math.sign(x)*WIDE(s)*1.35,0,y,o);
+ for(const[s,x,y]of[[-206,-9.5,.35],[86,10.5,2.5]])s<0?bus(new At(roadX(s),0,-s),x,0,y,{col:'#a07a28',use:1}):lorry(new At(roadX(s),0,-s),x+WIDE(s)*1.5,0,y,{box:'#7a4a34',open:.7,use:1});
+ for(const s of[-388,-330,-244,-160,-84,-30])brk('barrel',roadX(s)+(s%4?6.2:-6),-s);for(const[s,x]of[[-318,-6],[-196,6.4],[-74,-5.8],[4,6]])brk('crate',rside(s,x),-s,{r:R()});for(const[s,x]of[[-224,5.8],[-50,-6.4]])brk('boom',roadX(s)+x,-s);for(let i=0;i<14;i++)brk('fence',roadX(0)-8.4,412-i*2.55,{r:PI2});for(let i=0;i<9;i++)brk('fence',8.4,60+i*2.55,{r:PI2});
  const g=(s,x,t)=>brk('sign',roadX(s)+x,-s,{r:roadYaw(s),art:t});g(-390,5.8,'evac');g(-318,5.8,'work');g(-152,-5.8,'turn');
  // riverbed: cracked mud, a culvert and what the water left
  {const k=new At(0,ground(0,46),46);for(const e of[-1,1]){const q=k.at(e*6.1,ground(e*9,46)-k.y,0);q.cyl(X.conc,'#9a9488',e*.6,.7,0,.9,.9,3,0,0,PI2,16,false);q.cyl(X.plain,'#030303',e*2.05,.7,0,.76,.76,.1,0,0,PI2,16);for(const g2 of[-1,1])q.box(X.conc,'#9a9488',e*1.5,.6,g2*1.7,1.2,2.2,.3);tyre(k,e*13,ground(e*13,48)-k.y+.1,2);for(let i=0;i<5;i++){const x=e*(14+i*6),z=46+rr(-4,4);k.at(x,ground(x,z)-k.y,z-46,R()*6).cyl(X.wood,'#8d8370',0,.1,0,.12,.05,2.4,PI2-.1,0,0,6)}}}
@@ -515,11 +516,11 @@ const wallFrontSmall=(k,w,d,col='#b39a7c')=>{k.uo=2;k.box(X.plaster,col,0,1.5,-d
 const hangY=(k,x,z)=>ground(k.wx(x,z),k.wz(x,z))-k.y,arc=(k,mt,col,f,r,n=8,s=7)=>{let p=f(0);for(let i=1;i<=n;i++){const q=f(i/n);k.bar(mt,col,...p,...q,typeof r==='function'?r(i/n):r,s);p=q}};
 function giants(){
  // a cargo ship the sea left behind
- {const k=siteAt(24,38,-1).at(0,-1.2,0,.55),L=22,hw=t=>5.4*(1-max(0,t)**2.6)*(1-max(0,-t)**7*.45),st=[-1,-.9,-.6,-.2,.2,.5,.72,.88,.97,1].map(t=>[t*L*(t>.9?1.03:1),t]),g=loft(st,([,t])=>{const w=max(.12,hw(t)),up=8+3.4*max(0,t)**3+(t<-.7?1:0),r=[[w*.25,0],[w*.62,1.1],[w*.86,3.2],[w*(1+.12*max(0,t)),up*.72],[w*(1.06+.3*max(0,t)),up]];return[...r,...r.map(([x,y])=>[-x,y]).reverse(),r[0]]});k.wp={r:99,a:.1,b:.03,f:0,x:k.x,z:k.z,y:k.y};k.geo(X.metal,'#8a3f2a',g);
+ {const k=siteAt(24,42,-1).at(0,-1.2,0,.55),L=22,hw=t=>5.4*(1-max(0,t)**2.6)*(1-max(0,-t)**7*.45),st=[-1,-.9,-.6,-.2,.2,.5,.72,.88,.97,1].map(t=>[t*L*(t>.9?1.03:1),t]),g=loft(st,([,t])=>{const w=max(.12,hw(t)),up=8+3.4*max(0,t)**3+(t<-.7?1:0),r=[[w*.25,0],[w*.62,1.1],[w*.86,3.2],[w*(1+.12*max(0,t)),up*.72],[w*(1.06+.3*max(0,t)),up]];return[...r,...r.map(([x,y])=>[-x,y]).reverse(),r[0]]});k.wp={r:99,a:.1,b:.03,f:0,x:k.x,z:k.z,y:k.y};k.geo(X.metal,'#8a3f2a',g);
   for(const e of[-1,1]){for(let i=0;i<13;i++){const t=-.85+i*.115,w=hw(t);k.cb(X.metal,'#3a4650',e*(w*1.05+.02),8.15,t*L,.3,1.1,2.9,.05,0,-e*max(0,t)**2*.35);if(i%2)k.cyl(X.glass,'#0c1114',e*(w*1.0+.06),6.2,t*L,.34,.34,.2,0,0,PI2,10);k.bar(X.chrome,'#75797c',e*w*.98,8.6,t*L,e*w*.98,9.6,t*L,.05,4)}k.cb(X.metal,'#26282a',e*3.9,7.4,17.2,.5,1.5,1,.15,.2);for(let i=0;i<8;i++)k.geo(X.metal,'#3a3029',CG.lk??=new V.TorusGeometry(.26,.08,5,9),e*(4.1+i*.05),6.6-i*.62,17.4+i*.1,0,i%2?PI2:0,0);k.sign('keep',e*0,-9,0,.1)}
   k.box(X.wood,'#7a6448',0,8.3,-2,9.6,.2,36);k.cb(X.metal,'#cfc8b4',0,10.4,-15,8.6,4.2,7,.3);k.cb(X.metal,'#cfc8b4',0,13.8,-15.4,7,2.8,5,.3);k.cb(X.metal,'#8a3f2a',0,15.5,-15.2,8.4,.4,6.2,.12);for(let i=-3;i<4;i++)k.cb(X.glass,'#10171b',i*.95,14,-12.86,.75,1.1,.1,.04);for(let i=-3;i<4;i++)k.cyl(X.glass,'#10171b',i*1.1,10.8,-11.46,.32,.32,.16,PI2,0,0,10);k.cyl(X.metal,'#a8842a',0,18,-17,1.5,1.2,5,-.1,0,0,14);k.cyl(X.metal,'#26282a',0,19.6,-17.15,1.4,1.33,1,-.1,0,0,14);
   for(const z of[-6,6]){k.cyl(X.metal,'#a8842a',0,14,z,.42,.26,11.6,0,0,.05,9);k.bar(X.metal,'#a8842a',0,10,z,4.8,17,z+3,.2,6);k.bar(X.chrome,'#3a3d40',0,19,z,4.8,17,z+3,.04,4);k.bar(X.chrome,'#3a3d40',4.8,17,z+3,5.4,11.5,z+3.2,.03,4)}container(k,-1.8,0,PI2,'#4a6a5a',{y:8.4,nocol:1});container(k,1,2.9,PI2+.2,'#8a5a2a',{y:8.4,nocol:1});
-  for(let i=0;i<9;i++)k.quad(X.plain,'#020202',[[5.52,1+i*.3,-6+R()],[5.52,1+i*.3,-1-R()],[5.6,1.3+i*.3,-1.4-R()],[5.6,1.3+i*.3,-6+R()]]);for(let i=-5;i<=5;i++)k.circ(0,i*3.6,4.6);const q=siteAt(24,14,-1);I.crate(q.at(8,hangY(q,8,0),0),0,0,.3,{col:'#59603f'});I.toolbox(q.at(6.5,hangY(q,6.5,.6),.6),0,0,-.2)}
+  for(let i=0;i<9;i++)k.quad(X.plain,'#020202',[[5.52,1+i*.3,-6+R()],[5.52,1+i*.3,-1-R()],[5.6,1.3+i*.3,-1.4-R()],[5.6,1.3+i*.3,-6+R()]]);for(let i=-5;i<=5;i++)k.circ(0,i*3.6,4.6);const q=siteAt(24,18,-1);I.crate(q.at(8,hangY(q,8,0),0),0,0,.3,{col:'#59603f'});I.toolbox(q.at(6.5,hangY(q,6.5,.6),.6),0,0,-.2)}
  // bones of something huge
  {const k=siteAt(-165,31,1).at(0,-.4,0,.35),c='#b9ab8c',B=X.bone,sp=t=>[sin(t*3)*1.1,2.2+3*sin(t*2.4),-15+t*30];arc(k,B,c,t=>[sin(t*3)*1.1,2.2+3*sin(t*2.4),-15+t*30],t=>.62-.4*t,16,12);arc(k,B,c,t=>[.15+.75*t,4.23-1.5*t*t,15+1.7*t],t=>.24+.1*t,5,10);for(let i=0;i<22;i++){const t=.015+i*.044,a=sp(t),b=sp(t+.02),r=.62-.4*t;k.bar(B,c,a[0],a[1],a[2],b[0],b[1],b[2],r*1.32,12);k.bar(B,c,a[0],a[1]+r*.8,a[2],b[0]+(R()-.5)*.2,b[1]+r*2.5,b[2]+.35,r*.3,7)}for(let i=0;i<9;i++)for(const e of[-1,1]){const u=i/8,z=-10+u*18,h=2.2+3*sin(((z+15)/30)*2.4),x0=sin((z+15)/10)*1.1,w=5.2*sin(.6+u*2.1);arc(k,B,c,t=>[x0+e*w*sin(t*2.5),h*(1-t)+1.8*sin(t*PI)-t*.5,z-t*t*1.6],t=>.36-.2*t,9,9)}const ball=(x,y,z,a,b,d,rx=0)=>{const g=new V.SphereGeometry(1,22,16);g.scale(a,b,d);k.geo(B,c,g,x,y,z,rx)};ball(.9,2.35,17.3,1.75,1.45,2.3,.1);ball(.9,1.75,20.6,1.15,.8,2.9,.14);for(const e of[-1,1]){ball(.9+e*1.35,3,18.5,.6,.42,.95,.2);ball(.9+e*1.15,1.35,17.2,.6,.5,2);for(let i=0;i<7;i++)k.cyl(B,'#d8ccb0',.9+e*(1.02-i*.05),1.02-i*.03,19.4+i*.55,.02,.11,.42,PI,0,0,6)}k.cb(B,'#a39473',.9,.4,20,2.6,.6,6,.25,.06);for(const e of[-1,1])k.cyl(X.plain,'#100c08',.9+e*1.55,2.5,18.4,.62,.5,.6,0,0,PI2,10);for(let i=-4;i<=5;i++)k.circ(i>3?.9:0,i*3.8,i>3?1.7:.7,{tall:false})}
  // a digging wheel from the mine
@@ -700,6 +701,36 @@ function yard(){const r0=R;R=rng(9090);const k=new At(0,0,YZ,0),Y=YARD,G_=Y.gate
  car(k,'sedan',-13.2,50.4,1.9,{lost:15,use:1,fuel:3,col:'#6d7a80'});car(k,'van',11.6,51.2,1.35,{lost:15,use:1,fuel:4});car(k,'hatch',18.6,49.6,.4,{lost:15,burnt:1});pallet(k,3.2,.02,50.6,.3);pallet(k,3.25,.15,50.6,.36);skip(k,-2.4,51.6,0);Y.doors.push(abs_(-9.6,46.8),abs_(14.9,46.6));
  watch(k,-22.6,4.2,.5,4);streetLamp(k,22.8,28.6,-PI2,1);streetLamp(k,-22.8,29.4,PI2,2);cone(k,-5.4,2.4);cone(k,5.6,2.6);jersey(k,8.8,2,.1,{chev:1});
  R=r0}
+// ---- the old motorway: everybody tried to leave on the same day ----
+// lanes 3.7 m, a concrete barrier 0.81 m high in the middle, gantries 5.6 m clear
+function motorway(){const r0=R;R=rng(907);const at=(s,x=0,o)=>{const X=roadX(s)+x;return new At(X,ground(X,-s),-s,roadYaw(s),o)};
+ // barrier: 3 m pieces with the real sloped foot. Some were hit, two gaps let you change sides
+ {const pr=[[.3,0],[.3,.08],[.13,.33],[.085,.81],[-.085,.81],[-.13,.33],[-.3,.08],[-.3,0]],gap=s=>s>41&&s<50||s>69&&s<77;for(let s=17;s<110;s+=3.04){if(gap(s))continue;const hit=R()<.14,k=at(s,hit?rr(-.35,.35):rr(-.03,.03)).at(0,-.04,0,hit?rr(-.3,.3):rr(-.012,.012)),c=pk(['#a7a195','#9d978a','#b0aa9d']);
+   for(let i=0;i<pr.length-1;i++){const[a,b]=pr[i],[e,f]=pr[i+1];k.quad(X.conc,c,[[a,b,1.5],[a,b,-1.5],[e,f,-1.5],[e,f,1.5]])}for(const z of[1.5,-1.5]){const q=z>0?1:-1;for(const e of[[0,1,6,7],[1,2,5,6],[2,3,4,5]])k.quad(X.conc,'#8f897c',(q>0?e:[...e].reverse()).map(i=>[pr[i][0],pr[i][1],z]))}
+   k.cb(X.plain,s%2<1?'#c23a22':'#c9a13a',0,.86,0,.07,.09,.05,.01);k.col(-.24,-1.52,.24,1.52,{tall:false})}
+  // the start of it is dressed with drums full of sand
+  for(const[s,x]of[[14.6,0],[12.9,-.45],[12.9,.45]]){const k=at(s,x);k.cyl(X.plain,'#c9771f',0,.48,0,.42,.46,.96,0,0,0,16);for(const y of[.35,.68])k.cyl(X.plain,'#e2dcc8',0,y,0,.452,.452,.13,0,0,0,16);k.circ(0,0,.45,{tall:false})}}
+ // gantries across all lanes
+ const gantry=(s,L,R_,o={})=>{const w=roadHW(s)+1.3,k=at(s),y0=ground(k.wx(-w,0),k.wz(-w,0))-k.y,y1=ground(k.wx(w,0),k.wz(w,0))-k.y,H=6.1,g='#6d7476';for(const[e,y]of[[-1,y0],[1,y1]]){for(const z of[-.45,.45])k.bar(X.metal,g,e*w,y-.3,z,e*w,H+1.2,z,.13,8);for(let i=0;i<5;i++){const a=y+i*1.35,b=a+1.35;k.bar(X.metal,g,e*w,a,i%2?.45:-.45,e*w,min(H,b),i%2?-.45:.45,.045,5)}k.cb(X.conc,'#8f897c',e*w,y+.1,0,.9,.8,1.5,.06);k.circ(e*w,-.35,.5);k.circ(e*w,.35,.5)}
+  for(const y of[H,H+1.2])for(const z of[-.45,.45])k.bar(X.metal,g,-w,y,z,w,y,z,.075,6);const n=14;for(let i=0;i<n;i++){const a=lerp(-w,w,i/n),b=lerp(-w,w,(i+1)/n);for(const z of[-.45,.45])k.bar(X.metal,g,a,i%2?H:H+1.2,z,b,i%2?H+1.2:H,z,.035,5);k.bar(X.metal,g,a,H,-.45,a,H,.45,.03,4)}
+  for(const[t,x,rz]of[[L,-5.2,0],[R_,5.2,o.fall||0]]){k.sign(t,x,H+.45-(rz?.35:0),.62,5.2,null,{rz});k.cb(X.metal,'#3a3d40',x,H-.95,1.15,4.6,.06,.5,.02);for(const e of[-1.7,0,1.7]){k.cb(X.metal,'#4a4e50',x+e,H-.86,1.35,.5,.12,.2,.03)}}};
+ gantry(20,'hwB','hwA');gantry(94,'hwB','hwC',{fall:-.13});{const k=at(20);k.lamp(5.2,5.3,1.9,'#dfe6ff',13,13,{flick:.75})}
+ // the cars. They all face the border: this was the way out
+ const C=(s,t,x,o={})=>car(new At(roadX(s),0,-s),t,x,0,PI+roadYaw(s)+(o.tw??rr(-.07,.07)),o);
+ C(24.5,'sedan',6.9,{use:1,fuel:6});C(31,'hatch',7.1,{tw:.14});C(37.5,'pickup',7.0);C(29,'van',10.6,{tw:-.18});
+ C(52,'sedan',3.1,{tw:-.1});C(58.4,'hatch',2.9,{use:1,fuel:4});C(64.6,'sedan',3.2,{burnt:1,tw:.2});C(55,'sedan',10.7,{tw:.3});
+ C(79.5,'van',6.8,{use:1,fuel:11});C(86,'sedan',6.7,{tw:-.12});C(67.5,'hatch',10.7,{tw:-.35,burnt:1});
+ C(102,'pickup',2.8,{tw:.12,use:1,fuel:7});C(108.5,'sedan',2.9);C(105,'hatch',9.8,{tw:.5});
+ // wrong way round for the side that is left of the barrier in our direction: the same jam, other gaps
+ C(27,'hatch',-6.9,{use:1,fuel:5});C(33.5,'sedan',-6.8,{tw:.1});C(40,'sedan',-7.1,{burnt:1,tw:-.25});C(35.5,'pickup',-10.7,{tw:.12});
+ C(56,'sedan',-2.8);C(62,'van',-2.9,{tw:.08});C(68,'hatch',-3.0,{use:1,fuel:3,tw:-.16});C(59,'sedan',-10.6,{tw:-.3});
+ lorry(new At(roadX(88),0,-88),-7.7,0,PI+roadYaw(88)-.13,{col:'#39506a',box:'#a29b88',open:.8,use:1});
+ C(103,'sedan',-2.6,{tw:-.1});bus(new At(roadX(106),0,-106),-9.7,0,PI+roadYaw(106)+.06,{col:'#b9b6aa',use:1});
+ // what people carried and dropped: cases, bags, a pram, coats on the tar
+ const cols=['#6a2f28','#2d4a5a','#7a6a42','#3a3f3c','#59603f','#8a5a2a'];for(let i=0;i<46;i++){const s=rr(20,112),x=pk([-1,1])*(R()<.5?rr(4.6,5.2):R()<.5?rr(8.6,10.2):rr(1,1.5)),q=at(s,x).at(0,0,0,R()*6.3),t=R(),c=pk(cols);if(t<.4){const h=rr(.42,.62);if(R()<.4)q.cb(X.cloth,c,0,h/2,0,h*.72,h,.24,.05);else q.cb(X.cloth,c,0,.13,0,h*.72,.24,h,.05);q.bar(X.metal,'#2c2f31',-.08,R()<.5?.27:.25,.1,.08,.27,.1,.012,4)}else if(t<.7)q.cb(X.cloth,c,0,.13,0,.5,.26,.3,.11);else{q.cb(X.cloth,c,0,.03,0,.8,.05,.55,.02,0,0,.03);q.cb(X.cloth,c,.35,.04,.2,.5,.06,.16,.02,0,.7,0)}}
+ {const q=at(47,-1.6).at(0,0,0,.8);q.cb(X.cloth,'#2d3a4a',0,.62,0,.4,.3,.72,.12);q.geo(X.cloth,'#2d3a4a',new V.SphereGeometry(.24,10,7,0,PI,0,PI2+.2),0,.78,-.2,0,0,0);for(const e of[-.2,.2]){for(const z of[-.3,.3])q.cyl(X.rubber,'#161718',e,.13,z,.13,.13,.04,0,0,PI2,12);q.bar(X.chrome,'#8a8d8e',e,.13,-.3,e,.5,.3,.014,5);q.bar(X.chrome,'#8a8d8e',e,.13,.3,e,1.02,-.52,.014,5)}q.bar(X.chrome,'#8a8d8e',-.2,1.02,-.52,.2,1.02,-.52,.016,5)}
+ for(const[s,x]of[[45,4.8],[72,-8.9],[96.5,8.8]])brk('crate',rside(s,0)+x,-s,{r:R()});for(const[s,x]of[[49.5,-9.8],[73.5,9.6]])brk('barrel',roadX(s)+x,-s);
+ R=r0}
 export function buildPlaces(){
  HK.art=n=>{const g=new V.Group(),m=new Map(),a=new At(0,0,0,0,{m,ex:.5,gy:0});a.sign(n,0,2.05,.09,1.7,null,{rz:.05,back:false});a.cb(X.wood,'#5c4a38',0,2.05,.02,1.86,1,.12,.05,0,0,.05);meshes(m,g).forEach(q=>q.updateMatrix());return g};
- desert();giants();station();strip();woods();pass();city();bridge();yard();bake()}
+ desert();giants();station();strip();woods();pass();city();bridge();yard();motorway();bake()}

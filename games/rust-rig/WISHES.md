@@ -107,3 +107,4 @@ Newest first inside each part. If two lines disagree, the newer one wins.
 - **Fuel**: every vehicle has its own tank size, small car small tank, big truck big tank, and you can see how much it holds.
 - **Bigger roads**: wide roads like real highways, several lanes, full of left-behind cars, like in zombie films and series. Take reference from those (The Walking Dead highway, The Last of Us, Mad Max, Zombieland, 28 Days Later).
 - Keep going.
+- "Also can I check and preview what has been done as of now bro?" -> keep the game link up to date after each good step and send pictures.

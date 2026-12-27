@@ -81,7 +81,7 @@ export function stepStory(d){if(G.yard){G.msgT-=d;G.horn-=d;return}const s=-TR.p
  if(!G.cue.log&&s>LOG_S-50&&!G.logDone&&s<LOG_S){G.cue.log=G.t;say('A tree has fallen across the road',5)}if(s>LOG_S+9)G.logDone=true;
  if(!G.cue.stn&&s>112&&G.stage===0){G.cue.stn=1;say('A petrol station. There may be fuel left in the pumps',6)}
  // first fright: the headlights drop out and there is someone on the road
- if(G.stage===0&&!G.cue.man&&s>34&&s<120){G.cue.man=G.t;const x=roadX(s+34);G.man=spawn('runner',x,-(s+34),PI,'stand')}
+ if(G.stage===0&&!G.cue.man&&s>34&&s<120){G.cue.man=G.t;const x=World.laneX(s+34,Math.sign(TR.p.x-roadX(s))||1,0);G.man=spawn('runner',x,-(s+34),PI,'stand')}
  if(G.man){const m=G.man,e=hypot(m.x-TR.p.x,m.z-TR.p.z),u=G.t-G.cue.man;TR.flick=e<21&&u<9;if(e<15||u>9||m.s!=='stand'){if(m.s==='stand'){m.s='hunt';m.gt=14;S.scream(m.x,m.z,1)}G.man=null;TR.flick=false;G.cue.f2=G.t}}
  if(G.cue.back&&G.t-G.cue.back>5&&!G.cue.w2){G.cue.w2=1;const w=M.find(m=>m.t==='watcher'),p=L.find(q=>q.mode==='foot');if(w&&p&&w.s!=='grab'){w.s='stalk';w.x=lerp(p.x,roadX(474),.45)+3;w.z=lerp(p.z,-474,.45)-4;G.bolt=0}}
  // lightning, sometimes with something standing in it
