@@ -22,7 +22,7 @@ export const MOUNT={x:0,y:2.88,z:1.62}; // where the gun sits when TR.up.mount i
 // what sits in front of the bumper. self = how much of a hit the truck takes, brk = speed lost in things that break,
 // man, car = how hard it hits, fling = how far things fly, m = weight, z = how far it reaches
 export const FRONT=[{n:'none',self:1,brk:1,man:1,car:1,fling:1,m:0,z:-3.62},{n:'Ram bar',self:.5,brk:.5,man:1,car:1.8,fling:1,m:150,z:-3.98},{n:'Spear rack',self:.65,brk:.75,man:2,car:1.4,fling:.7,m:120,z:-4.2},{n:'Road plough',self:.4,brk:.2,man:.85,car:1.5,fling:1.7,m:290,z:-4.3},{n:'Saw blades',self:.7,brk:.6,man:1.5,car:2.6,fling:1,m:180,z:-4.3},{n:'Front cage',self:.2,brk:.85,man:1,car:1.2,fling:1,m:110,z:-3.86}];
-export const UPMAX={armor:2,engine:2,tyres:1,chains:1,tank:1,rack:1,ram:5,spikes:1,fire:1,mount:1,lights:1,boost:1,harp:1};const UP=TR.up;
+export const UPMAX={armor:2,engine:2,tyres:1,chains:1,tank:1,rack:1,ram:5,spikes:1,fire:1,mount:3,lights:1,boost:1,harp:1};const UP=TR.up;
 export const ev={crash(){},broke(){},hitBreakable(){},sound(){}};
 const g=TR.g,P_=TR.parts;scene.add(g);
 export const SEATS=[{x:-.5,y:1.2,z:.24,eye:[-.5,2.0,.03],out:[-1.95,-.1],stand:false,side:-1},{x:.5,y:1.2,z:.24,eye:[.5,2.0,.03],out:[1.95,-.1],stand:false,side:1},{x:-.62,y:2.4,z:2.0,eye:[-.62,3.13,1.93],out:[-1.95,2.3],stand:true,side:-1},{x:.62,y:2.4,z:2.0,eye:[.62,3.13,1.93],out:[1.95,2.3],stand:true,side:1}];

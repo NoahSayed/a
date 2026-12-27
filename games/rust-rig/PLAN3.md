@@ -49,7 +49,8 @@ Mechanics
   - [x] d3. Any car as the main ride (`ride.js`): `TR.ghost` is the car, TR follows it. A pickup and a four by four stand ready in the yard; drive off in any car and leave the truck, or take a truck at a garage again. Cans and things ride in an open back (`BACK` in cargo.js). The fallen tree is sawn by hand. Saved with the trip
   - [ ] d4. A bus you can drive
   - [x] e1. Five front parts for the truck (`FRONT` in `truck.js`, `ram1`..`ram5` in `truckbody.js`): ram bar, spear rack, road plough, saw blades, cage. Each one hits, protects and weighs differently (`hit.cjs` numbers in the commit). Garage page 'Front of the truck', one free in the yard
-  - [ ] e2. More guns for the truck and the cars; side parts (blades on the hubs, flame pipes)
+  - [x] e2. Three guns for the back of the truck and for any car: twin machine gun, scrap cannon (scrap, throws people and cars back), bomb launcher (pipe bombs that go off on what they hit). Garage page 'Gun in the back', `setMount`, `fitGun(c,id)`. The gun is seen on its post when nobody stands there
+  - [ ] e3. Side parts: blades on the hubs, flame pipes. Raiders that carry the new guns
 - [ ] X8. Physics pass: people, loose things, doors, cars and truck all push each other in a believable way
 Visuals (after the owner's assets arrive, study first)
 - [ ] X9. Study the owner's assets: write down in `ASSETS.md` how they are built (shape, bevels, materials, wear, size of detail) and the licence of each. Make our own, never copy one in without a licence that allows it

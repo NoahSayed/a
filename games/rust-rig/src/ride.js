@@ -1,6 +1,6 @@
 // The car as your main ride. The rest of the game asks one object, TR, where the party's vehicle is. When that vehicle is a car,
 // TR has no body of its own: it rides along with the car (TR.ghost), so raids, story, checkpoints and the finish work as they do with the truck.
-import {V,G,hypot,abs} from './core.js';import {TR,setGhost,parkRig,resetTruck,PNT} from './truck.js';import {CARS,addCar} from './cars.js';
+import {V,G,hypot,abs} from './core.js';import {TR,setGhost,parkRig,resetTruck,PNT} from './truck.js';import {CARS,addCar,fitGun} from './cars.js';
 import {P,live,enterCar} from './players.js';import {slotsFor,cargo} from './cargo.js';import {save,keptRide} from './gear.js';
 const NAME={buggy:'the buggy',pickup:'the pickup',crew:'the double cab',box:'the box truck',sedan:'the car',muscle:'the muscle car',estate:'the estate car',hatch:'the little car',jeep:'the four by four',van:'the van',tanker:'the tanker'};
 export const rideName=c=>NAME[c.type]||'the car';
@@ -20,5 +20,5 @@ export function stepRide(d){if(G.yard)return;const g=TR.ghost,c=lead();if(g){
  if(!away){away=.01;G.say?.('The truck stays behind. Turn round now, or go on in '+rideName(c),6)}away+=d;
  if(far>170&&away>5){const o={x:TR.p.x,z:TR.p.z,yaw:TR.yaw,k:TR.rig,look:{...TR.look}};setRide(c);parkRig(o.k,o.x,o.z,o.yaw,o.look);away=0;save()}}
 /** at a new start: put the party back in the car they had */
-export function startRide(k){setRide(null);const r=k>0?keptRide():null;if(!r)return;const c=addCar(r.t,TR.p.x,TR.p.z,TR.yaw,{gang:r.g,fuel:Math.max(r.f||0,30)});if(!c)return;for(const u in r.u||{})if(r.u[u])c.fit(u);if(r.l?.paint)c.paint(r.l.paint,PNT[r.l.paint]);
+export function startRide(k){setRide(null);const r=k>0?keptRide():null;if(!r)return;const c=addCar(r.t,TR.p.x,TR.p.z,TR.yaw,{gang:r.g,fuel:Math.max(r.f||0,30)});if(!c)return;for(const u in r.u||{})if(r.u[u])c.fit(u);if(r.l?.paint)c.paint(r.l.paint,PNT[r.l.paint]);if(r.m)fitGun(c,r.m);
  setRide(c);c.on=true;let i=0;for(const p of P)if(p.on){p.seat=-1;p.mode='foot';if(i<c.seats.length)enterCar(p,c,i++);else{p.x=c.p.x+2;p.z=c.p.z+1;p.y=undefined}}}
