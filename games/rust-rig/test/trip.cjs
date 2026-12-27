@@ -3,9 +3,8 @@ const L = require('./lib.cjs'),
  fs = require('fs');
 const A = JSON.parse(process.argv[2] || '[[2,0,45]]'),
  ride = process.argv[3] || '';
-(async () => {
+L.run(async b => {
  L.build();
- const b = await L.open();
  await Promise.all(
   A.map(async ([n, st, lim]) => {
    let p;
@@ -55,10 +54,11 @@ const A = JSON.parse(process.argv[2] || '[[2,0,45]]'),
     );
     const {ev, ...o} = r;
     console.log(`== ${n}P stage ${st}`, JSON.stringify(o), '\n  ' + ev.join('\n  '));
+    if (r.nan) L.fail(`${n}P stage ${st}: ${r.nan} numbers that are not numbers`);
    } catch (e) {
-    console.log(n, st, 'FAIL', e.message.slice(0, 600));
+    L.fail(`${n}P stage ${st}: ` + e.message.slice(0, 600));
    }
+   await p?.close();
   })
  );
- await b.close();
-})();
+});

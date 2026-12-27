@@ -1,0 +1,51 @@
+name: rust-rig
+
+# Builds the game and lets a bot play a piece of it on every push, so both AIs and the owner see a green tick or a red cross.
+on:
+  push:
+    branches: [rust-rig, "codex/**"]
+    paths: ["games/rust-rig/**", ".github/workflows/rust-rig.yml"]
+  pull_request:
+    branches: [rust-rig]
+    paths: ["games/rust-rig/**"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rust-rig-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  play:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: page
+            run: node test/page.cjs
+          - name: desert and forest
+            run: node test/trip.cjs '[[2,0,45],[1,1,40]]'
+          - name: snow and city
+            run: node test/trip.cjs '[[2,2,40],[4,3,35]]'
+    name: ${{ matrix.name }}
+    defaults:
+      run:
+        working-directory: games/rust-rig
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: bash test/setup.sh
+      - run: ${{ matrix.run }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pictures ${{ matrix.name }}
+          path: games/rust-rig/test/out/*.png
+          if-no-files-found: ignore
