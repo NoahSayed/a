@@ -172,7 +172,7 @@ function stepAim(p,q,d,hit){if(p.src[0]==='p'){if(hit('run'))p.runT=!p.runT;if(h
  if(p.aim>0){const k=1/(1+(ZOOM[curGun(p).id]-1)*p.aim);q.lx*=k;q.ly*=k}
  const s=p.snap;if(s&&(s.t-=d)>0){const e=p.cam.position,h=s.m.b?.p?.[1],dx=s.m.x-e.x,dz=s.m.z-e.z,base=p.mode==='foot'?0:p.mode==='car'?p.car.yaw:TR.yaw,cur=p.mode==='foot'?p.yaw:base+p.look,k=ease(16,d);q.lx+=wrap(atan2(-dx,-dz)-cur)*k;if(h){const t=atan2(h.y-e.y,hypot(dx,dz)),c=p.mode==='foot'?p.pitch:p.lookP;q.ly+=(t-c)*k}}else p.snap=null}
 // who did what on this trip, for the end screen. `G.by` is whoever is acting now; with nobody acting it was the truck
-export const tally=(k,n=1,q=G.by||P.find(o=>o.on&&o.mode==='seat'&&o.seat===0&&!o.car&&abs(TR.spd)>2.5))=>{if(q){q.st||={};q.st[k]=(q.st[k]||0)+n}};
+export const tally=(k,n=1,q=G.by||P.find(o=>o.on&&o.mode==='seat'&&o.seat===0&&!o.car&&abs(TR.spd)>2.5))=>{if(q){q.tal||={};q.tal[k]=(q.tal[k]||0)+n}};
 export function stepPlayer(p,d,act){if(!p.on)return;const q=p.q;p.cd-=d;p.ht+=d;p.safe-=d;p.shove-=d;p.gcd-=d;p.kick=max(0,p.kick-d*3.2);p.sc=max(0,p.sc-d*.9);p.show=0;p.ms='';p.calm-=d;if(p.ht>9&&p.hp<55&&p.hp>0&&p.mode!=='dead'&&p.mode!=='down'&&!p.gr)p.hp=min(55,p.hp+1.6*d);if(p.bite)p.bite=min(1,p.bite+d/260);if(p.rads>70&&p.mode!=='dead'&&p.mode!=='down'&&p.hp>12)p.hp-=1.1*d;p.rads=max(0,p.rads-.12*d);p.lookT+=d;p.sw=max(0,(p.sw||0)-d);p.swg=max(0,(p.swg||0)-d);if(!q.use&&!q.fire)p.lock=false;const hit=k=>q[k]&&!p.pr[k];stepAim(p,q,d,hit);
  if(p.mode==='dead'){p.x=TR.p.x;p.z=TR.p.z;p.ms='You are gone. You come back at the next stop';fin(p);return}
  if(p.rel>0){p.rel-=d;if(p.rel<=0){const g=curGun(p),w=WPN[g.id];if(w.a){const a=min(magOf(g)-g.n,floor(bag[w.a]));g.n+=a;bag[w.a]-=a}S.noise(.08,1800,.3,0,'bandpass')}}
