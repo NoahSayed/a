@@ -1,6 +1,6 @@
 // People with guns. They hold up the road, chase the truck, climb on to it, steal its petrol, and fight each other's enemies.
 // They warn before they shoot, they need to see you, and some of them would rather live than win.
-import {litres,drain} from './cargo.js';import {truckHit} from './chase.js';
+import {glare} from './fx.js';import {litres,drain} from './cargo.js';import {truckHit} from './chase.js';
 import {V,G,sin,cos,atan2,hypot,min,max,abs,PI,floor,clamp,lerp,smooth,ease,wrap,rnd,pick} from './core.js';
 import * as World from './world.js';import * as Look from './look.js';import * as Props from './props.js';import * as Cars from './cars.js';
 import {makeBody,warmGangs} from './body.js';import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';import {TR,SEATS} from './truck.js';import {S} from './sound.js';import {rumble} from './input.js';
@@ -342,9 +342,11 @@ function stepHazards(d){for(let i=HZ.length-1;i>=0;i--){const h=HZ[i],m=h.m.posi
   Object.assign(h.fl??={id:rnd()*10+10},{x:h.x,y:h.on?h.y:ground(h.x,h.z),z:h.z,k:.62*min(1,h.t*6,(4-h.t)*2),vx:h.on?TR.v.x:0,vz:h.on?TR.v.z:0});
   if((h.fx-=d)<0){h.fx=.1;if(h.on)Look.puff(h.x+(rnd()-.5)*1.1,h.y+.05,h.z+(rnd()-.5)*1.1,{vx:TR.v.x*.9,vz:TR.v.z*.9,vy:1+rnd()*1.3,s:.12+.14*rnd(),g:-.1,l:.4,glow:1.7,r:1,gn:.36,b:.05});else flames(h.x,ground(h.x,h.z)+.1,h.z,1.8,1)}if((h.bite=(h.bite||0)-d)<0){h.bite=.6;scorch(h.x,h.z,h.on?1.5:1.3,5,h.on&&h.on.lz>1.4?0:3)}if(h.t>4)endHz(i)}}
 // ---- torches: a glowing lens and a beam on the gun when it is dark or thick. No real lights ----
-const torches=[];const tg=new V.SphereGeometry(.035,8,6),tm=new V.MeshBasicMaterial({color:new V.Color(9,7,4)});
+const torches=[];const tg=new V.CircleGeometry(.021,18).rotateY(PI).translate(0,0,-.0785),tm=new V.MeshBasicMaterial({color:new V.Color(3.4,2.7,1.7)}),tk=(()=>{const L=[[.017,.017,.1,-.02],[.027,.018,.03,-.066],[.02,.02,.012,.02]].map(([a,b,l,z])=>new V.CylinderGeometry(a,b,l,14).rotateX(-PI/2).translate(0,0,z));return L})();
+/** lamps on their guns dazzle only who they point at */
+export function torchGlare(){for(const t of torches)if(t.visible){v1.set(0,0,-1).applyQuaternion(t.quaternion);glare(t.position.x,t.position.y,t.position.z,v1.x,v1.y,v1.z,.2,.75)}}
 function stepTorches(){const dark=(G.vis??60)<=63||(G.storm||0)>.3;let n=0;for(const r of RA){r.torch=false;if(!dark||n>=5||!r.b||!r.gm||r.gm.fall||r.car||r.on||r.nd>60||!(r.s==='idle'||r.s==='hunt'||r.s==='cover')||r.look===3&&r.rank==='normal')continue;
-  let t=torches[n];if(!t){t=torches[n]=new V.Group();t.add(new V.Mesh(tg,tm));if(Look.beam)t.add(Look.beam(13,1.5,.06));Look.scene.add(t)}n++;r.torch=true;t.visible=true;const g=r.gm;v1.set(0,.03,-1).applyQuaternion(g.quaternion);t.position.copy(g.u.muzzle).applyQuaternion(g.quaternion).add(g.position);t.lookAt(v2.copy(t.position).sub(v1))}
+  let t=torches[n];if(!t){t=torches[n]=new V.Group();t.add(new V.Mesh(tg,tm));for(const g of tk){const m=new V.Mesh(g,Look.M.dark);m.castShadow=true;t.add(m)}if(Look.beam)t.add(Look.beam(13,1.5,.06));Look.scene.add(t)}n++;r.torch=true;t.visible=true;const g=r.gm;v1.set(0,.03,-1).applyQuaternion(g.quaternion);t.position.copy(g.u.muzzle);t.position.y-=.052;t.position.z+=.13;t.position.applyQuaternion(g.quaternion).add(g.position);t.lookAt(v2.copy(t.position).sub(v1))}
  for(let i=n;i<torches.length;i++)torches[i].visible=false}
 // ---- everybody ----
 export function stepRaiders(d){stepHazards(d);if(!RA.length&&!RA.camps.length){director(d);return}FR++;
