@@ -4,7 +4,7 @@ Read `WISHES.md` first, then this. Codex's jobs (C1 to C9) are written out in `T
 Go on from the first open box with your own name. Stop at the usage limit that is written in `WISHES.md`.
 
 ## What this game is
-Up to four friends on one screen turn a wreck into a war truck and drive it through one long night to the last convoy. Five ideas carry the game. Whatever we make has to serve one of them.
+Up to four friends on one screen turn a wreck into a war truck and drive it through one long night to the last convoy. Five ideas carry the game. They are Claude's proposal of 27 Dec, made from what the owner asked for. The owner was told in short and can drop or change each one.
 
 1. **The truck is one of the crew.** You build it, hide in it, hang on to it and repair it while it burns. It is your health bar, your store and your weapon.
 2. **Your screen can lie, your friends' screens cannot.** Bitten people see things that are not there. On one TV, looking at your friend's screen is not cheating, it is how you stay alive. (Dead Space 3 did this online, one player saw what the other did not. On a couch it is much stronger.)
@@ -40,6 +40,12 @@ Claude
 - [ ] 1e. The yard is a workshop at night: a roof over the trucks, warm lamps over each place, tool wall, painted signs (WHEELS, GUNS, CLOTHES), a fire to stand at. Things in the hand are held low. One vehicle stands ready for people who want to go at once
 - [ ] 1f. Physics, the rest of the owner's list: buses and lorries give a little when rammed, people push loose things and doors, bodies under wheels, things slide off a bonnet or out of an open back. Flame pipes for your own car
 - [ ] 1g. Small things seen on 27 Dec: a step hangs in the air under the truck between cab and bed, the car in the first film picture seems to float, the lantern at the forest cabin is a flat bright box, a rough plank stands in the front of the menu on phones, two climbs that fail (at 29.6, 289 and 34.3, -159.4)
+- [ ] 1h. Wishes that got lost, found by the review of 27 Dec:
+  - [x] The radiation meter never lies ("only reacts to real monsters and hot spots"). It did for bitten people in the front seats. `test/lies.cjs` watches it now
+  - [ ] Cars can be locked like the truck. Today a raider always gets a car door open at the first pull, also when that car is your ride
+  - [ ] Hands, arms and legs never pass through things or each other: a test that measures it for people, raiders and infected up close, and pictures of holding, pulling, carrying, steering, climbing in
+  - [ ] Bug hunt by eye through what nobody has looked at since: climbing, carrying, throwing, garage menu, end screen, being dragged and healed
+  - [ ] Buggy, van and tanker still have the old, rough bodies. All other cars were made again with measured shapes
 
 Codex: C1 warm-up, C2 raiders as a team, C3 infected with senses, C4 sounds
 
@@ -60,13 +66,13 @@ Claude
 Codex: C8 the deck of lies
 
 ## Round 4: everything made again, better
-- [ ] 4a. Study the owner's assets, write down in `ASSETS.md` how they are built and what each licence allows (X9)
+- [ ] 4a. Study the owner's assets, write down in `ASSETS.md` how they are built and what each licence allows (X9). Read on in open code and on the web how others do it (the owner's wish), the open list is in `REFERENCES.md`
 - [ ] 4b. Make ours again with what we learned: truck, cars, guns, props, houses, people, one at a time, before and after pictures (X10)
 - [ ] 4c. Real recorded sounds where the licence allows it
 - [ ] 4d. Left over from before: far trees, desert plants, snow that builds up, houses with bolder shapes, more places for the yard, a car as main ride with lamps and looks in the yard, more bumper looks, one lighting pass over the whole trip, speed with four players in the city
 
 ## Round 5: for friends
-- [ ] 5a. A Windows app you start with a double click, made from the same code, no new engine. Comes earlier if 1b shows that the browser is the brake
+- [ ] 5a. A Windows app you start with a double click, made from the same code because that is quickest. Comes earlier if 1b shows that the browser is the brake. The owner also named Godot and the Play Store for later: ask before a big step like that
 - [ ] 5b. Friends who live elsewhere: Steam's Remote Play Together sends a split-screen game over the internet, only the host needs it. So no online code
 - [ ] 5c. Steam page, trailer from the pictures of 2d, price. Only when the owner says so
 

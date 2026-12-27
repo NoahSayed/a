@@ -777,8 +777,7 @@ export function resetPlayer(p, seat) {
   gcd: 0,
   selfUp: undefined,
   wf: 0,
-  beh: 0,
-  fake: 0
+  beh: 0
  });
  p.body.show(true);
  p.phan.show(false);

@@ -936,7 +936,7 @@ export function stepHeal(p, d) {
    p.rads = max(0, p.rads - HEAL[h.k][2]);
    if (h.k === 'antidote') {
     p.bite = 0;
-    p.pg = p.wr = p.wf = p.fake = 0;
+    p.pg = p.wr = p.wf = 0;
     p.phan.show(false);
     p.wrong.show(false);
    }

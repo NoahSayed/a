@@ -19,38 +19,42 @@ What was decided from it is in `DECISIONS.md`. The owner's words are below the t
 | Film before the name | Done | A car in the first picture seems to float (1g) |
 | **Truck and cars** | | |
 | Real driving, damage, repair, winch | Done | How it feels is for the owner to say |
-| Doors that open, shut, lock and break off | Done | |
+| Doors that open, shut, lock and break off | Partly | Only the truck can be locked, cars cannot (1h) |
 | Three trucks, change on the way, change the engine, stripes, paint | Done | |
 | Raiders' cars to drive, with guns on them, upgrades for cars too | Done | |
-| More body types with real shapes, a bus | Done | Made again when the owner's assets are here (4b) |
-| Front parts, side parts, spikes, three guns for the back | Done | Flame pipes for your own car (1f) |
+| More body types with real shapes, a bus | Partly | Buggy, van and tanker still have old bodies (1h). All made again when the owner's assets are here (4b) |
+| Front parts, side parts, spikes, three guns for the back | Partly | Full choice for the truck. Cars get a plough and side plates. Flame pipes (1f), more fronts (4d) |
 | Tank size for each vehicle, real cans, siphon only with an empty jug | Done | |
-| Bigger roads with left cars like in the films | Done | A longer road (2c) |
+| Bigger roads with left cars like in the films | Partly | One motorway in the desert and the big street in the city. More of it, and longer (2c) |
 | **Enemies** | | |
 | Infected of many kinds, truly scary, hunts with signs | Done | Senses you can play with (C3) |
 | Runners and huge mutants on the road, ramming, the jerk | Done | |
 | Raiders in gangs, roadblocks, chases, boarding, raids | Done | Fight as a team (C2), a boss with a big gun (C7) |
 | Raiders and cars like in Mad Max | Partly | Desert gang looks like lifeguards (1d) |
 | Scares with a button to escape | Done | |
-| Things that are not there only after a bite, antidotes | Done | Much more of it (round 3, C8) |
+| Things that are not there only after a bite, antidotes, a meter that never lies | Done | Much more of it (round 3, C8) |
 | **World** | | |
 | Desert, forest, snow, city, buildings, garages, camps, loot, crafting | Done | Bolder houses, far trees, plants (4d) |
 | Storm, rain, snow, fog, lightning, wind | Done | Snow that builds up (4d) |
 | Haze and darkness cut the view, for enemies too | Done | |
 | **Physics** | | |
-| Jump, slide, climb, kick, throw | Done | Two climbs fail (1g) |
+| Jump, slide, climb, kick, throw | Partly | Two climbs fail (1g) |
 | Loose things that stay where they are, stored in the truck | Done | |
 | Dead cars give way, pushing by hand | Done | |
-| Physics proper everywhere, nothing overlaps | Partly | Buses, people against things and doors, bodies under wheels, things on bonnets (1f) |
+| Physics proper everywhere, nothing overlaps | Partly | Buses, people against things and doors, bodies under wheels, things on bonnets (1f), hands and legs through things (1h) |
+| Getting in and out, changing seats, being dragged out, seen as movements | Done | |
+| Big, good explosions | Done | Sound of it (C4) |
 | **Looks** | | |
 | A style of its own, high detail where it counts | Partly | Too much grain everywhere (1c), then round 4 |
 | People | Partly | Heads, necks, hands, sleeves (1d) |
-| Guns with many real parts | Done | Made again with what we learn (4b) |
+| Guns with many real parts, several to switch between, scanner or gun | Done | Made again with what we learn (4b) |
 | Realistic light, torch and headlights | Done | One more pass over the whole trip (4d) |
 | Better materials (Fab) | Partly | Free photos are in. Waits for the owner's assets (4a) |
 | **It must not lag** | Partly | Much faster in our tests, but no number from a real computer yet (1b) |
+| **Words** in the menus and the game: clear, simple | Done | Checked again with every new thing |
+| **Look and learn:** other games, films, open code | Partly | A list is still open in `REFERENCES.md` (4a) |
 | **Sound** | Partly | Made, but nobody has listened to it (C4, 4c) |
-| **Later:** a real app, selling | Open | Round 5 |
+| **Later:** a real app (Windows, Godot, Play Store), selling | Open | Round 5 |
 
 ## How to work
 - Write down every wish here, every time.
@@ -178,3 +182,4 @@ What was decided from it is in `DECISIONS.md`. The owner's words are below the t
 - "Think it out in depth and then plan what we gotta do, and seeing the game's direction how we can improve everything even more" -> a deep plan, written down here and told to the owner in short.
 - "wtf do I tell codex?" -> the owner wants one short message to paste, nothing more.
 - "Add in the repo how and what we follow, what my decisions are and what stuff I have asked for. Make a review, build, then review again, and use a multi-agent setup to make it better. Add that in your how-to and also GitHub" -> `HOW_WE_WORK.md`, `DECISIONS.md`, the table at the top of this file, roles for helpers in `team/roles/`. Every job goes through plan, review, build, review.
+- "Write down what you are gonna do first and then start building that, so whenever ChatGPT starts it can just pick up. It shouldn't halt your progress in any manner" -> the table at the top of `team/claude.md` (what Claude does now, in which files, what comes next, what is free for Codex) and "Nobody waits" in `TEAM.md`.

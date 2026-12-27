@@ -1,5 +1,6 @@
 // What is not there: scares nobody can shoot, and what a bitten player sees. Only that player's own screen lies, the others show the truth.
 // The figures (p.wrong, p.phan) are on the layer of one player's camera. Real infected make the controller pulse, lies never do.
+// The radiation meter never lies either (the owner's rule): it is how a bitten player finds out what is true.
 import {V, G, sin, cos, min, max, abs, hypot, PI, wrap, rnd, pick} from './core.js';
 import {los, inside, LAMPS} from './world.js';
 import {INTER} from './places.js';
@@ -18,7 +19,7 @@ export function scare(p) {
  if (out && M.some(q => realNear(p, q))) a.push('behind');
  if (p.bite) {
   if (out) a.push('behind', 'rustle');
-  if (p.mode === 'seat' && p.seat < 2) a.push('knock', 'face', 'face', 'meter');
+  if (p.mode === 'seat' && p.seat < 2) a.push('knock', 'face', 'face');
   a.push('whisper', 'phantom', 'phantom', 'friend');
  }
  if (out && !M.some(q => realNear(p, q)) && abs(TR.spd) < 1) a.push('dash');
@@ -80,8 +81,7 @@ export function scare(p) {
     rumble(p, 80, 0.5);
    }, q)
   );
- } else if (k === 'meter') p.fake = 2.2;
- else if (k === 'phantom') {
+ } else if (k === 'phantom') {
   const r = p.wyaw + (rnd() - 0.5) * 0.8,
    e = 9 + rnd() * 6,
    x = p.head.x - sin(r) * e,
@@ -104,7 +104,7 @@ export function scare(p) {
  p.calm = (18 + rnd() * 22) * (p.bite ? 1.15 - 0.6 * p.bite : 1.5);
 }
 const realNear = (p, q) => q.b && (q.s === 'hunt' || q.s === 'stalk') && q.t !== 'brute' && hypot(q.x - p.x, q.z - p.z) < 30;
-/** once per frame for every player: what only this player's screen shows. p.wr: a friend looks wrong, p.wf: a face in the cab, p.beh: turn round and it is there, p.fake: the meter lies */
+/** once per frame for every player: what only this player's screen shows. p.wr: a friend looks wrong, p.wf: a face in the cab, p.beh: turn round and it is there */
 export function stepLies(p, d) {
  if (p.wr > 0) {
   p.wr -= d;
@@ -173,9 +173,5 @@ export function stepLies(p, d) {
    }
   }
   if (p.beh <= 0) p.by0 = undefined;
- }
- if (p.fake > 0) {
-  p.fake -= d;
-  p.geig = max(p.geig, 0.9 * min(1, p.fake));
  }
 }

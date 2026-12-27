@@ -40,7 +40,7 @@ A small fix (one line, one word, one wrong size) needs one sentence of plan and 
 ## What we follow when we make something
 - **One slice at a time, until it is right.** A slice is done when somebody who has never seen the game gets through it without asking, it runs at 60 pictures a second, and every photo of it gets three times yes: good, real, physically possible.
 - **What is on the screen most gets the most work:** own hands, friends, cab, road, truck. Then enemies up close. Then everything else.
-- **Calm surfaces, loud shapes.** Big clear shapes and few colours. Fine detail only on hands, guns, faces and the truck.
+- **Calm surfaces, loud shapes.** Bold, chunky, a little exaggerated, every place and thing with its own character and its own strong colour (the owner's wish). The ground and the walls behind them stay calm, so that a quarter of a screen can be read. Fine detail where people look: hands, guns, faces, the truck, raiders and their cars.
 - **Physically possible.** Nobody walks through walls, no limbs through things, nothing floats, nothing glows without a source.
 - **Fair.** A player can see or hear what is about to hurt them, and has a second to do something about it.
 - **Fun for one to four on one screen**, with controllers and easy aiming. Scary, grounded, realistic but a little cartoonish. No boring small games, no gore jokes.

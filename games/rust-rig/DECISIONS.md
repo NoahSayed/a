@@ -10,11 +10,12 @@ Only the owner changes these. If two lines disagree, the newer one counts. The f
 | 26 Dec | Split screen on one couch, up to four people, controllers, little aiming. The mood of Machine Party |
 | 26 Dec | Three small games in one: tried, dropped ("boring concept") |
 | 26 Dec | The game about filming: dropped, too close to a game that exists. Its realistic horror stays |
-| 26 Dec | **Rust Rig it is:** something between Dying Light, Mad Max, Phasmophobia and silly co-op games, with infected and raiders like in Fallout |
+| 26 Dec | **Rust Rig it is:** something between Dying Light, Mad Max, Phasmophobia and silly co-op games, with infected, raiders and mutants |
 | 26 Dec | Grounded people, no "flesh parts" jokes |
 | 26 Dec | PC first. A web version for testing, a real app later |
-| 26 Dec | Realistic but cartoonish, a style of its own. Horror characters stay properly scary |
-| 26 Dec | You only see things that are not there after a bite. Antidotes cure it |
+| 26 Dec | Realistic but cartoonish, a style of its own: bold, chunky, in the spirit of One Piece's world, made of real parts. Horror characters stay properly scary |
+| 26 Dec | Infected and mutants learn from Fallout, raiders and their cars from Mad Max, moving from Dying Light. Our own designs |
+| 26 Dec | You only see things that are not there after a bite. Antidotes cure it. The radiation meter never lies |
 | 26 Dec | In your hands is either the scanner or a gun, never both |
 | 26 Dec | Everybody sees less in the dark, in haze and in bad weather, the enemies too |
 | 26 Dec | Runners and huge mutants on the road: ram them, steer round them, feel it in the truck |
@@ -40,10 +41,12 @@ Only the owner changes these. If two lines disagree, the newer one counts. The f
 | 27 Dec | What goes in the link must be proper |
 | 27 Dec | **Claude and Codex build the game together**, through GitHub, as much by themselves as possible |
 | 27 Dec | **Plan, review, build, review again, with several agents.** Written down in `HOW_WE_WORK.md` |
+| 27 Dec | Claude writes down what it does first, then builds. Codex picks up whenever it starts, and that must never hold Claude up |
 
 ## Waits for the owner
+- The five ideas in `PLAN3.md` (truck as one of the crew, screens that lie, a load for every trip, nobody just sits there, no trip like the last): proposals, told to the owner on 27 Dec. No answer yet
 - Codex's finished work: does each piece wait for a yes, or does everything that passes go in by itself? Until then it waits for a yes
-- Which load comes first: church bell, old dynamite, pig, or a huge infected asleep in a cage (plan 2a)
+- If there is a load: which one first, church bell, old dynamite, pig, or a huge infected asleep in a cage (plan 2a)
 - Which computer the game is played on, and what "Show speed" says there (Settings, Screen)
 - The assets, and the licence of each. Sounds are welcome too
 - How the driving feels with a real controller, and how the game sounds. No machine here can feel or hear that
