@@ -60,6 +60,7 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
 - [x] W8g. No more pink speckles on far lit ground (bumps smaller than a pixel fade out); paint on guns is chipped and rusty
 - [x] W8h. Smarter enemies: infected and raiders find a real way round walls, parked trucks and through doors (tests: `aistk*.cjs`; city 70% -> about 97% reach you)
 - [x] W8i. Raider drivers: nine feelers as wide as the car, they turn round in time when they come from ahead, a real way back to the road when lost (test `chs.cjs`)
+- [x] W19. Carrying by hand: fuel can, wheel, engine and winch hook are real things in the world, held with real hands (handle, rim, lifting rings), friends see them too. City glow now fades into smoke instead of a flat orange cut-out
 - [x] W18. Harpoon (`harpoon.js`, garage upgrade): the back right place shoots a hook on a rope. Low on a raider car it rips a wheel off, high it pulls the driver out, huge ones lose their balance, small ones are dragged away. Test `hrp.cjs`: wheel, driver, brute, runner and a miss all work
 - [x] W17. Six nights (`nights.js`): each win opens the next one, picked in the menu: first night, the long storm, lights out, raider night, the hunt, no mercy. Truck and guns are kept, more loot on hard nights. Bots tried nights 4, 5 and 6
 - [x] W16. Footprints (`prints.js`): boots, bare feet, drag marks of crawlers in snow, sand and mud, fade after four minutes
