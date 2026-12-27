@@ -60,6 +60,7 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
 - [x] W8g. No more pink speckles on far lit ground (bumps smaller than a pixel fade out); paint on guns is chipped and rusty
 - [x] W8h. Smarter enemies: infected and raiders find a real way round walls, parked trucks and through doors (tests: `aistk*.cjs`; city 70% -> about 97% reach you)
 - [x] W8i. Raider drivers: nine feelers as wide as the car, they turn round in time when they come from ahead, a real way back to the road when lost (test `chs.cjs`)
+- [x] W17. Six nights (`nights.js`): each win opens the next one, picked in the menu: first night, the long storm, lights out, raider night, the hunt, no mercy. Truck and guns are kept, more loot on hard nights. Bots tried nights 4, 5 and 6
 - [x] W16. Footprints (`prints.js`): boots, bare feet, drag marks of crawlers in snow, sand and mud, fade after four minutes
 - [x] W15. Scares for everybody: a crawler creeps in under a truck that is parked too long (scraping and dust first, then it takes a leg; test `und.cjs`), the cab radio crackles when something hunts near the truck, friends lower their guns when nothing is near, headlights show people whole
 - [x] W14. Fire: every fire (drums, bottles, burning cars, engine) uses the real flames, leans back with speed and lights the ground and people near it. Fire bottles break on the truck and burn there (test `bot.cjs`), burning drums are rusty drums glowing from inside (test `drm.cjs`)
