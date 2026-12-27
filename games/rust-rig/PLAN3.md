@@ -60,6 +60,8 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
 - [x] W8g. No more pink speckles on far lit ground (bumps smaller than a pixel fade out); paint on guns is chipped and rusty
 - [x] W8h. Smarter enemies: infected and raiders find a real way round walls, parked trucks and through doors (tests: `aistk*.cjs`; city 70% -> about 97% reach you)
 - [x] W8i. Raider drivers: nine feelers as wide as the car, they turn round in time when they come from ahead, a real way back to the road when lost (test `chs.cjs`)
+- [x] W20. Fairer trips: starting ammo and guns fit the number of players and the area, supplies are left at every checkpoint, and with a bandage you can get yourself up when nobody is left standing. Four bots now get from the snow deep into the city (before: they died at the snow gate), two bots reached the convoy from the city
+- [x] W21. Shared cab view with three players is wider and closer; knocked over you look along the ground
 - [x] W19. Carrying by hand: fuel can, wheel, engine and winch hook are real things in the world, held with real hands (handle, rim, lifting rings), friends see them too. City glow now fades into smoke instead of a flat orange cut-out
 - [x] W18. Harpoon (`harpoon.js`, garage upgrade): the back right place shoots a hook on a rope. Low on a raider car it rips a wheel off, high it pulls the driver out, huge ones lose their balance, small ones are dragged away. Test `hrp.cjs`: wheel, driver, brute, runner and a miss all work
 - [x] W17. Six nights (`nights.js`): each win opens the next one, picked in the menu: first night, the long storm, lights out, raider night, the hunt, no mercy. Truck and guns are kept, more loot on hard nights. Bots tried nights 4, 5 and 6
