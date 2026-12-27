@@ -104,7 +104,7 @@ float far=smoothstep(7.,30.,dist);if(far>.02){vec2 q=vP.zx*.097;A=mix(A,textureG
 if(wb>.03){vec4 B=textureGrad(tA,vec3(p,float(b)),dx,dy),Bn=textureGrad(tB,vec3(p,float(b)),dx,dy);float ka=wa+A.a*.7,kb=wb+B.a*.7,t=max(ka,kb)-mix(.16,.42,edge),x=max(ka-t,0.),y=max(kb-t,0.);float k=y/(x+y);A=mix(A,B,k);An=mix(An,Bn,k);}
 vec3 c=A.rgb;float h=A.a;vec2 g=An.xy*2.-1.;g*=mix(.62,.3,smoothstep(3.,16.,dist))/(1.+1.9*length(g))*mix(1.,.4,clamp(W[4],0.,1.));gR=An.z;c*=.72+.56*n0.r*.5+.28*n1.r;c=mix(c,c*vec3(1.08,.97,.86),n0.a*.5);
 // wind ripples on open sand and drifted snow, long and soft
-float rk=(1.-road)*(1.-steep)*(W[0]>.4||W[3]>.4?1.:0.)*smoothstep(55.,12.,dist),ra=(vP.x*.5+vP.z*1.2)*(s>500.?2.1:4.6)+n0.r*24.+n1.r*5.,rs=sin(ra+.6*sin(ra));g-=normalize(vec2(.5,1.2))*cos(ra+.6*sin(ra))*mix(.2,.14,w)*rk*(1.-ct)*(1.-f*(1.-w));c*=1.+rs*.07*rk;
+float rk=(1.-road)*(1.-steep)*(W[0]>.4||W[3]>.4?1.:0.)*smoothstep(55.,12.,dist),ra=(vP.x*.5+vP.z*1.2)*(s>500.?2.1:4.6)+n0.r*24.+n1.r*5.,rs=sin(ra+.6*sin(ra));g-=normalize(vec2(.5,1.2))*cos(ra+.6*sin(ra))*mix(.105,.12,w)*rk*mix(1.,.3,smoothstep(5.,20.,dist))*(1.-ct)*(1.-f*(1.-w));c*=1.+rs*.085*rk;
 // worn tar is grey, not black: lamps have to show on it
 c*=1.+.75*max(road,ct)*tar*(1.-sandy);
 // painted lines, tyre ruts, mud, ice
