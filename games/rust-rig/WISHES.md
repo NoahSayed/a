@@ -1,6 +1,56 @@
 # What the owner wants (keep this up to date, every time)
 
-Newest first inside each part. If two lines disagree, the newer one wins.
+What was decided from it is in `DECISIONS.md`. The owner's words are below the table. Newest first inside each part. If two lines disagree, the newer one wins.
+
+## Where every wish stands (27 Dec)
+
+**Done** works and was tested. **Partly** works, but is not good enough yet. **Open** is not made. Numbers point to `PLAN3.md`, C numbers to `TEAM.md`.
+
+| Asked for | Stands | What is left |
+|---|---|---|
+| **Playing together** | | |
+| One screen for one to four people, controllers | Done | Nobody has tried it with a real controller here |
+| Easy aim, aiming down the guns | Done | |
+| Everybody has something to do | Partly | C6 measures it |
+| **The start** | | |
+| New menu, settings for everything | Partly | Runs off small and low screens (1a) |
+| Safe place, put together vehicle, parts, guns, clothes | Partly | Works, looks poor (1e). Car or pickup with lamps and looks in the yard, more places (4d) |
+| Gate, then the goal on the screen | Done | |
+| Film before the name | Done | A car in the first picture seems to float (1g) |
+| **Truck and cars** | | |
+| Real driving, damage, repair, winch | Done | How it feels is for the owner to say |
+| Doors that open, shut, lock and break off | Done | |
+| Three trucks, change on the way, change the engine, stripes, paint | Done | |
+| Raiders' cars to drive, with guns on them, upgrades for cars too | Done | |
+| More body types with real shapes, a bus | Done | Made again when the owner's assets are here (4b) |
+| Front parts, side parts, spikes, three guns for the back | Done | Flame pipes for your own car (1f) |
+| Tank size for each vehicle, real cans, siphon only with an empty jug | Done | |
+| Bigger roads with left cars like in the films | Done | A longer road (2c) |
+| **Enemies** | | |
+| Infected of many kinds, truly scary, hunts with signs | Done | Senses you can play with (C3) |
+| Runners and huge mutants on the road, ramming, the jerk | Done | |
+| Raiders in gangs, roadblocks, chases, boarding, raids | Done | Fight as a team (C2), a boss with a big gun (C7) |
+| Raiders and cars like in Mad Max | Partly | Desert gang looks like lifeguards (1d) |
+| Scares with a button to escape | Done | |
+| Things that are not there only after a bite, antidotes | Done | Much more of it (round 3, C8) |
+| **World** | | |
+| Desert, forest, snow, city, buildings, garages, camps, loot, crafting | Done | Bolder houses, far trees, plants (4d) |
+| Storm, rain, snow, fog, lightning, wind | Done | Snow that builds up (4d) |
+| Haze and darkness cut the view, for enemies too | Done | |
+| **Physics** | | |
+| Jump, slide, climb, kick, throw | Done | Two climbs fail (1g) |
+| Loose things that stay where they are, stored in the truck | Done | |
+| Dead cars give way, pushing by hand | Done | |
+| Physics proper everywhere, nothing overlaps | Partly | Buses, people against things and doors, bodies under wheels, things on bonnets (1f) |
+| **Looks** | | |
+| A style of its own, high detail where it counts | Partly | Too much grain everywhere (1c), then round 4 |
+| People | Partly | Heads, necks, hands, sleeves (1d) |
+| Guns with many real parts | Done | Made again with what we learn (4b) |
+| Realistic light, torch and headlights | Done | One more pass over the whole trip (4d) |
+| Better materials (Fab) | Partly | Free photos are in. Waits for the owner's assets (4a) |
+| **It must not lag** | Partly | Much faster in our tests, but no number from a real computer yet (1b) |
+| **Sound** | Partly | Made, but nobody has listened to it (C4, 4c) |
+| **Later:** a real app, selling | Open | Round 5 |
 
 ## How to work
 - Write down every wish here, every time.
@@ -127,3 +177,4 @@ Newest first inside each part. If two lines disagree, the newer one wins.
 - "Bro give codex some stuff so it starts working and you both can take on" -> jobs for Codex are in `TEAM.md`, always at least three open ones.
 - "Think it out in depth and then plan what we gotta do, and seeing the game's direction how we can improve everything even more" -> a deep plan, written down here and told to the owner in short.
 - "wtf do I tell codex?" -> the owner wants one short message to paste, nothing more.
+- "Add in the repo how and what we follow, what my decisions are and what stuff I have asked for. Make a review, build, then review again, and use a multi-agent setup to make it better. Add that in your how-to and also GitHub" -> `HOW_WE_WORK.md`, `DECISIONS.md`, the table at the top of this file, roles for helpers in `team/roles/`. Every job goes through plan, review, build, review.

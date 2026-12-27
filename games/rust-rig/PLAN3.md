@@ -25,17 +25,15 @@ Not good enough:
 - Nobody has ever listened to the sounds
 
 ## How we make things
-- **One slice at a time, until it is right.** A slice is done when somebody who has never seen the game gets through it without asking, it runs at 60 pictures a second, and every photo of it gets three times yes: good, real, physically possible.
-- **What is on the screen most gets the most work:** own hands, friends, cab, road, truck. Then enemies up close. Then everything else.
-- **Calm surfaces, loud shapes.** Big clear shapes and few colours. Fine detail only on hands, guns, faces and the truck.
-- **One builds, the other tries to break it.** Claude tests what Codex makes, Codex hunts in what Claude makes.
-- **Every round ends with a better link** and one clear question to the owner.
+Plan, review, build, review: `HOW_WE_WORK.md`. Every round ends with a better link and one clear question to the owner.
 
 ## Round 1: the first ten minutes are right (now)
 Menu, film, yard, gate, motorway, first stop, first fight. Mechanics first, as the owner said. With two of us the enemies no longer have to wait, so Codex works on them at the same time.
 
 Claude
 - [ ] 1a. The sharp picture for slow machines is made and tested: put it in the link. Menu fits small and low screens, and a phone says that it needs a controller or a keyboard
+  - Plan: at low heights the title gets small, the long line under it goes, the buttons stand in two columns and the graphics warning is one short line. "Start the trip" and all four other buttons are on the screen without scrolling at 1920 x 1080, 1280 x 720, 960 x 540, 844 x 390 (phone lying) and 390 x 844 (phone standing). On a device with touch only, the start button gives way to "This game needs a controller or a keyboard. Connect a controller, then press a button on it", and comes back the moment one is there
+  - Proof: `test/menu.cjs` measures every button at these sizes, and pictures of all five
 - [ ] 1b. "Test this computer" in the menu and the settings: half a minute, picks the best level by itself, shows one line to read out or photograph (`Medium, 71 pictures a second, name of the graphics chip`). Then fix what the owner's line shows
 - [ ] 1c. Calmer picture: less grain on ground, wood and walls, round moon, ammo number off the gun, each player has a colour (scarf, health bar, a small mark over the head)
 - [ ] 1d. People made again: head, hair, ears, neck, face, hands, sleeves. First what you see from behind in the cab, then from the front, then the raiders' clothes per gang
@@ -76,7 +74,7 @@ Codex: C8 the deck of lies
 1. Check usage before each step: `list_events` on this session with kinds `rate_limit_event`; read `unifiedWindows.five_hour.utilization` and `seven_day.utilization`. At the limit push and end.
 2. Commit and push after every step to `rust-rig` and the session branch. Look for `codex/*` branches and pull requests between steps.
 3. `index.html` is the playable build and always the same as the live link. Rebuild it only when the tests are green and the pictures are good.
-4. **Make and fix loop.** Look at every picture and answer three questions: is it good, does it look real, could it physically exist (nothing floats, cuts through, bends wrong, glows without a source, or has the wrong size)? One no means: fix it and take the picture again before going on.
+4. Every box goes through the loop in `HOW_WE_WORK.md`. A box is only ticked after the review of the build.
 
 ## Style in one paragraph
 A made-up world with its own character: chunky, exaggerated, hand-built shapes with real parts and thickness, strong outlines, bold colours against dark nights, worn materials with believable light on them. Think of a stylised adventure film, not a photo and not a flat cartoon. Everyday things are oversized and a bit crooked: fat tyres, bulging bonnets, leaning houses, huge signs, trees with thick twisted trunks. The infected break the style on purpose: thin, wrong, wet, quiet and truly frightening. Original designs only.
