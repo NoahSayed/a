@@ -84,3 +84,14 @@ Newest first inside each part. If two lines disagree, the newer one wins.
 - Keep fixing. Stop at 85% usage, start again when it resets, until 85% again.
 - "Upgrade car, more guns, and make truck change you can sometimes, like starter truck as well": upgrade the cars too (not only the truck), more kinds of guns, and more than one truck: choose the starter truck, and change to another one found on the road.
 - The truck ("van"): change the engine if you find another one, add stripes on the front or back, and more customising that is actually useful, not only looks. "Write it all down so you keep making it."
+
+## 27 Dec, the new direction: make every part proper. Order: mechanics, then visuals, then AI
+"If you actually think about it we gotta make everything proper." Not a rushed game: perfect parts of a nice game, one at a time, and keep doing it.
+- **Menu**: "the menu looks so sad, improve it, make it nice, and add settings for everything".
+- **The start**: you begin standing outside, at some random place, where nothing happens even if you wait for hours. You pick everything up yourself: choose and put together your truck, car or pickup, add things and parts to it, then the guns, and your clothes and gear are there as well.
+- **The gate**: then you pass a kind of checkpoint. That starts the game, and you see the goal on the screen.
+- **Doors**: whenever you get in or out, the door opens and closes. It can break off if you do that, or open it, while driving. You must be able to lock the door, otherwise raiders will open it.
+- **Physics** must be proper everywhere.
+- **Cutscene**: make one that plays before the game's name shows, then we go on with our "road trip of hell".
+- **Assets** need a lot of improvement: all the cars and all the things made so far get made again. The owner will drop in assets soon. Study them, understand how they are built, make our own things with what was learned, and use that to improve everything we already have.
+- "For now focus on stuff and write all of this down."

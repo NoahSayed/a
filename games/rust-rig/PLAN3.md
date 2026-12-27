@@ -17,6 +17,22 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
 - Truck model, sky, ground, weather code, surface textures, raiders (code), guns, bag, crafting, garage menus, healing, throwing, petrol, saving between trips, new wording
 - Hallucinations only after a bite, antidotes cure them
 
+## NOW: the owner's new direction (27 Dec). Do these first, in this order
+Mechanics
+- [ ] X1. New main menu: a living scene behind it, proper layout, works with controller, mouse and touch size; full settings (graphics, sound, controls, picture, comfort, game) that are saved
+- [ ] X2. Doors: swing open and shut for everyone who gets in or out, truck and cars. Opened or left open while driving they hit things and tear off. A lock per door; raiders and infected open an unlocked door, a locked one they must smash
+- [ ] X3. The yard: every trip starts on foot in a safe place (one of several, picked at random). No enemies, no clock, however long you wait
+- [ ] X4. In the yard: choose a vehicle (truck, car, pickup), carry and fit its parts (wheels, battery, engine, doors, lamps, petrol), add upgrades and looks, load the bed
+- [ ] X5. In the yard: gun table and wardrobe (clothes and gear per player, seen on the body)
+- [ ] X6. The gate out of the yard: drive through it and the trip begins, the goal shows on screen and stays findable
+- [ ] X7. Opening cutscene before the name, can be skipped; the name; then the yard
+- [ ] X8. Physics pass: people, loose things, doors, cars and truck all push each other in a believable way
+Visuals (after the owner's assets arrive, study first)
+- [ ] X9. Study the owner's assets: write down in `ASSETS.md` how they are built (shape, bevels, materials, wear, size of detail) and the licence of each. Make our own, never copy one in without a licence that allows it
+- [ ] X10. Rebuild with that: truck, cars, guns, props, buildings, people, one at a time, each with before and after pictures
+AI
+- [ ] X11. Raiders and infected: use doors, cover, flanks, calls, fear; then the companions
+
 ## Steps
 - [x] A. World: road -420 to 1660, dead city, 21 buildings, 4 garages, 4 camps, 183 things to use (`places.js`)
 - [x] B. Driving: tyres, gears, weight, chunky truck, four raider cars (`drive.js`, `carbody.js`, `cars.js`)
