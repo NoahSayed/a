@@ -15,7 +15,7 @@ void main(){v=B;ht=C.z;gy=D.w;sz=A.w;u=position.xy;kd=C.x<0.?1.:0.;float t=abs(C
 vec3 w;float d=length(cameraPosition-c);if(C.w>0.){vec3 a=D.xyz*C.w;float l=length(a);vec3 dir=l>.001?a/l:vec3(0.,1.,0.);vec3 sd=normalize(cross(dir,vd)+1e-5);w=c+sd*position.x*max(A.w*.5,d*.0011)+dir*(position.y*(l+A.w)*.5);}
 else{float cs=cos(C.y),sn=sin(C.y);vec2 q=mat2(cs,sn,-sn,cs)*position.xy*A.w*(kd>.5?.5:.72);w=c+r*q.x+up*q.y;}
 W=w;float m=mod(floor(t),8.);vec2 at=vec2(mod(m,4.),floor(m/4.)),uv=position.xy*.5+.5;if(fract(t)>.5)uv.x=1.-uv.x;uv=clamp(uv,.01,.99);uT_=vec2((at.x+uv.x)*.25,1.-(at.y+1.-uv.y)*.25);
-L=kd>.5?vec3(1.):lit(c);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);v.a*=kd>.5?1.:smoothstep(.15,1.1,d);}`,
+L=kd>.5?vec3(1.):lit(c);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);v.a*=kd>.5?(A.w<.05?smoothstep(.5,2.6,d):1.):smoothstep(.15,1.1,d);}`,
  fragmentShader:`varying vec4 v;varying vec2 u,uT_;varying vec3 L,W;varying float ht,gy,sz,kd;uniform sampler2D tN,tS;uniform float uF,uT,fden;uniform vec3 fcol,amb,key;${FOGFN}
 void main(){if(kd>.5){float r=length(u);if(r>1.)discard;float k=pow(max(0.,1.-r),1.6),hot=smoothstep(.55,1.,1.-r);vec3 c=(v.rgb*k+vec3(1.,.95,.85)*hot*max(v.r,max(v.g,v.b))*.6)*v.a;gl_FragColor=vec4(c*exp(-fden*length(W-cameraPosition)*.6),0.);return;}
 float d=texture2D(tS,uT_).r,li=texture2D(tS,uT_-vec2(0.,.5)).r;vec4 n=texture2D(tN,uT_*1.7+uT*.02);float a=smoothstep(.02,.75,d*(.55+.9*n.g)-(1.-v.a)*.12*(1.-d));a*=smoothstep(-.02,.22*min(sz,1.6),W.y-gy);
