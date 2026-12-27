@@ -60,6 +60,7 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
 - [x] W8g. No more pink speckles on far lit ground (bumps smaller than a pixel fade out); paint on guns is chipped and rusty
 - [x] W8h. Smarter enemies: infected and raiders find a real way round walls, parked trucks and through doors (tests: `aistk*.cjs`; city 70% -> about 97% reach you)
 - [x] W8i. Raider drivers: nine feelers as wide as the car, they turn round in time when they come from ahead, a real way back to the road when lost (test `chs.cjs`)
+- [x] W22. Trader (`trader.js`): a cart with awning and lantern stands by the road, somewhere else on every trip (13 possible places, two or three used). Sells ammo, bandages, a real fuel can, a gun and more for scrap, buys car parts, gives tips. Ducks when infected are close, closes when shot at. Test `trt.cjs`
 - [x] W20. Fairer trips: starting ammo and guns fit the number of players and the area, supplies are left at every checkpoint, and with a bandage you can get yourself up when nobody is left standing. Four bots now get from the snow deep into the city (before: they died at the snow gate), two bots reached the convoy from the city
 - [x] W21. Shared cab view with three players is wider and closer; knocked over you look along the ground
 - [x] W19. Carrying by hand: fuel can, wheel, engine and winch hook are real things in the world, held with real hands (handle, rim, lifting rings), friends see them too. City glow now fades into smoke instead of a flat orange cut-out

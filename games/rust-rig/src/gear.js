@@ -44,7 +44,7 @@ const TB={locker:[['scrap',1,3,.8],['cloth',1,2,.5],['bullets',6,12,.35],['shell
 export function take(p,k,extra=[]){const got=[...extra];if(k==='raider'&&rnd()<.4){const L=4+floor(rnd()*9);addItem('can',p.x+cos(p.yaw)*.6,p.z-sin(p.yaw)*.6,{temp:true,L});got.push('a can with '+L+' L')}for(const[i,a,b,c]of TB[k]||TB.locker)if(rnd()<c||got.length===0&&i===(TB[k]||TB.locker)[0][0]){const n=add(i,Math.round((a+floor(rnd()*(b-a+1)))*(G.mod?.loot||1)));if(n>0)got.push(words(i,n))}note(p,got.length?'Found '+got.join(', '):'Nothing left here',4);S.ui(1.4)}
 G.loot=(x,z,k)=>{for(let i=0;i<2;i++)addItem(rnd()<.5?'scrap':'ammo',x+(rnd()-.5),z+(rnd()-.5),{temp:true})};
 // ---- making things ----
-const cost=c=>Object.entries(c).map(([k,n])=>words(k,n)).join(', '),can=c=>Object.entries(c).every(([k,n])=>(bag[k]||0)>=n),pay=c=>{for(const k in c)bag[k]-=c[k]};
+export const cost=c=>Object.entries(c).map(([k,n])=>words(k,n)).join(', '),can=c=>Object.entries(c).every(([k,n])=>(bag[k]||0)>=n),pay=c=>{for(const k in c)bag[k]-=c[k]};
 const MAKE=[['bandage',1,{cloth:2}],['shells',4,{scrap:1,powder:1}],['bullets',12,{scrap:1,powder:1}],['bolts',4,{scrap:1,cloth:1}],['flares',2,{powder:1,chem:1}],['molotov',1,{cloth:1,chem:1}],['pipebomb',1,{scrap:2,powder:2,wire:1}]],BENCH=[['rifle',8,{scrap:2,powder:1}],['medkit',1,{cloth:2,chem:2}],['antidote',1,{chem:3,food:1}],['part',1,{scrap:5}]];
 export const UPS={armor:[['Steel plates',{scrap:8}],['Welded armour',{scrap:12,part:2}]],engine:[['Tuned engine',{part:2,scrap:4}],['Bigger engine',{part:4,scrap:6}]],tyres:[['Mud tyres',{part:2,scrap:3}]],chains:[['Snow chains',{scrap:5,wire:1}]],tank:[['Long-range tank',{scrap:8,part:1}]],rack:[['Rear rack',{scrap:5}]],ram:[['Steel ram',{scrap:10}]],spikes:[['Side spikes',{scrap:7}]],fire:[['Fire dropper',{part:1,scrap:4,chem:1}]],mount:[['Truck gun',{scrap:8,part:3}]],lights:[['Roof lights',{wire:3,scrap:3}]],boost:[['Boost bottles',{part:2,scrap:4,chem:2}]],harp:[['Harpoon',{part:3,scrap:6,wire:2}]]};
 const PAINTS=[['paint','Paint it ',[[0,'green','As it was'],[1,'sand yellow','Raiders in the desert see you later',{chem:1,cloth:1}],[2,'black','Raiders see you later in the dark',{chem:1,cloth:1}],[3,'raider red','Raiders take you for one of them, until you shoot',{chem:2,cloth:1}],[4,'rescue white','Roadblocks ask for half as much',{chem:1,cloth:1}]]],
@@ -67,6 +67,7 @@ const PAGES={
  paint:p=>({h:'Paint and stripes',r:PAINTS.flatMap(([k,name,list])=>list.map(([n,t,d,c])=>{const on=TR.look[k]===n;return{t:name+t,s:on?'On the truck now. '+d:(c?cost(c)+'. ':'Free. ')+d,ok:!on&&(!c||can(c)),do(){if(c)pay(c);TR.setLook({[k]:n});S.noise(.9,3200,.22,0,'highpass',900);save()}}})),back:'bench'}),
  make:p=>({h:'Make things',r:[...MAKE,...BENCH].map(m=>rowMake(p,m)),back:'bench'}),
  guns:p=>({h:'Improve a gun',r:p.guns.map(g=>{const c={part:1+g.lv,scrap:3+g.lv*2};return{t:WPN[g.id].n+(g.lv?' +'+g.lv:''),s:g.lv>1?'Fully improved':cost(c),ok:g.lv<2&&can(c),do(){pay(c);g.lv++;S.craft?.();note(p,WPN[g.id].n+(WPN[g.id].melee?' hits harder':' hits harder and holds more'));save()}}}),back:'bench'}),
+ trade:(p,g)=>G.tradePage(p,g),
  truck:p=>({h:'Improve the truck',r:Object.entries(UPS).map(([k,l])=>{const n=TR.up?.[k]||0,u=l[n];return u?{t:u[0],s:cost(u[1])+'. '+DOES[k],ok:can(u[1]),do(){pay(u[1]);TR.setUp?.(k,n+1);S.craft?.();note(p,'Fitted: '+u[0]);save()}}:{t:l[l.length-1][0],s:'Fitted',ok:false}}),back:'bench'})};
 export function open(p,k,g){p.menu={k,g,i:0,rp:0};p.lock=true;S.ui()}
 export const page=p=>PAGES[p.menu.k](p,p.menu.g);
@@ -101,6 +102,7 @@ const rdNote=(p,o)=>({k:'nt'+o.n.i,t:'{use}: read the note',do(){readNote(o.n);o
 export function noteHere(p,bd){for(const o of INTER)if(o.k==='note'&&hypot(o.x-p.x,o.z-p.z)<min(1.3,bd+.1)&&abs(wrap(atan2(-(o.x-p.x),-(o.z-p.z))-p.yaw))<.6)return rdNote(p,o);return null}
 /** can: the fuel can in the hands. Then only things that give or take petrol count */
 export function useHere(p,can){let b=null,bd=1.9;for(const o of INTER){if(o.off||can&&o.k!=='pump'&&!(o.k==='wreck'&&o.fuel>0))continue;const e=hypot(o.x-p.x,o.z-p.z)-(o.k==='note'?.5:0);if(e<min(bd,(o.r||1.6)+.3)&&(e<.6||abs(wrap(atan2(-(o.x-p.x),-(o.z-p.z))-p.yaw))<1.1)){if(o.used&&o.k!=='door'&&o.k!=='bed'&&o.k!=='radio'&&o.k!=='note')continue;b=o;bd=e}}
+ if(!can){const u=G.traderHere?.(p);if(u)return u}
  if(!can)for(const g of GARAGES)if(near(p,g.bench.x,g.bench.z,1.9))return{k:'bn',t:'{use}: use the workbench',do(){open(p,'bench',g)}};
  if(b){const o=b;
   if(o.k==='door')return{k:'dr',t:o.isOpen?'{use}: close the door':'{use}: open the door',do(){o.isOpen=!o.isOpen;S.open?.('door');if(o.c)o.c.off=o.isOpen}};
