@@ -4,7 +4,7 @@ import {mergeGeometries,mergeVertices} from 'three/addons/utils/BufferGeometryUt
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js';
 import {M,terrainMat,leafMat,grassMat} from './look.js';
 import {buildPlaces,finale,X,XC,small,car as wreckCar,At} from './places.js';
-export {hold,GARAGES,CAMPS,INTER,cull,setFog,stationSign,tube as stationTube} from './places.js';
+export {hold,WRK,GARAGES,CAMPS,INTER,cull,setFog,stationSign,tube as stationTube} from './places.js';
 const R=rng(11);
 export const START=-420,END=1660,LOG_S=482,GATE_S=905,CHECK=[-400,345,668,1040];
 const rx0=s=>s<0?smooth(95,170,-s)*(1-smooth(330,380,-s))*(13*sin(s*.0165)+5*sin(s*.037)):smooth(20,90,s)*(16*sin(s*.0125)+7*sin(s*.031));
@@ -157,9 +157,9 @@ function strew(CA,BU,FE,clear){
  // leaves all over a bush, so its edge is leaves and not a ball
  const leafy=(()=>{const m=mk();for(let i=0;i<620;i++){const y=u(-.2,1),e=Math.sqrt(max(0,1-y*y)),a=bR()*6.283,r=u(.62,1.02),x=cos(a)*e*r,z=sin(a)*e*r,b=a+u(-1.2,1.2),l=u(.12,.22);m.leaf(x,y*.72*r+.04,z,cos(b)*l,u(-.08,.1),sin(b)*l,u(.022,.04),[x,y+.35,z],r<.8?'#0f140a':'#232d17',pick(r<.8?['#222c14','#1b2410']:['#4a5a2c','#5d6a34','#3b4a24','#6a6f3a']))}for(let i=0;i<9;i++){const a=i*2.4,o=u(.2,1.1);m.spike(0,-.05,0,cos(a)*sin(o)*.9,cos(o)*.75,sin(a)*sin(o)*.9,.02,'#2a2018','#3a2e20',.3)}return m.done()})();
  // paper, broken glass and chips of brick in the streets
- const trash=(()=>{const m=mk();for(let i=0;i<5;i++){const x=u(-1,1),z=u(-1,1),a=bR()*6.283,w=u(.07,.12),h=w*1.35,c=pick(['#b0a890','#9d9278','#8a8a86','#a89a70']),V4=[[-w,-h],[w,-h],[w,h],[-w,h]].map(([p,q],k)=>m.v(x+p*cos(a)-q*sin(a),.012+(k===2?u(0,.05):0),z+p*sin(a)+q*cos(a),[0,1,0],c));m.t(V4[0],V4[2],V4[1],V4[0],V4[3],V4[2])}
+ const trash=(()=>{const m=mk();for(let i=0;i<3;i++){const x=u(-1,1),z=u(-1,1),a=bR()*6.283,w=u(.05,.085),h=w*1.35,c=pick(['#b0a890','#9d9278','#8a8a86','#a89a70']),V4=[[-w,-h],[w,-h],[w,h],[-w,h]].map(([p,q],k)=>m.v(x+p*cos(a)-q*sin(a),.012+(k===2?u(0,.05):0),z+p*sin(a)+q*cos(a),[0,1,0],c));m.t(V4[0],V4[2],V4[1],V4[0],V4[3],V4[2])}
   for(let i=0;i<22;i++){const a=bR()*6.283,l=u(.02,.05);m.leaf(u(-1,1),.012,u(-1,1),cos(a)*l,.012,sin(a)*l,l*.5,[0,1,0],'#7d8c88','#a8b8b2')}return m.done()})(),chips=stones(['#7a4a38','#8a5a44','#8a857a','#6f6a62'],12,1,.036);
- const A={a:[],b:[],g:[],s:[],y:[],l:[],m:[],t:[],c:[]};for(let i=0;i<21000;i++){const s=START-30+bR()*(CITY+520-START),near=bR()<.7,x=roadX(s)+(bR()-.5)*(near?36:80),d=abs(x-roadX(s)),o={x,s,k:u(.7,1.35),r:bR()*6.283,lie:1},q=s+bR()*24;if(s>CITY-10){if(d>13||bR()<.35)continue;o.k=u(.8,1.2);(bR()<.5?A.t:A.c).push(o);continue}
+ const A={a:[],b:[],g:[],s:[],y:[],l:[],m:[],t:[],c:[]};for(let i=0;i<21000;i++){const s=START-30+bR()*(CITY+520-START),near=bR()<.7,x=roadX(s)+(bR()-.5)*(near?36:80),d=abs(x-roadX(s)),o={x,s,k:u(.7,1.35),r:bR()*6.283,lie:1},q=s+bR()*24;if(s>CITY-10){if(d>13||bR()<.35)continue;o.k=u(.8,1.2);(bR()<.3?A.t:A.c).push(o);continue}
   if(!clear(x,s,d<8?4.5:5))continue;const w=bR();if(q<345){if(w<.4)A.a.push(o);else if(w<.55)A.b.push(o);else if(w<.61&&d>7){o.lie=0;o.k=u(.8,1.9);A.s.push(o)}else if(w<.625&&d>8){o.lie=0;A.y.push(o)}}else if(q<690){if(w<.55)A.l.push(o);else if(w<.575&&d>7)A.m.push(o);else if(w<.75)A.g.push(o)}else if(w<.12)A.g.push(o)}
  inst(fernG,leafMat.blade,FE,false,22,22,25);inst(sSand[0],soft_,A.a,false,NEAR,NEAR,20);inst(sSand[1],soft_,A.b,false,NEAR,NEAR,20);inst(sGrey[0],soft_,A.g,false,NEAR,NEAR,20);inst(sage,leafMat.blade,A.s,false,48,0,25);inst(yucca,leafMat.blade,A.y,false,55);inst(litter,flat_,A.l,false,NEAR,NEAR,20);inst(shroom,flat_,A.m,false,NEAR,NEAR,20);inst(leafy,leafMat.blade,BU,false,24,24,25);inst(trash,flat_,A.t,false,NEAR,NEAR,20);inst(chips,soft_,A.c,false,NEAR,NEAR,20)}
 const soft_=solid(),flat_=solid({side:V.DoubleSide});

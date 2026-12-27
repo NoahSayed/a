@@ -48,7 +48,7 @@ vec3 wg=wn;
 #ifndef FLAT_SHADED
 wg=inverseTransformDirection(normalize(vNormal)*(gl_FrontFacing?1.:-1.),viewMatrix);
 #endif
-vec4 q4=texture2D(tN,vWP.xz*.31+vWP.y*vec2(.23,.37));float wind_=smoothstep(.45,.85,dot(wg,vec3(.62,.12,.77))+(q4.r-.5)*.9+(q2.g-.5)*.35)*.85;float sn=smoothstep(655.,705.,s)*(1.-smoothstep(1000.,1040.,s))*op*max(wind_,smoothstep(.5,.72,mix(wn.y,wg.y,.75)+(q2.r-.5)*.4+(q.g-.5)*.3));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.6,.66,.74),sn);roughnessFactor=mix(roughnessFactor,.75,sn);metalnessFactor*=1.-sn;{vec4 q3=texture2D(tN,vWP.xz*.55+vWP.y*vec2(.61,.47));vec3 lump=vec3(q3.r-.5,(q3.b-.5)*.5,q3.g-.5)*1.1;diffuseColor.rgb*=mix(1.,.62+.5*q3.a*smoothstep(-.4,.7,wn.y+lump.x),sn);normal=normalize(mix(normal,(viewMatrix*vec4(0.,1.,0.,0.)).xyz,sn*.35)+(viewMatrix*vec4(lump,0.)).xyz*sn*.8);}
+vec4 q4=texture2D(tN,vWP.xz*.31+vWP.y*vec2(.23,.37));float wind_=smoothstep(.6,.95,dot(wg,vec3(.62,.12,.77))+(q4.r-.5)*.9+(q2.g-.5)*.35)*.8;float sn=smoothstep(655.,705.,s)*(1.-smoothstep(1000.,1040.,s))*op*max(wind_,smoothstep(.5,.72,mix(wn.y,wg.y,.75)+(q2.r-.5)*.4+(q.g-.5)*.3));diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.6,.66,.74),sn);roughnessFactor=mix(roughnessFactor,.75,sn);metalnessFactor*=1.-sn;{vec4 q3=texture2D(tN,vWP.xz*.55+vWP.y*vec2(.61,.47));vec3 lump=vec3(q3.r-.5,(q3.b-.5)*.5,q3.g-.5)*1.1;diffuseColor.rgb*=mix(1.,.62+.5*q3.a*smoothstep(-.4,.7,wn.y+lump.x),sn);normal=normalize(mix(mix(normal,nonPerturbedNormal,sn*.8),(viewMatrix*vec4(0.,1.,0.,0.)).xyz,sn*.35)+(viewMatrix*vec4(lump,0.)).xyz*sn*.8);}
 {vec3 nx=dFdx(normal),ny=dFdy(normal);float nv=dot(nx,nx)+dot(ny,ny);roughnessFactor=sqrt(roughnessFactor*roughnessFactor+min(nv*.5,.45));}}`)}
 // surface(colour1, colour2, options). Options: photo and photo2 (picture names), keep (0 uses only the light and dark of the photo), n1 n2 (tiles per side), cut and c3 (second layer: where and what colour), streak, step (chip depth), rough rough2 metal, h h2 bump, pat px py, grime, r (repeats per metre), size, side
 export function surface(a,b,o={}){const size=o.size||512,rt=new V.WebGLRenderTarget(size,size,{count:3,depthBuffer:false,generateMipmaps:true,minFilter:V.LinearMipmapLinearFilter});rt.textures.forEach((t,i)=>{t.wrapS=t.wrapT=V.RepeatWrapping;t.repeat.setScalar(o.r||.6);t.anisotropy=8;t.colorSpace=i?V.NoColorSpace:V.SRGBColorSpace});
@@ -93,7 +93,7 @@ float steep=1.-smoothstep(.78,.93,normalize(vN).y+(n1.g-.5)*.12),rut=exp(-pow((a
 float mud=max(band(392.,408.,2.,s),band(556.,570.,2.,s)),ice=band(736.,784.,4.,s);
 // how much of each layer: sand gravel moss snow asphalt cracked
 float W[6];W[0]=(1.-f)*(1.-w)*(1.-ct);W[1]=edge*.8*(1.-w)+vTr*1.5*f+f*smoothstep(.55,.75,n1.g)*.8;W[2]=f*(1.-w)*1.05*(1.-vTr);W[3]=w*(1.1-steep*.9);W[4]=0.;W[5]=steep*1.3+(1.-f)*(1.-w)*smoothstep(.56,.72,n0.b*.6+n1.b*.4)*.95;
-float tar=(1.-f)*(1.-w);W[1]+=ct*(.6+.4*n1.r);W[4]=ct*smoothstep(.45,.6,n1.b)*.9;
+float tar=(1.-f)*(1.-w);W[1]+=ct*(.12+.5*smoothstep(.5,.75,n1.r));W[4]=ct*(.45+.5*smoothstep(.35,.55,n1.b));
 float sandy=smoothstep(.5,.98,n1.g*.42+n1.r*.18+smoothstep(1.8,4.2,rd)*.42+rut*-.12)*(1.-ct);
 float Z=1.-road;for(int i=0;i<6;i++)W[i]*=Z;W[4]+=road*tar*(1.-sandy*.85);W[0]+=road*tar*sandy*.8;W[1]+=road*f*(1.-w);W[3]+=road*w*1.1;
 int a=0,b=1;float wa=-1.,wb=-1.;for(int i=0;i<6;i++){if(W[i]>wa){b=a;wb=wa;a=i;wa=W[i];}else if(W[i]>wb){b=i;wb=W[i];}}
@@ -102,11 +102,11 @@ vec4 A=textureGrad(tA,vec3(p,float(a)),dx,dy),An=textureGrad(tB,vec3(p,float(a))
 // further off a second, larger scale hides the repeat
 float far=smoothstep(7.,30.,dist);if(far>.02){vec2 q=vP.zx*.097;A=mix(A,textureGrad(tA,vec3(q,float(a)),dx.yx*.23,dy.yx*.23),far*.65);}
 if(wb>.03){vec4 B=textureGrad(tA,vec3(p,float(b)),dx,dy),Bn=textureGrad(tB,vec3(p,float(b)),dx,dy);float ka=wa+A.a*.7,kb=wb+B.a*.7,t=max(ka,kb)-mix(.16,.42,edge),x=max(ka-t,0.),y=max(kb-t,0.);float k=y/(x+y);A=mix(A,B,k);An=mix(An,Bn,k);}
-vec3 c=A.rgb;float h=A.a;vec2 g=An.xy*2.-1.;g*=mix(.62,.3,smoothstep(3.,16.,dist))/(1.+1.9*length(g));gR=An.z;c*=.72+.56*n0.r*.5+.28*n1.r;c=mix(c,c*vec3(1.08,.97,.86),n0.a*.5);
+vec3 c=A.rgb;float h=A.a;vec2 g=An.xy*2.-1.;g*=mix(.62,.3,smoothstep(3.,16.,dist))/(1.+1.9*length(g))*mix(1.,.4,clamp(W[4],0.,1.));gR=An.z;c*=.72+.56*n0.r*.5+.28*n1.r;c=mix(c,c*vec3(1.08,.97,.86),n0.a*.5);
 // wind ripples on open sand and drifted snow, long and soft
 float rk=(1.-road)*(1.-steep)*(W[0]>.4||W[3]>.4?1.:0.)*smoothstep(55.,12.,dist),ra=(vP.x*.5+vP.z*1.2)*(s>500.?2.1:4.6)+n0.r*24.+n1.r*5.,rs=sin(ra+.6*sin(ra));g-=normalize(vec2(.5,1.2))*cos(ra+.6*sin(ra))*mix(.2,.14,w)*rk*(1.-ct)*(1.-f*(1.-w));c*=1.+rs*.07*rk;
 // worn tar is grey, not black: lamps have to show on it
-c*=1.+.75*road*tar*(1.-sandy);
+c*=1.+.75*max(road,ct)*tar*(1.-sandy);
 // painted lines, tyre ruts, mud, ice
 float ln=(1.-smoothstep(.055,.075,ax))*step(.5,fract(s/6.)),eg=1.-smoothstep(.05,.08,abs(ax-3.35));float worn=smoothstep(.38,.62,n2.g*.5+n3.b*.5+.08);c=mix(c,vec3(.42,.33,.12)*(.6+.6*n3.a),ln*tar*road*worn*(1.-sandy));c=mix(c,vec3(.4,.4,.38)*(.6+.6*n3.a),eg*tar*road*worn*(1.-sandy)*.8);
 c*=1.-rut*road*(.16+.3*f+.22*w);g*=1.-rut*road*.4;c=mix(c,vec3(.045,.03,.018)*(.6+n2.r),mud*road);gR=mix(gR,.35,mud*road);
