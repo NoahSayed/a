@@ -55,6 +55,7 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
 - [x] W8e. The torch dims near raiders and friends too (faces no longer burnt white); double barrel held with both hands, reload hand comes from below with the shells
 - [x] W8f. Head lamps glare when they point at you (all cars, your truck), soft, no rings
 - [x] W6c. Alone at the wheel: wider view (wheel, hands, both windows). All three mirrors show what is behind: sky, road, raiders' head lamps, infected in the red tail light (`mirror.js`)
+- [x] Boarding works while driving: before, the truck knocked down the raider who was just jumping over
 - [x] V. The ending: the convoy's steel gate on the bridge stays shut for a minute while infected and one huge mutant come over the bridge, guards on the gate help a little, then it lifts and you drive through. Tried by bots with 1, 2 and 4 players.
 - [x] P2. On a slow PC the game first draws a smaller picture, then steps shadows and effects down by itself.
 - [ ] E. Join all four, simulated trips for 1 to 4 players, fix, tune difficulty
