@@ -11,7 +11,7 @@ const WH_=[],FREE=SUS-RAD+T.mass*GRAV/4/T.spring; // free spring length, so the 
 export const PARTS=['engine','fl','fr','rl','rr','doorL','doorR','lampL','lampR','bonnet','glass'];
 export const TR={g:new V.Group(),p:v3(),q:new V.Quaternion(),v:v3(),w:v3(),spd:0,yaw:0,gas:0,steer:0,hand:false,on:false,fuel:30,batt:100,lights:true,fire:0,mudded:0,
  parts:Object.fromEntries(PARTS.map(k=>[k,100])),door:[0,0],doorA:[0,0],search:{on:false,yaw:0,pitch:-.05},loose:[],geiger:0,x0:-1.3,x1:1.3,z0:-3.62,z1:5.45,
- acc:v3(),rpm:0,gear:1,load:0,wh:WH_,crank:0,heat:.1,slip:0,surf:'road',air:0,asleep:false,flame:{x:0,y:0,z:0,k:0},tank:100,up:{armor:0,engine:0,tyres:0,chains:0,tank:0,rack:0,ram:0,spikes:0,fire:0,mount:0,lights:0,boost:0},boost:false,bot:1,bOn:0};
+ acc:v3(),rpm:0,gear:1,load:0,wh:WH_,crank:0,heat:.1,slip:0,surf:'road',air:0,asleep:false,flame:{x:0,y:0,z:0,k:0},tank:100,up:{armor:0,engine:0,tyres:0,chains:0,tank:0,rack:0,ram:0,spikes:0,fire:0,mount:0,lights:0,boost:0,harp:0},boost:false,bot:1,bOn:0};
 // engines that can be found, carried and fitted. pull, top speed, petrol used, how loud, weight, note of the sound
 export const ENG={old:{n:'the old engine',pull:1,top:1,fuel:1,loud:1,m:0,hz:1,d:'tired but steady'},van:{n:'the van engine',pull:.88,top:.97,fuel:.6,loud:.6,m:-60,hz:1.25,d:'weak and quiet, uses little petrol'},
  diesel:{n:'the bus diesel',pull:1.42,top:.86,fuel:.8,loud:1.35,m:130,hz:.72,d:'slow but strong, pulls through mud and snow'},v8:{n:'the V8',pull:1.38,top:1.2,fuel:1.5,loud:1.5,m:40,hz:1.1,d:'fast, loud and thirsty'}};
@@ -19,7 +19,7 @@ export const ENG={old:{n:'the old engine',pull:1,top:1,fuel:1,loud:1,m:0,hz:1,d:
 export const RIG={hauler:{n:'the Hauler',d:'steady at everything',pull:1,top:1,hurt:1,fuel:1,tank:100,m:0,mud:1,ram:1,col:null},runner:{n:'the Sand Runner',d:'light and quick, breaks easily, small tank',pull:1.2,top:1.16,hurt:1.35,fuel:.85,tank:80,m:-140,mud:.6,ram:.8,col:'#a4501a'},breaker:{n:'the Breaker',d:'slow, heavy and very tough',pull:1.22,top:.88,hurt:.6,fuel:1.25,tank:140,m:420,mud:1.15,ram:1.6,col:'#27466b'}};
 TR.rig='hauler';TR.eng='old';TR.look={paint:0,front:0,back:0};
 export const MOUNT={x:0,y:2.88,z:1.62}; // where the gun sits when TR.up.mount is 1
-export const UPMAX={armor:2,engine:2,tyres:1,chains:1,tank:1,rack:1,ram:1,spikes:1,fire:1,mount:1,lights:1,boost:1};const UP=TR.up;
+export const UPMAX={armor:2,engine:2,tyres:1,chains:1,tank:1,rack:1,ram:1,spikes:1,fire:1,mount:1,lights:1,boost:1,harp:1};const UP=TR.up;
 export const ev={crash(){},broke(){},hitBreakable(){},sound(){}};
 const g=TR.g,P_=TR.parts;scene.add(g);
 export const SEATS=[{x:-.5,y:1.2,z:.24,eye:[-.5,2.0,.03],out:[-1.95,-.1],stand:false,side:-1},{x:.5,y:1.2,z:.24,eye:[.5,2.0,.03],out:[1.95,-.1],stand:false,side:1},{x:-.62,y:2.4,z:2.0,eye:[-.62,3.13,1.93],out:[-1.95,2.3],stand:true,side:-1},{x:.62,y:2.4,z:2.0,eye:[.62,3.13,1.93],out:[1.95,2.3],stand:true,side:1}];

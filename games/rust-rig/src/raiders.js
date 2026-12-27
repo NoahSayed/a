@@ -219,6 +219,8 @@ function bedStep(r,d){r.on=true;let t=null,bd=9;for(const p of live())if(p.mode=
  TR.toWorld(v2.set(s.x,0,s.z),v2);standBed(r,d,atan2(-(v2.x-r.x),-(v2.z-r.z)));if(e<.35&&r.wait<=0){r.bang-=d;r.reach=1;if(r.bang<0){r.bang=.7;r.hits++;if(cab){TR.hurt('door'+(t.seat?'R':'L'),7,v1.set(r.x,TR.p.y,r.z));S.metal(r.x,r.z,.8)}else hurt(t,6);rumble(t,140,.8);if(r.hits>(cab?2:1)&&t.safe<=0&&t.gcd<=0&&G.gcd<=0&&!busyGrab(r)){r.hits=0;startGrab(t,r,'seat')}}}}
 function standBed(r,d,yaw){TR.toWorld(v2.set(r.lx,r.ly,r.lz),v2);r.x=v2.x;r.z=v2.z;r.yaw=wrap(r.yaw+wrap(yaw-r.yaw)*ease(8,d));if(r.hang)hold(r,0);else r.hold=0;pose(r,d,v2.y,.3+.08*sin(G.t*5+r.ph))}
 /** put this raider on to the truck: from a car, or from beside it */
+/** the harpoon takes the driver out of the car */
+export function yankDriver(c,vx,vz){const r=c.who[0];if(!r?.b)return;knockR(r,vx,4.2,vz,3);hurtRaider(r,80,vx*.5,vz*.5,true,2)}
 export function boardTruck(r){const from=r.car,a=TR.toLocal(v1.set(r.x,TR.p.y,r.z),v1),sd=a.x<0?-1:1;r.x0=r.x;r.z0=r.z;r.y0=ground(r.x,r.z);r.bl??=new V.Vector3();if(from){const s=from.seats[r.seat];r.bl.set(s.x,s.stand?s.y-.96:s.y-.2,s.z);if(from.who)from.who[r.seat]=undefined;r.car=null;r.seat=-1}r.bcar=from||null;r.lx=sd*.75;r.lz=clamp(a.z,2.2,4.8);r.ly=BED;r.bt=0;r.hits=0;r.s='board';shout(r)}
 // ---- cars ----
 function rideStep(r,d){const c=r.car;if(!c){r.s='hunt';return}const s=c.seats?.[r.seat]||{x:0,y:1,z:0};if(c.dead||c.hp<=0||c.fire>.5||c.bail){const v=c.v?hypot(c.v.x,c.v.z):0;leaveCar(r);collide(r,RT.r);if(v>5)knockR(r,r.vx*.8,1.8,r.vz*.8,1.6);else{r.s='hunt';r.gt=9;r.role=r.nerve<.4?'push':'hold'}return}

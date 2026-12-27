@@ -1,6 +1,6 @@
 // People: walking, seats, getting in and out, tools, the meter, and every way to be grabbed.
 import * as Cargo from './cargo.js';import {V,G,T,sin,cos,atan2,hypot,min,max,abs,PI,floor,clamp,lerp,smooth,ease,wrap,rnd,pick} from './core.js';
-import {ground,collide,near,segHit,los,surf,inside,root,Kit,ITEMS,GARAGES,ANCH,HOT,gate,log} from './world.js';
+import {HP_,fireHarpoon} from './harpoon.js';import {ground,collide,near,segHit,los,surf,inside,root,Kit,ITEMS,GARAGES,ANCH,HOT,gate,log} from './world.js';
 import {M,scene,spot,beam,flashL,puff,burst,DUST,U} from './look.js';
 import {makeBody,fpHand,fpUpper} from './body.js';
 import {TR,SEATS,ENG,RIG,PARKED,swapRig,W,winchTake,winchFix,winchStow,reel,anchorNear} from './truck.js';
@@ -192,7 +192,7 @@ export function stepPlayer(p,d,act){if(!p.on)return;const q=p.q;p.cd-=d;p.ht+=d;
    if((p.rbT=(p.rbT||0)-d)<0){p.rbT=.12;const v=abs(TR.spd),r={road:.02,wood:.12,sand:.1,dirt:.17,mud:.26,snow:.08,ice:.01}[TR.surf]??.05,sl=min(1,TR.slip*.12);if(v>1.5&&(r>.05||sl>.2))rumble(p,150,min(.5,r*min(1,v/12)+sl*.3),min(.7,r*.9+sl*.6))}}
   if(s===1){TR.search.yaw=p.look;TR.search.pitch=p.lookP;TR.search.on=TR.lights&&TR.batt>0}
   if(s<2){if(hit('light')){TR.lights=!TR.lights;S.ui()}if((hit('horn')||s===1&&hit('fire'))&&G.horn<=0){G.horn=1.3;TR.batt=max(0,TR.batt-2);S.horn();noise(p.x,p.z,80)}if(W.st==='fixed'){p.ms='Hold {winch}: run the winch';if(q.winch)reel(d,1)}}
-  else gunHands(p,q,hit);
+  else{if(s===3&&TR.up?.harp){if(hit('alt'))fireHarpoon(p);if(HP_.k==='ready'&&HP_.used<3)p.ms='{alt}: fire the harpoon'}gunHands(p,q,hit)}
   if(s<2&&dealHere(p,hit)){fin(p);return}
   if(!p.ms&&(abs(TR.spd)<1||G.t<20))p.ms=(s===1?'You aim the roof light. ':s===2&&TR.up?.mount?'You are on the truck gun. ':'')+'{use}: get out, {seat}: change seat'+(s===0&&TR.up?.fire?', {crouch}: drop fire behind':'')+(s===0&&TR.up?.boost?', {run}: boost':'');
   if(hit('use')&&!p.lock){if(abs(TR.spd)<4.5)getOut(p);else G.say?.('Slow down first',2)}else if(hit('seat'))swap(p);fin(p);return}
