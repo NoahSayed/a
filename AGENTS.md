@@ -1,5 +1,7 @@
 # For every AI that works here
 
+**Rust Rig moved on 27 Dec 2026.** The game now lives in https://github.com/noobhacker02/rust-rig (branch `main`). This copy is only a backup: do not work here.
+
 The project is the game **Rust Rig** in `games/rust-rig/`. Two AIs build it together for one owner: **Claude** and **Codex**. The owner decides, always.
 
 Before any work read, in this order (all in `games/rust-rig/`):

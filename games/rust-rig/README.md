@@ -1,5 +1,7 @@
 # Rust Rig
 
+**Rust Rig moved on 27 Dec 2026.** The game now lives in https://github.com/noobhacker02/rust-rig (branch `main`). This copy is only a backup: do not work here.
+
 Up to four friends on one screen turn a wreck into a war truck and drive it through one long night to the last convoy. Raiders and infected want to stop them. Whoever gets bitten starts to see things that are not there, and only the friends' screens show the truth.
 
 A co-op horror road trip for the couch: controllers, easy aiming, scary and a bit silly.
