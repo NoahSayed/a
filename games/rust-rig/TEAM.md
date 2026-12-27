@@ -47,7 +47,8 @@ It is in `HOW_WE_WORK.md` under "What we follow". Read it before the first job.
 
 ---
 
-## Jobs for Codex, from the top
+## Jobs for Codex
+Order: C1, C4, C2, C3, then the rest from the top. A proof has to be able to go red: give every number a limit, not only print it.
 
 ### [ ] C1. Warm-up
 To see that the handover works. Run every test in `test/README.md`. Take pictures of all four areas with `test/shot.cjs` (a bot plays before the picture). Write the five worst things you see in `team/codex.md`, and fix the worst one that is in your own files. Small pull request.
@@ -56,10 +57,10 @@ To see that the handover works. Run every test in `test/README.md`. Take picture
 Today each raider thinks alone (`think`, `fight`, `findCover`, `roles` in `raiders.js`): they take cover, go round and throw fire, but nobody can tell that it is a plan.
 A player should notice: somebody shouts "Keep him down!", two of them shoot at the edge of your cover, and while you duck a third comes round the side.
 - One caller per crew. A few clear plans: hold you down and go round, rush when you reload, fall back to the next cover, burn you out. The plan changes when somebody falls.
-- Shouts you can tell apart, from the right direction, with the words as a line on the screen for whoever is near (`G.say`). Shout first, act about a second later. That second is what makes it fair.
+- Shouts you can tell apart, with the words as a line on the screen of whoever is near and an arrow to where it came from (`note(p, ...)`; `G.say` is one line for the whole TV, and four people on one pair of loudspeakers cannot hear a direction). Shout first, act about a second later. That second is what makes it fair.
 - They drag a hurt friend behind cover. When the boss falls or half of them are down, some run and one gives up.
 - At most two shoot at the same player at once. The first shot of an ambush misses.
-- Proof: a new test with five raiders against a bot behind a car. Within 30 s one comes from the side, nobody is stuck, and the number of hits on the bot per minute is printed and sensible for one, two and four players.
+- Proof: a new test with five raiders against a bot behind a car. Within 30 s one comes from the side, nobody is stuck, and the bot is hit at most 12 times a minute with one, two and four players. Change the limit if playing shows a better one, and say why.
 
 ### [ ] C3. Infected with senses you can play with
 There is a lot already: `noise(x, z, r)` for every sound, steps that carry 1.5 m crouched, 4 m walking and 11 m running, lamps that show you from far away, fog and rain that hide you. But a player cannot tell what they know.
@@ -68,11 +69,11 @@ There is a lot already: `noise(x, z, r)` for every sound, steps that carry 1.5 m
 - Every kind has one strong sense: one hears, one follows light, one smells blood when you are hurt. A new player can work it out by watching.
 - Lamp off, crouched and quiet has to save you sometimes. A thrown bottle has to pull them away.
 - They come through doors and climb in at windows, and they beat on what is locked.
-- Proof: a new test that hides a bot, throws a bottle, walks and runs past each kind, and prints who noticed after how many seconds.
+- Proof: a new test that hides a bot, throws a bottle, walks and runs past each kind, and goes red when a crouching, dark, quiet bot 12 m away is noticed, or a running one with its lamp on is not.
 
 ### [ ] C4. Sounds: nobody has ever listened to them
 Everything in `sound.js` is made by calculation, and neither the owner nor Claude has heard it.
-- `S.list`: every sound with a name in plain words and a function that plays it. Claude puts it in the settings as a page where the owner can press each one and say which are bad.
+- `S.list`: every sound with a name in plain words and a function that plays it. Claude then puts it in the settings as a page, tell Claude in your talk file when it is there, where the owner can press each one and say which are bad.
 - A test that renders every sound without a loudspeaker (`OfflineAudioContext`), prints length, loudest point, loudness and main pitch, and writes them as `.wav` files to `test/out/`. Fix what clips, is far too loud or quiet, or is much too long.
 - A bed of quiet sounds for each area, steps for each kind of ground, breath and cloth when somebody is close behind you.
 - Silence is a tool: a few seconds before a hunt the wind and the insects stop.
@@ -82,7 +83,7 @@ Everything in `sound.js` is made by calculation, and neither the owner nor Claud
 A deck of events. Every trip draws four to six of at least twelve, at places that fit, by chance that is the same on every run of the same seed. Each one is a choice: stop, help, take, fight, or drive on. Both answers can be right.
 Ideas: a family with a dead engine (real, or bait), a hitchhiker with a bandaged arm, somebody shouting from a burning wreck, a herd that crosses the road, an ambulance on its roof with an antidote inside and something else as well, a lorry that lost its load, a voice on the radio asking for help, a gang that lets you pass for a price, a bridge you must cross slowly.
 `trader.js`, `haul.js` and `drop.js` show how such a thing is built. Use bodies, cars and places that are already there.
-- Proof: a test that forces every event once, with "stop" and with "drive on", without errors.
+- Proof: a test that forces every event once, with "stop" and with "drive on", without errors. Red too when nobody could notice the event, or when the truck cannot get past.
 
 ### [ ] C6. The boredom meter
 A test that lets one, two and four bots play the whole trip in pieces and prints, for every player: seconds with nothing to do, fights in five minutes, how often down and for how long, and a line of the tension over time (calm, sign, fight, relief).

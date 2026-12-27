@@ -27,56 +27,56 @@ Not good enough:
 ## How we make things
 Plan, review, build, review: `HOW_WE_WORK.md`. Every round ends with a better link and one clear question to the owner.
 
-## Round 1: the first ten minutes are right (now)
-Menu, film, yard, gate, motorway, first stop, first fight. Mechanics first, as the owner said. With two of us the enemies no longer have to wait, so Codex works on them at the same time.
+## Round 1: the first ten minutes make friends scream and laugh (now)
+Menu, film, yard, gate, motorway, first stop, first fight, first scare. Mechanics first, as the owner said. Codex works on the enemies at the same time.
+The order was changed on 27 Dec after a review by three helpers: too much polish, too little that is funny or scary. Checked in the code: with two people in front nobody ever sees a lie, and you are only bitten when you lose a grab.
 
 Claude
-- [ ] 1a. The sharp picture for slow machines is made and tested: put it in the link. Menu fits small and low screens, and a phone says that it needs a controller or a keyboard
-  - Plan: at low heights the title gets small, the long line under it goes, the buttons stand in two columns and the graphics warning is one short line. "Start the trip" and all four other buttons are on the screen without scrolling at 1920 x 1080, 1280 x 720, 960 x 540, 844 x 390 (phone lying) and 390 x 844 (phone standing). On a device with touch only, the start button gives way to "This game needs a controller or a keyboard. Connect a controller, then press a button on it", and comes back the moment one is there
-  - Proof: `test/menu.cjs` measures every button at these sizes, and pictures of all five
-- [ ] 1b. "Test this computer" in the menu and the settings: half a minute, picks the best level by itself, shows one line to read out or photograph (`Medium, 71 pictures a second, name of the graphics chip`). Then fix what the owner's line shows
-- [ ] 1c. Calmer picture: less grain on ground, wood and walls, round moon, ammo number off the gun, each player has a colour (scarf, health bar, a small mark over the head)
-- [ ] 1d. People made again: head, hair, ears, neck, face, hands, sleeves. First what you see from behind in the cab, then from the front, then the raiders' clothes per gang
-- [ ] 1e. The yard is a workshop at night: a roof over the trucks, warm lamps over each place, tool wall, painted signs (WHEELS, GUNS, CLOTHES), a fire to stand at. Things in the hand are held low. One vehicle stands ready for people who want to go at once
-- [ ] 1f. Physics, the rest of the owner's list: buses and lorries give a little when rammed, people push loose things and doors, bodies under wheels, things slide off a bonnet or out of an open back. Flame pipes for your own car
-- [ ] 1g. Small things seen on 27 Dec: a step hangs in the air under the truck between cab and bed, the car in the first film picture seems to float, the lantern at the forest cabin is a flat bright box, a rough plank stands in the front of the menu on phones, two climbs that fail (at 29.6, 289 and 34.3, -159.4)
-- [ ] 1h. Wishes that got lost, found by the review of 27 Dec:
-  - [x] The radiation meter never lies ("only reacts to real monsters and hot spots"). It did for bitten people in the front seats. `test/lies.cjs` watches it now
-  - [ ] Cars can be locked like the truck. Today a raider always gets a car door open at the first pull, also when that car is your ride
-  - [ ] Hands, arms and legs never pass through things or each other: a test that measures it for people, raiders and infected up close, and pictures of holding, pulling, carrying, steering, climbing in
-  - [ ] Bug hunt by eye through what nobody has looked at since: climbing, carrying, throwing, garage menu, end screen, being dragged and healed
-  - [ ] Buggy, van and tanker still have the old, rough bodies. All other cars were made again with measured shapes
+- [x] 1a. Menu fits seven sizes from a phone to a big TV (`test/menu.cjs`), a phone says that it needs a controller or a keyboard and can watch the film. The sharp picture for slow machines is in
+- [ ] 1b. **The screen that lies.** From the first lie until the cure a bitten person in front gets a picture of their own (`groups()` in `main.js` stops merging the front seats), so the friend beside them sees the truth. The first grab of a trip always bites, and the first lie is the friend with the wrong face. Proof: a test that asks the camera of the bitten person whether the lie is in front of it, and the friend's camera whether it is not. Red today
+- [ ] 1c. **"Test this computer"** in the menu and the settings: half a minute with fixed cameras in the city, picks the best level by itself, shows one line to photograph. Counts milliseconds for one picture, because a 60 Hz screen never shows more than 60
+- [ ] 1d. **Join at any time:** in the yard and from the pause screen too, not only in the menu
+- [ ] 1e. **A real run as proof:** from the menu through film, yard and gate to the petrol station with one and with four pretend controllers. Red when somebody gets stuck or it takes too long
+- [ ] 1f. **Photos of the best moments** (a scare, a crash, somebody left behind), hung up on the end screen with a line each. Taken from the picture that was drawn anyway, read back only at the end
+- [ ] 1g. People push loose things and doors. Cars can be locked like the truck (today a raider opens them at the first pull). Hands, arms and legs never pass through things: a test that measures it
+- [ ] 1h. **Everybody has something to do:** the front passenger can repair from inside, the dead come back at every stop, not only after up to 745 m of road
+- [ ] 1i. Calmer picture: less grain on ground, wood and walls, round moon, ammo number off the gun, a colour for each player. The scarf stays visible in the cab (today it is hidden with the rucksack and the neck is bare)
+- [ ] 1j. Small things: the car in the first film picture seems to float, the lantern at the forest cabin is a flat bright box, two climbs that fail (at 29.6, 289 and 34.3, -159.4). Bug hunt by eye through climbing, carrying, throwing, garage menu, end screen, being dragged and healed
+  - [x] Step under the truck is solid, the number on the door can be read, no plank in front of the menu on phones, the radiation meter never lies
 
-Codex: C1 warm-up, C2 raiders as a team, C3 infected with senses, C4 sounds
+Codex: C1 warm-up, C4 sounds (fear on a couch is sound), C2 raiders as a team, C3 infected with senses
 
 ## Round 2: no trip is like the last one
 Claude
-- [ ] 2a. **The load.** Pick one in the yard, tie it down in the back, bring it to the convoy in one piece. First ones: a church bell (rings at every bump and calls them), a crate of old dynamite (drive gently), a pig (runs away, everybody likes it, also the infected), a huge infected asleep in a cage (noise wakes it). More pay for more trouble. Loads fall out, get stolen, get carried by two people
-- [ ] 2b. **Forks.** At each gate the paper map shows two ways: short and bad, or long and quiet. All vote
-- [ ] 2c. **A longer road.** Tunnels between the areas lead on to a stretch of road that is put together anew for every trip from pieces (1 to 2 km), with room for real chases and weather
-- [ ] 2d. **Pictures at the end.** The game takes small photos at the best moments (a scare, a crash, somebody left behind) and hangs them up on the end screen with a line each
+- [ ] 2a. **One load** (waits for the owner's word, it is a proposal). First only the church bell: every jolt rings it and calls them, somebody in the back can hold the clapper instead of a gun. A lost load costs pay, never the trip. Second the pig. Dynamite is out: "drive gently" punishes ramming, and ramming is the fun
+- [ ] 2b. **Same road, other things on it:** left cars, dangers, weather and events lie somewhere else on every trip. Most of the effect of a longer road for a fraction of the work
+- [ ] 2c. **Two gates side by side:** the driver steers into one while the others shout. Storm, raiders and loot behind it differ, and each way has something you want
+- [ ] 2d. The rest of the physics: buses and lorries give a little when rammed, bodies under wheels, things slide off a bonnet or out of an open back. Flame pipes for your own car
+- [ ] 2e. The yard is a workshop at night: roof, tool wall, painted signs, things in the hand held low. Only four lamps burn at once, so the glow is painted
 
 Codex: C5 things that happen on the road, C6 the boredom meter, C7 gang boss with a big gun
 
-## Round 3: your screen lies
+## Round 3: longer and stranger
 Claude
-- [ ] 3a. **The screen tears.** In the cab everybody shares one picture. When a bitten person starts to see things, their half tears off: one side the truth, the other side the lie
-- [ ] 3b. What the lies look like: friends with wrong faces, a second moon, lamps behind you in the mirror, a door that is not there
+- [ ] 3a. One wide motorway stretch before the yard's gate, built while loading, if the road is still too short after 2b. No moving of the whole world inside a tunnel: too much would have to move with it
+- [ ] 3b. More and bigger lies: a second moon, lamps behind you in the mirror, a door that is not there
 
 Codex: C8 the deck of lies
 
 ## Round 4: everything made again, better
 - [ ] 4a. Study the owner's assets, write down in `ASSETS.md` how they are built and what each licence allows (X9). Read on in open code and on the web how others do it (the owner's wish), the open list is in `REFERENCES.md`
 - [ ] 4b. Make ours again with what we learned: truck, cars, guns, props, houses, people, one at a time, before and after pictures (X10)
+  - People: head, hair, ears, neck, face, hands, sleeves, clothes for each gang (no white cross on red). Cars: buggy, van and tanker still have the old rough bodies
 - [ ] 4c. Real recorded sounds where the licence allows it
 - [ ] 4d. Left over from before: far trees, desert plants, snow that builds up, houses with bolder shapes, more places for the yard, a car as main ride with lamps and looks in the yard, more bumper looks, one lighting pass over the whole trip, speed with four players in the city
 
 ## Round 5: for friends
 - [ ] 5a. A Windows app you start with a double click, made from the same code because that is quickest. Comes earlier if 1b shows that the browser is the brake. The owner also named Godot and the Play Store for later: ask before a big step like that
 - [ ] 5b. Friends who live elsewhere: Steam's Remote Play Together sends a split-screen game over the internet, only the host needs it. So no online code
-- [ ] 5c. Steam page, trailer from the pictures of 2d, price. Only when the owner says so
+- [ ] 5c. Steam page, trailer from the photos of 1f, price. Only when the owner says so
 
 ## Rules for every session
+0. Take pictures all the time. Before a session or a long piece of work ends: a short update for the owner with pictures, and the same in `CHANGES.md`.
 1. Check usage before each step: `list_events` on this session with kinds `rate_limit_event`; read `unifiedWindows.five_hour.utilization` and `seven_day.utilization`. At the limit push and end.
 2. Commit and push after every step to `rust-rig` and the session branch. Look for `codex/*` branches and pull requests between steps.
 3. `index.html` is the playable build and always the same as the live link. Rebuild it only when the tests are green and the pictures are good.

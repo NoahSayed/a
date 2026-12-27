@@ -42,6 +42,8 @@ Only the owner changes these. If two lines disagree, the newer one counts. The f
 | 27 Dec | **Claude and Codex build the game together**, through GitHub, as much by themselves as possible |
 | 27 Dec | **Plan, review, build, review again, with several agents.** Written down in `HOW_WE_WORK.md` |
 | 27 Dec | Claude writes down what it does first, then builds. Codex picks up whenever it starts, and that must never hold Claude up |
+| 27 Dec | Screenshots all the time, and an update with the changes before every stop |
+| 27 Dec | The game moves to a repository of its own, `rust-rig`, on the account that Codex is connected to |
 
 ## Waits for the owner
 - The five ideas in `PLAN3.md` (truck as one of the crew, screens that lie, a load for every trip, nobody just sits there, no trip like the last): proposals, told to the owner on 27 Dec. No answer yet

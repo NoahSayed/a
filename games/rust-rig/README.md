@@ -18,5 +18,6 @@ A co-op horror road trip for the couch: controllers, easy aiming, scary and a bi
 | [PLAN3.md](PLAN3.md) | The plan in five rounds, and what is next |
 | [TEAM.md](TEAM.md) | Who owns which files, how Claude and Codex talk, the jobs |
 | [CODE.md](CODE.md) | What is in which file, and the traps |
+| [CHANGES.md](CHANGES.md) | What is new, with pictures |
 | [DONE.md](DONE.md) | What is finished, and how it was made |
 | [DESIGN.md](DESIGN.md) [MONSTERS.md](MONSTERS.md) [RAIDERS_AND_CARS.md](RAIDERS_AND_CARS.md) [REFERENCES.md](REFERENCES.md) | Split-screen rules, the infected, the gangs and their cars, what we learned from others |

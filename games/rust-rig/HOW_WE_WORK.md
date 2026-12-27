@@ -51,6 +51,7 @@ A small fix (one line, one word, one wrong size) needs one sentence of plan and 
 
 ## What we write down
 - What the owner asks for: `WISHES.md`, at once, every time. What the owner decides: `DECISIONS.md`.
+- What changed: `CHANGES.md`, newest on top, in plain words with a picture (`pictures/`, small). The owner gets the same as a short update with pictures before a session ends.
 - What we do next: `PLAN3.md`. What is finished: `DONE.md`. Who does what: `TEAM.md`.
 - What we learned from others and from where: `REFERENCES.md`.
 - This repository is public: no names, addresses, keys or other private things.
