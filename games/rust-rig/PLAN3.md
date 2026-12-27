@@ -41,7 +41,7 @@ Mechanics
   - [x] a2. Show it when picking a truck in the yard too (done 27 Dec)
   - [x] b1. Dead motorway at 0 to 125 m: four 3.7 m lanes, hard shoulders, broken concrete barrier with two gaps, two sign gantries, 22 cars, a bus and a lorry all facing the border, dropped cases (`motorway()` in `places.js`, `WIDE`, `laneX` in `world.js`)
   - [x] b2. City avenue: 20 m between the houses, now with rows of left cars pointing at the bridge on both sides and one lane pushed free (`avenue()` in places.js)
-  - [ ] b3. More left cars on the forest and mountain roads, a crash or two that you have to push or go round
+  - [x] b3. Left cars on the forest and mountain roads (`stranded()` in places.js): a van slewed across the forest road with a car in its side, three pulled over, a pile-up behind the ice hill, a queue of seven in the snow, warning triangles before them. Shove them away or steer round (`pu.cjs`: truck and pickup push through, a small car fits)
   - [ ] c. Car bodies with real proportions: smooth bonnet, wings, doors, roof line, glass, bumpers; wasteland parts go on top
   - [x] c1/d1. `src/bodies.js`: sedan, muscle car, estate, hatch and jeep from real measurements, one skin each with cut wheel arches, shut lines, pedals, doors that open; each gang drives its own kinds; feet rest on the floor
   - [x] Raiders walk to a parked car, open or beat in the door and drag you out

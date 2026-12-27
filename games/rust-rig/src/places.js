@@ -742,6 +742,21 @@ function avenue(){const r0=R;R=rng(4411);const cols=['#6a2f28','#2d4a5a','#7a6a4
      for(let i=0;i<2;i++){const c=pk(cols),bx=sd*rr(3.3,3.7),bs=s+rr(-2,2),q=new At(roadX(bs)+bx,ground(roadX(bs)+bx,-bs),-bs,0).at(0,0,0,R()*6.3),w=R();if(w<.45){const h=rr(.42,.6);q.cb(X.cloth,c,0,.13,0,h*.72,.24,h,.05)}else if(w<.75)q.cb(X.cloth,c,0,.13,0,.5,.26,.3,.11);else q.cb(X.cloth,c,0,.03,0,.8,.05,.55,.02,0,0,.03)}}
    s+=l+rr(.7,2.2)}}
  R=r0}
+// ---- the ones who did not make it to the city: crashes to shove or squeeze past, a queue that ran dry, cars in the ditch ----
+function stranded(){const r0=R;R=rng(9127);const cols=['#6a2f28','#2d4a5a','#7a6a42','#3a3f3c','#59603f'],
+ put=(t,s,x,a,o={})=>car(new At(roadX(s),0,-s),t,x,0,PI+roadYaw(s)+a,{tw:a,...o}),
+ lost=(s,x,n)=>{for(let i=0;i<n;i++){const c=pk(cols),bx=x+rr(-1.6,1.6),bs=s+rr(-2.4,2.4),q=new At(roadX(bs)+bx,ground(roadX(bs)+bx,-bs),-bs,0).at(0,0,0,R()*6.3),w=R();if(w<.4){const h=rr(.42,.6);q.cb(X.cloth,c,0,.13,0,h*.72,.24,h,.05)}else if(w<.7)q.cb(X.cloth,c,0,.13,0,.5,.26,.3,.11);else q.cb(X.cloth,c,0,.03,0,.8,.05,.55,.02,0,0,.03)}},
+ // a warning triangle on its little feet, some way before the crash
+ tri=(s,x)=>{const X_=roadX(s)+x,q=new At(X_,ground(X_,-s),-s,PI+roadYaw(s)+rr(-.3,.3));for(let i=0;i<3;i++){const a=PI/2+i*2.0944,b=a+2.0944;q.bar(X.plain,'#c8321c',cos(a)*.27,.24+sin(a)*.27,0,cos(b)*.27,.24+sin(b)*.27,0,.028,4)}q.bar(X.metal,'#24262a',-.2,.02,-.14,.2,.02,.14,.012,4);q.bar(X.metal,'#24262a',-.2,.02,.14,.2,.02,-.14,.012,4)};
+ // forest: a van slewed across the road, a car in its side. Room for a careful driver on the left
+ tri(404,1.4);put('van',428,1.9,1.28);put('sedan',423.7,.7,.16,{use:1,fuel:9});lost(425,-.6,4);
+ // forest, after the tree: three that were waved off the road, and one that found a trunk
+ put('hatch',531,3.5,.12);put('sedan',537,3.7,-.08,{use:1,fuel:6});put('pickup',543.6,3.6,.05);lost(540,2,4);put('hatch',602,-4.4,.95,{burnt:1});
+ // mountain, over the top: a pile-up right across. Somebody has to push
+ tri(792,-1.2);put('pickup',815,-2.8,1.42);put('hatch',811.6,3.1,-.5,{use:1,fuel:5});put('sedan',818.4,4.3,2.5,{burnt:1});lost(810,0,5);
+ // the long queue in the snow, still in its lane, doors open, nobody in it
+ {let s=940;for(const t of['sedan','hatch','van','sedan','pickup','hatch','sedan']){put(t,s,2.5+rr(-.25,.25),rr(-.07,.07),s>958&&s<964?{use:1,fuel:11}:{});if(R()<.7)lost(s,.6,1);s+=CAR[t].L+rr(1.2,3)}}
+ R=r0}
 export function buildPlaces(){
  HK.art=n=>{const g=new V.Group(),m=new Map(),a=new At(0,0,0,0,{m,ex:.5,gy:0});a.sign(n,0,2.05,.09,1.7,null,{rz:.05,back:false});a.cb(X.wood,'#5c4a38',0,2.05,.02,1.86,1,.12,.05,0,0,.05);meshes(m,g).forEach(q=>q.updateMatrix());return g};
- desert();giants();station();strip();woods();pass();city();bridge();yard();motorway();avenue();bake()}
+ desert();giants();station();strip();woods();pass();city();bridge();yard();motorway();avenue();stranded();bake()}
