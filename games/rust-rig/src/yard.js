@@ -53,4 +53,4 @@ export function stepYard(d){const y=G.yard,g=YARD.gate;if(!y){if(g.k>0&&g.g)gate
  if(open&&g.k<1){gateAt(min(1,g.k+d/3.6));if((y.w-=d)<0){y.w=.3;S.metal(4*g.k,YZ,.25);S.ratchet?.()}}
  if(dz<-10.5&&!waiting().length)leave();return true}
 /** out on the road: now it counts */
-function leave(){G.yard=null;G.t=0;G.goalT=7.5;G.cue.start=0;G.calm0=8;for(const p of P)if(p.on){p.safe=2;p.calm=14}S.metal(0,YZ,1.4);S.sting?.();save();G.onTrip?.()}
+function leave(){G.yard=null;G.t=0;G.cue.start=0;G.calm0=8;for(const p of P)if(p.on){p.safe=2;p.calm=14}S.metal(0,YZ,1.4);S.sting?.();save();G.onTrip?.()}

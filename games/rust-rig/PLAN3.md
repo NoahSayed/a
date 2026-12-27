@@ -28,7 +28,7 @@ Mechanics
 - [ ] X4 (three trucks, wheels, engine, battery, doors and petrol work, `yard.js`; car or pickup as your main ride, lamps, looks in the yard still open). In the yard: choose a vehicle (truck, car, pickup), carry and fit its parts (wheels, battery, engine, doors, lamps, petrol), add upgrades and looks, load the bed
 - [x] X5. In the yard: gun counter and a clothes rail: 4 coats, 7 hats, 8 colours, each with a small use, seen on your own body while you choose (`hats.js`: hard hats, rucksacks, straps, scarves are real pieces now, not clay)
 - [x] X6. The gate out of the yard: drive through it and the trip begins, the goal shows on screen and stays findable
-- [ ] X7. Opening cutscene before the name, can be skipped; the name; then the yard
+- [x] X7. Opening film (`intro.js`): five shots of the real world with a voice on the radio, then the name and "A road trip of hell", then the yard. Any button skips it; Settings, Game: never, once each time you play, every trip. The goal comes up big when you drive out of the gate. Dead cars now rest on what they have left (tyres, drums, sills) instead of floating
 - [ ] X8. Physics pass: people, loose things, doors, cars and truck all push each other in a believable way
 Visuals (after the owner's assets arrive, study first)
 - [ ] X9. Study the owner's assets: write down in `ASSETS.md` how they are built (shape, bevels, materials, wear, size of detail) and the licence of each. Make our own, never copy one in without a licence that allows it
