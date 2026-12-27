@@ -26,7 +26,7 @@ const velAt=(c,r,o)=>o.crossVectors(c.w,r).add(c.v),effm=(c,r,n)=>{t1.crossVecto
 const wake=c=>{c.zz=0;c.asleep=false};
 class Car{
  constructor(type,gang){const K=CAR[type],M=carModel(type,gang),F=carModel(type,gang,true);this.type=type;this.gang=gang;this.K=K;this.g=new V.Group();this.p=v3();this.q=new V.Quaternion();this.v=v3();this.w=v3();this.mat=this.g.matrixWorld;this.seats=K.seats;this.who=[];this.box={ox:0,oz:0,cy:1,sy:0,x0:-K.x,x1:K.x,z0:K.z0,z1:K.z1};
-  const s=[rnd()*9,rnd()*9,rnd()*9],mt=this.mt=coachMat({atlas:ATLAS,seed:s,rust:.1+rnd()*.14}),mk=(geo,p,cast=true)=>{const o=new V.Mesh(geo,mt);o.castShadow=cast;o.receiveShadow=true;p.add(o);return o},lod=(a,b,p)=>{const L=new V.LOD(),n=mk(a,L);L.addLevel(n,0);L.addLevel(mk(b,L,false),30,.08);p.add(L);return[L,n]};
+  const s=[rnd()*9,rnd()*9,rnd()*9],mt=this.mt=coachMat({atlas:ATLAS,...WIN[type],seed:s,rust:.1+rnd()*.14}),mk=(geo,p,cast=true)=>{const o=new V.Mesh(geo,mt);o.castShadow=cast;o.receiveShadow=true;p.add(o);return o},lod=(a,b,p)=>{const L=new V.LOD(),n=mk(a,L);L.addLevel(n,0);L.addLevel(mk(b,L,false),30,.08);p.add(L);return[L,n]};
   this.skin=lod(M.body,F.body,this.g)[1];this.sw=new V.Group();this.sw.position.set(...M.sw);this.sw.rotation.x=M.swr;this.swm=mk(M.steer,this.sw,false);this.g.add(this.sw);
   this.wh=K.wh.flatMap(([x,z,R],i)=>[-1,1].map(s=>{const o=new V.Group(),m=lod(M.wheel[i],F.wheel[i],o)[0];m.scale.x=s;this.g.add(o);const w=Object.assign(WHEEL(),{x:x*s,z,R,R0:R,f:i<1,hp:100,o,m3:m,off:false,fl:null,m:R*R*150});w.y=R+.42-(i?.09:-.02);w.free=w.y-R+K.sh[i]/K.k;return w}));
   this.bm=beam(12,2.4,.05);this.bm.position.set(0,M.lampY,K.z0+.1);this.bm.rotation.x=-.05;this.g.add(this.bm);scene.add(this.g)}
@@ -112,6 +112,8 @@ export function stepCars(d){d=min(d,.1);if(!(d>0)||!CARS.length)return;const n=m
  for(let i=0;i<CARS.length;i++)for(let j=i+1;j<CARS.length;j++){const a=CARS[i],b=CARS[j];if(a.asleep&&b.asleep||abs(a.p.x-b.p.x)>6.5||abs(a.p.z-b.p.z)>6.5||abs(a.p.y-b.p.y)>1.8)continue;if(hitB(a.box,b.box)){meet(a,b);place(a);place(b)}}}
 // ---- how they look while driving ----
 const FC={r:1,gn:.36,b:.05};
+// windscreen opening of each kind: y low, y high, half width low, high; z low, high
+const WIN={buggy:{win:[.92,1.84,.72,.72],winz:[-.64,-.24,1.22]},pickup:{win:[1.33,1.9,.84,.72],winz:[-.92,-.56,1.38]},sedan:{win:[1.09,1.6,.82,.68],winz:[-.86,-.42,1.14]},van:{win:[1.42,2.24,.9,.84],winz:[-1.96,-1.57,1.47]}};
 // head lamps x,y,z of each kind, the last is an extra pair
 const HLAMP={buggy:[[.27,.98,-1.2],[.2,1.95,-.3]],pickup:[[.72,1.12,-2.42],[.42,2.13,.58]],sedan:[[.62,.96,-2.34]],van:[[.64,1.12,-2.38]]},hl0=v3(),hl1=v3();
 function carGlare(c){c.toWorld(hl0.set(0,1,0),hl0);c.toWorld(hl1.set(0,.96,-1),hl1);hl1.sub(hl0).normalize();const L=HLAMP[c.type];for(let i=0;i<L.length;i++)for(let e=-1;e<2;e+=2){const q=L[i];c.toWorld(hl0.set(q[0]*e,q[1],q[2]),hl0);glare(hl0.x,hl0.y,hl0.z,hl1.x,hl1.y,hl1.z,i?.2:.42,i?.4:.9)}}
