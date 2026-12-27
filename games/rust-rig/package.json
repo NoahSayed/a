@@ -1,1 +1,17 @@
-{"name":"rust-rig","private":true,"type":"module","scripts":{"build":"node build.mjs"},"dependencies":{"three":"^0.170.0"},"devDependencies":{"esbuild":"^0.24.0"}}
+{
+ "name": "rust-rig",
+ "private": true,
+ "type": "module",
+ "scripts": {
+  "build": "node build.mjs",
+  "format": "prettier --log-level warn --write src/*.js build.mjs test/*.cjs test/*.js",
+  "test": "node test/page.cjs && node test/trip.cjs"
+ },
+ "dependencies": {
+  "three": "^0.170.0"
+ },
+ "devDependencies": {
+  "esbuild": "^0.24.0",
+  "prettier": "^3.10.3"
+ }
+}

@@ -23,7 +23,8 @@ Only the owner of a file changes it. Need something in the other's file? Write i
 3. Claude checks it (reads it, runs the tests, looks at the pictures), puts it together with the rest, rebuilds the game and updates the link. Only branches inside this repository count, never forks.
 4. Something wrong? Claude writes it as a comment in that pull request, Codex fixes it on the same branch.
 5. Done? Codex goes straight on with the next job, without waiting, as long as it does not build on work that is still open. If it does, start the new branch from the open one and say so.
-6. Codex does not push to `rust-rig` and does not change `index.html`.
+6. Before every commit: `npm run format`. Both of us write the same way, so git can put our work together by itself. New code goes in short lines with normal names, one thing per line.
+7. Codex does not push to `rust-rig` and does not change `index.html`.
 
 ## What proper means here
 - Fun for 1 to 4 friends on one screen with controllers. Easy aiming. Scary, grounded, realistic but a little cartoonish. No boring small games, no gore jokes.
