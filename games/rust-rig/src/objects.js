@@ -1,7 +1,7 @@
 // Loose things as real rigid bodies, and everything about standing on, bumping into and climbing over what is solid.
 // Boxes and cylinders, contact patches with friction, a fixed step of 1/60 s, sleep when still. Drawn instanced.
 import {V,G,sin,cos,atan2,hypot,min,max,abs,PI,sqrt,floor,clamp,exp,rng,rnd} from './core.js';
-import * as WD from './world.js';import {ground,normal,near,inside,segHit,roadX,root,Kit,BLD,ITEMS,ANCH,GARAGES,CAMPS,INTER,TRAIL,trailD} from './world.js';
+import * as WD from './world.js';import {SPEC,boxOf} from './bodies.js';import {ground,normal,near,inside,segHit,roadX,root,Kit,BLD,ITEMS,ANCH,GARAGES,CAMPS,INTER,TRAIL,trailD} from './world.js';
 import {M,scene,burst} from './look.js';import {TR} from './truck.js';import {CARS} from './cars.js';import {S} from './sound.js';
 import {hurtM,noise} from './monsters.js';import {RA,hurtRaider} from './raiders.js';import {shards} from './breaks.js';
 const v3=(x=0,y=0,z=0)=>new V.Vector3(x,y,z),INF=1e9;
@@ -34,9 +34,9 @@ export const topOf=c=>c.log?ground(c.x,c.z)+.8:c.brk?.kind==='pane'?(c.top=INF):
 // ---------------------------------------------------------------- standing on things
 // boxes of the truck and the cars in their own space: x0, y0, z0, x1, y1, z1
 const TBOX=[[-1.28,.5,-3.6,1.28,1.42,-1.3],[-1.15,.6,-1.3,1.15,2.62,1.3],[-1.27,.6,1.3,1.27,1.02,5.42],[-1.05,1,1.3,1.05,1.47,2.6],[-1.3,1,1.3,-1.13,1.86,5.42],[1.13,1,1.3,1.3,1.86,5.42],[-1.2,1,5.28,1.2,1.75,5.45]];
-const CBOX={buggy:[[-.85,.3,-1.9,.85,.82,1.7],[-.7,.8,-.4,.7,1.84,.95]],pickup:[[-1.05,.35,-2.6,1.05,1.14,-.75],[-.98,.35,-.8,.98,1.98,.7],[-1.05,.35,.7,1.05,.92,2.58],[-1.06,.9,.7,-.92,1.3,2.58],[.92,.9,.7,1.06,1.3,2.58],[-1.05,.9,2.48,1.05,1.3,2.6]],sedan:[[-1,.3,-2.58,1,1.02,2.53],[-.85,1,-.7,.85,1.68,1.25]],van:[[-1.08,.35,-2.43,1.08,1.35,-1.75],[-1.08,.35,-1.8,1.08,2.48,2.73]]};
+const CBOX={buggy:[[-.85,.3,-1.9,.85,.82,1.7],[-.7,.8,-.4,.7,1.84,.95]],pickup:[[-1.05,.35,-2.6,1.05,1.14,-.75],[-.98,.35,-.8,.98,1.98,.7],[-1.05,.35,.7,1.05,.92,2.58],[-1.06,.9,.7,-.92,1.3,2.58],[.92,.9,.7,1.06,1.3,2.58],[-1.05,.9,2.48,1.05,1.3,2.6]],van:[[-1.08,.35,-2.43,1.08,1.35,-1.75],[-1.08,.35,-1.8,1.08,2.48,2.73]]};
 const RIDE=[];const rides=()=>{RIDE.length=0;RIDE.push(TR);for(const c of CARS)if(c.g.visible)RIDE.push(c);return RIDE};
-const boxes=o=>o===TR?TBOX:CBOX[o.type]||CBOX.sedan,L=v3(),Wp=v3(),rl=v3();
+for(const t in SPEC)CBOX[t]=boxOf(t);const boxes=o=>o===TR?TBOX:CBOX[o.type]||CBOX.sedan,L=v3(),Wp=v3(),rl=v3();
 /** speed of a point fixed to a vehicle */
 export const velOf=(o,x,y,z,out)=>out.crossVectors(o.w,rl.set(x-o.p.x,y-o.p.y,z-o.p.z)).add(o.v);
 export const SUP={y:0,o:null,n:''};

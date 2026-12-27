@@ -4,7 +4,7 @@ import {G,sin,cos,abs,min,max,sign,clamp,hypot,floor,rnd} from './core.js';
 // Works for the truck and for every car: T.dk says where the hinge is, T.own is the car itself.
 const DK={L:1.32,X:1.07,Y:1.2,Z:-1.08},OPEN=1.24;
 export const NAME=['doorL','doorR'];
-const mem=TR=>TR.dst??=[0,1].map(()=>({v:0,latch:true,hit:0,bump:0}));
+const mem=TR=>TR.hinges??=[0,1].map(()=>({v:0,latch:true,hit:0,bump:0}));
 export const DOOR={OPEN,/** set by main: a door meets somebody */body(){},/** the door makes a noise: name, how hard */snd(){}};
 export function resetDoors(TR){TR.lock=[false,false];for(let i=0;i<2;i++){TR.door[i]=0;TR.doorA[i]=0;Object.assign(mem(TR)[i],{v:0,latch:true,hit:0,bump:0})}}
 export const ajar=(TR,i)=>TR.parts[NAME[i]]<=0?1:clamp(TR.doorA[i]/.5,0,1);

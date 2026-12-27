@@ -30,10 +30,13 @@ Mechanics
 - [x] X6. The gate out of the yard: drive through it and the trip begins, the goal shows on screen and stays findable
 - [x] X7. Opening film (`intro.js`): five shots of the real world with a voice on the radio, then the name and "A road trip of hell", then the yard. Any button skips it; Settings, Game: never, once each time you play, every trip. The goal comes up big when you drive out of the gate. Dead cars now rest on what they have left (tyres, drums, sills) instead of floating
 - [ ] X12. OWNER, 27 Dec later. Vehicles and roads:
-  - [ ] a. Tank size per vehicle, shown when you look at it, fill it and pick it (buggy small, truck big)
+  - [x] a. Tank size per vehicle (28 L buggy to 170 L tanker), shown on the filler cap, while siphoning and in the corner of the screen
+  - [ ] a2. Show it when picking a truck in the yard too
   - [x] b1. Dead motorway at 0 to 125 m: four 3.7 m lanes, hard shoulders, broken concrete barrier with two gaps, two sign gantries, 22 cars, a bus and a lorry all facing the border, dropped cases (`motorway()` in `places.js`, `WIDE`, `laneX` in `world.js`)
   - [ ] b2. Wider lanes and more traffic on the rest of the roads, city avenue
   - [ ] c. Car bodies with real proportions: smooth bonnet, wings, doors, roof line, glass, bumpers; wasteland parts go on top
+  - [x] c1/d1. `src/bodies.js`: sedan, muscle car, estate, hatch and jeep from real measurements, one skin each with cut wheel arches, shut lines, pedals, doors that open; each gang drives its own kinds; feet rest on the floor
+  - [x] Raiders walk to a parked car, open or beat in the door and drag you out
   - [ ] d. More body types: muscle car, estate, pickup with double cab, box truck, bus, small hatch, and a pickup and a car as the main ride
   - [ ] e. Front parts to choose: plough, spikes, ram bar, cage, saw teeth; and more car guns
 - [ ] X8. Physics pass: people, loose things, doors, cars and truck all push each other in a believable way
