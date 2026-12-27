@@ -118,3 +118,5 @@ Newest first inside each part. If two lines disagree, the newer one wins.
 - Limit is 80% again.
 - Something looked broken to the owner; what exactly was not said. Asked. Until then: hunt for what a player would call broken.
 - "how did you miss the usage ... it reset and you didn't even know you were gonna use the wrong limit, make sure the stuff you make is actually proper okay" -> restart ONE minute after the reset, always with the limit written at the top of this file. **Whatever goes in the link must be proper: look at it as a player first.**
+- "so fix that bro" (the blurry picture and the menu running off small screens)
+- "wait for one second, I'm thinking I'm gonna use Codex and combine it with your usage to make stuff even better, what do you think?" -> paused. If Codex joins: its own branch, separate jobs, no two on the same files, we check and merge.

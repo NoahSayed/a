@@ -35,6 +35,8 @@ Mechanics
   - [x] c. `pace()` in `main.js`: measures the real frame time and changes sharpness within 1 second, then the level
   - [x] d. Surfaces are built ahead (`buildShaders`), in the menu and before the start: 18 stutters during a trip became 3 small ones
   - [x] e. Weak graphics chips start on Low, a warning when the browser uses no graphics card, "Show speed" in the settings under Screen
+  - [x] g. Low levels no longer look blurry: the last step (`mUp` in look.js) brings the small picture up to screen size along its edges. `pace()` uses the middle frame (loading hitches change nothing), drops a level only below 37 per second, and comes back up by itself (`pace.cjs`)
+  - [ ] h. NOT IN THE LINK YET: run `real.cjs` and a trip on this build, then update the link. Next: the menu runs off small screens and phones (`phn.cjs`, `ph0.png`), and a phone gets no word that a controller is needed
   - [ ] f. Ask the owner for the numbers from "Show speed". Checked: 355 draw calls alone, 785 with four players, moon shadow drawn every second frame, so the processor side is light. Only go further if the owner's numbers are still low
 - [ ] X12. OWNER, 27 Dec later. Vehicles and roads:
   - [x] a. Tank size per vehicle (28 L buggy to 170 L tanker), shown on the filler cap, while siphoning and in the corner of the screen

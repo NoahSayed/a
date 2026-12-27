@@ -2,7 +2,7 @@
 import {V,G,min,clamp,lerp,rng,floor} from './core.js';
 const R=rng(5);
 // res: render scale. px: never draw more than this many million pixels, whatever the screen (it is stretched to fit). far: how far grass and small plants reach. sh, moon: shadow sizes. aa: samples. ao: contact shading taps. fx: how many particles and drops. lens: drops on the glass
-export const Q=[{name:'Low',res:.8,px:.75,far:.6,sh:512,moon:0,aa:0,ao:0,fx:.45,lens:0,skip:2},{name:'Medium',res:1,px:1.5,far:.9,sh:1024,moon:1024,aa:2,ao:7,fx:.8,lens:1,skip:2},{name:'High',res:1.25,px:3.8,far:1,sh:2048,moon:2048,aa:4,ao:14,fx:1,lens:1,skip:1}];
+export const Q=[{name:'Low',res:.8,px:.85,far:.6,sh:512,moon:0,aa:0,ao:0,fx:.45,lens:0,skip:2},{name:'Medium',res:1,px:1.5,far:.9,sh:1024,moon:1024,aa:2,ao:7,fx:.8,lens:1,skip:2},{name:'High',res:1.25,px:3.8,far:1,sh:2048,moon:2048,aa:4,ao:14,fx:1,lens:1,skip:1}];
 export const ren=new V.WebGLRenderer({canvas:document.getElementById('gl'),antialias:false,powerPreference:'high-performance'});
 ren.shadowMap.enabled=true;ren.shadowMap.type=V.PCFShadowMap;ren.shadowMap.autoUpdate=false;ren.autoClear=false;ren.info.autoReset=false;
 /** what draws the picture. soft: no graphics card at all, weak: built into the processor or a phone */
