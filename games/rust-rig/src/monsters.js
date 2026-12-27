@@ -2,7 +2,7 @@
 import {V,G,T,sin,cos,atan2,hypot,min,max,abs,PI,floor,clamp,lerp,smooth,ease,wrap,rnd,pick} from './core.js';
 import {ground,collide,los,route,inside,near,SPAWN,HOT,LAMPS,roadX,placeAt} from './world.js';
 import {burst,puff,U} from './look.js';import {makeBody} from './body.js';import {makeBeast,kit,dress,CHUNKS,chunkPool} from './mutants.js';import {ENG,TR,SEATS} from './truck.js';import {S} from './sound.js';import {rumble} from './input.js';
-import {P,live,startGrab,hurt,knock,seatP} from './players.js';import {smash} from './breaks.js';import {RA,hurtRaider} from './raiders.js';import * as Cars from './cars.js';import {truckHit} from './chase.js';
+import {P,live,startGrab,hurt,knock,seatP,tally} from './players.js';import {smash} from './breaks.js';import {RA,hurtRaider} from './raiders.js';import * as Cars from './cars.js';import {truckHit} from './chase.js';
 export const M=G.M;const v1=new V.Vector3(),v2=new V.Vector3(),hA=new V.Vector3(),hB=new V.Vector3();
 export const TY={runner:{hp:110,v:5,r:.3,ph:2.3,n:7},crawler:{hp:80,v:3.7,r:.36,ph:4.8,n:3},watcher:{hp:420,v:6.2,r:.3,ph:2.1,n:1},brute:{hp:1150,v:4.3,r:.62,ph:2.4,n:1},
  lantern:{hp:190,v:2.1,r:.32,ph:2.7,n:1},caller:{hp:130,v:4.4,r:.3,ph:2.6,n:1},roofer:{hp:150,v:6.3,r:.36,ph:2.3,n:2},hauler:{hp:1700,v:2.5,r:.8,ph:2,n:1},stray:{hp:62,v:6.7,r:.28,ph:2.5,n:4},digger:{hp:340,v:3.5,r:.5,ph:3.6,n:1}};
@@ -29,7 +29,7 @@ export function hurtM(m,n,ix,iz,heavy,up=1.6){if(m.s==='off'||!m.b||m.dg?.under>
  if(m.t==='roofer'&&m.s==='ride'&&m.hp>n){m.hp-=n;blood(m,4);knockM(m,ix,2.4,iz,2);return}
  if(m.t==='caller'&&m.s!=='dead'){if(m.sw>.05||heavy)n*=1.9;if(m.sw>0){m.sw=0;m.cd=9;m.st='run';m.rt2=5;S.gurgle(m.x,m.z)}}
  m.hp-=n;blood(m,heavy?7:2);S.thud(m.x,m.z,.6);const held=m.s==='grab'||m.s==='drag';if(m.s==='idle'||m.s==='hold'||m.s==='stalk'&&m.t!=='watcher')m.s='hunt';m.gt=9;const big=HULK(m),f=hypot(ix,iz);
- if(m.hp<=0&&m.s!=='dead'){m.s='dead';m.age=0;m.tgt=null;G.kills++;if(m.t==='lantern'){popLantern(m);ix*=.4;iz*=.4}m.sw=0;if(m.dg)m.dg.under=0;m.b.ragStart(m.vx+ix*(big?.35:.8),big?.4:up,m.vz+iz*(big?.35:.8),{i:rnd()<.5?1:rnd()<.5?3:6,x:ix*.9,y:1.5,z:iz*.9});cry(m,.7);return}
+ if(m.hp<=0&&m.s!=='dead'){m.s='dead';m.age=0;m.tgt=null;G.kills++;tally('k');if(m.t==='lantern'){popLantern(m);ix*=.4;iz*=.4}m.sw=0;if(m.dg)m.dg.under=0;m.b.ragStart(m.vx+ix*(big?.35:.8),big?.4:up,m.vz+iz*(big?.35:.8),{i:rnd()<.5?1:rnd()<.5?3:6,x:ix*.9,y:1.5,z:iz*.9});cry(m,.7);return}
  if(m.s==='dead'){m.b.ragStart(ix*.5,1.2,iz*.5);return}
  if(m.t==='watcher'){m.b.flinch(ix,iz,.8);if(!held)flee(m);else{m.tgt=null;flee(m)}return}
  if(!big&&(held||f>3.4&&rnd()<.75))knockM(m,ix*.75,up,iz*.75,heavy?1.5:1);else if(m.t==='digger'&&!held)m.b.flinch(ix,iz,1);else{m.b.flinch(ix,iz,big?.5:1);m.wait=max(m.wait,big?.25:.45);if(held&&big)m.s='hunt'}}

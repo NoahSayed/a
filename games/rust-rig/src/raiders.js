@@ -4,7 +4,7 @@ import {litres,drain} from './cargo.js';import {truckHit} from './chase.js';
 import {V,G,sin,cos,atan2,hypot,min,max,abs,PI,floor,clamp,lerp,smooth,ease,wrap,rnd,pick} from './core.js';
 import * as World from './world.js';import * as Look from './look.js';import * as Props from './props.js';import * as Cars from './cars.js';
 import {makeBody,warmGangs} from './body.js';import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js';import {TR,SEATS} from './truck.js';import {S} from './sound.js';import {rumble} from './input.js';
-import {live,hurt,startGrab} from './players.js';import {hurtM,M,noise} from './monsters.js';import {smash} from './breaks.js';
+import {live,hurt,startGrab,tally} from './players.js';import {hurtM,M,noise} from './monsters.js';import {smash} from './breaks.js';
 const {ground,collide,los,route,near,segHit,roadX,inside}=World;
 // ---- tuning: everything that decides how hard they are ----
 export const RT={hp:100,walk:1.5,run:4.5,r:.3,
@@ -60,7 +60,7 @@ export function hurtRaider(r,n,ix=0,iz=0,heavy=false,up=1.4,at=-1){if(!r.b||r.s=
  if(held||heavy&&f>3.6&&rnd()<.7){knockR(r,ix*.7,up,iz*.7,1.5);return}
  r.b.flinch(ix,iz,heavy?1.1:.8,at<0?pick([1,1,0,4,7,10,13]):at);r.wait=max(r.wait,heavy?.7:.4);r.warm=min(r.warm,.3);r.burst=0;if(r.cov&&r.s==='cover'&&rnd()<.5)r.cov.bad=true;
  if(!r.on&&!r.morale&&r.hp<HP[r.rank]*RT.hurtAt&&r.rank!=='boss'){r.morale=true;const left=r.cs?r.cs.squad.filter(q=>downable(q)&&q.s!=='flee'&&q.s!=='surrender').length:1;if(r.nerve<RT.surrender*(left<3?1:.45)&&nearest(r,16))give(r);else if(r.nerve<RT.surrender+RT.fleeChance*(left<3?1:.6)){r.s='flee';r.gt=20}else r.role='hold'}}
-function die(r,ix,iz,up,at){leaveCar(r);const vx=r.on?TR.v.x:r.vx,vz=r.on?TR.v.z:r.vz,big=min(1,hypot(ix,iz)/5);r.on=false;if(r.s==='grab'&&r.tgt?.gr)r.tgt=null;r.s='dead';r.age=0;r.tgt=null;G.kills=(G.kills||0)+1;r.b.pin(11,null);r.b.ragStart(vx+ix*.55,up*.7+.3,vz+iz*.55,{i:at>=0?at:rnd()<.5?1:pick([3,6]),x:ix*(.6+big*.5),y:1,z:iz*(.6+big*.5)});fallGun(r);S.growl(r.x,r.z,.45);
+function die(r,ix,iz,up,at){leaveCar(r);const vx=r.on?TR.v.x:r.vx,vz=r.on?TR.v.z:r.vz,big=min(1,hypot(ix,iz)/5);r.on=false;if(r.s==='grab'&&r.tgt?.gr)r.tgt=null;r.s='dead';r.age=0;r.tgt=null;G.rkills=(G.rkills||0)+1;tally('r');r.b.pin(11,null);r.b.ragStart(vx+ix*.55,up*.7+.3,vz+iz*.55,{i:at>=0?at:rnd()<.5?1:pick([3,6]),x:ix*(.6+big*.5),y:1,z:iz*(.6+big*.5)});fallGun(r);S.growl(r.x,r.z,.45);
  if(r.fuel>0){r.b.carryFuel=0}}
 /** knocked off their feet; used by the truck, cars and people pushing them off */
 export function knockR(r,vx,vy,vz,t=1.4){if(!r.b||r.s==='dead'||r.s==='off')return;leaveCar(r);r.b.pin(11,null);r.on=false;r.s='rag';r.tgt=null;r.rt=t;r.b.ragStart(vx,vy,vz);r.warm=0;r.rel=-1}
