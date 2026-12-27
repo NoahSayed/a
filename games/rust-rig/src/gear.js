@@ -8,7 +8,7 @@ import {P,addItem,live} from './players.js';
 const {ground,collide,inside,LAMPS,lamp}=World,INTER=World.INTER||[],GARAGES=World.GARAGES||[];
 // ---- weapons ----
 export const WPN={
- sawn:{n:'Double barrel',a:'shells',mag:2,dmg:130,cone:.21,rng:18,rate:.5,rel:1.6,kick:1,loud:62,pel:6},
+ sawn:{n:'Double barrel',two:1,a:'shells',mag:2,dmg:130,cone:.21,rng:18,rate:.5,rel:1.6,kick:1,loud:62,pel:6},
  shotgun:{n:'Pump shotgun',a:'shells',mag:5,dmg:135,cone:.18,rng:21,rate:.8,rel:2.3,kick:1,loud:64,pel:6,two:1},
  pistol:{n:'Pistol',a:'bullets',mag:10,dmg:38,cone:.07,rng:34,rate:.2,rel:1.3,kick:.42,loud:44},
  revolver:{n:'Revolver',a:'bullets',mag:6,dmg:82,cone:.06,rng:36,rate:.42,rel:2,kick:.75,loud:52},
