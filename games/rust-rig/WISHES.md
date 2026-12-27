@@ -5,9 +5,9 @@ Newest first inside each part. If two lines disagree, the newer one wins.
 ## How to work
 - Write down every wish here, every time.
 - Commit and push to GitHub after every step (branches `rust-rig` and the session branch). Nothing may exist only on the machine.
-- Stop at about 85% of the usage limit (was 80% until 26 Dec evening): stop agents, close what was started, push everything.
-- When the usage resets, start again by itself and keep building until 85%, over and over. Check the usage automatically if there is any way (a hook or similar).
-- Always keep the list of what is left to do written down in `PLAN3.md`, and keep going down that list until 85%.
+- Stop at **80%** of the usage limit (owner, 27 Dec midday; it was 85% for a day): stop agents, close what was started, push everything.
+- When the usage resets, start again by itself and keep building until 80%, over and over. Check the usage automatically if there is any way (a hook or similar).
+- Always keep the list of what is left to do written down in `PLAN3.md`, and keep going down that list until 80%.
 - Make a plan first. Sonnet agents for ordinary parts, Opus agents for the main things.
 - Test what is made, and show it when it is done. Reply short and plain.
 - Keep building without being asked again, and update the game link when a version is done and tested.
@@ -81,7 +81,7 @@ Newest first inside each part. If two lines disagree, the newer one wins.
 - Better graphics, "100x better". Better AI too.
 - The driving must feel nice.
 - Add aiming down the guns.
-- Keep fixing. Stop at 85% usage, start again when it resets, until 85% again.
+- Keep fixing. Stop at 85% usage, start again when it resets (now 80%, see the top).
 - "Upgrade car, more guns, and make truck change you can sometimes, like starter truck as well": upgrade the cars too (not only the truck), more kinds of guns, and more than one truck: choose the starter truck, and change to another one found on the road.
 - The truck ("van"): change the engine if you find another one, add stripes on the front or back, and more customising that is actually useful, not only looks. "Write it all down so you keep making it."
 
@@ -112,3 +112,8 @@ Newest first inside each part. If two lines disagree, the newer one wins.
 ## 27 Dec: lag (goes before everything else)
 "bro we gotta optemize the game it lagsso mucg brooo"
 - **The game lags a lot for the owner. Speed comes first**, before new cars and parts. Asked what they play on (PC or phone) and how many players.
+
+## 27 Dec, midday
+"keep going after the reset until 80 bro heck we have it how did you fuck it up brop?"
+- Limit is 80% again.
+- Something looked broken to the owner; what exactly was not said. Asked. Until then: hunt for what a player would call broken.

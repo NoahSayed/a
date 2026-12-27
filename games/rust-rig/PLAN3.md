@@ -1,11 +1,11 @@
 # Rust Rig: where it stands and what is next
 
-The live link is always the same as `index.html` in this folder. The usage limit to stop at is 85%. Go on from the first open box below.
+The live link is always the same as `index.html` in this folder. The usage limit to stop at is 80%. Go on from the first open box below.
 
 Read `WISHES.md` first, then this. `PLAN.md` and `PLAN2.md` hold the module contracts and still apply.
 
 ## Rules for every session
-1. Check usage before each step: `list_events` on this session with kinds `rate_limit_event`; read `unifiedWindows.five_hour.utilization` and `seven_day.utilization`. At 0.85 stop agents, push, end.
+1. Check usage before each step: `list_events` on this session with kinds `rate_limit_event`; read `unifiedWindows.five_hour.utilization` and `seven_day.utilization`. At 0.80 stop agents, push, end.
 2. Commit and push after every step to `rust-rig` and the session branch.
 3. `index.html` is the playable build. Only rebuild it when the simulated trips pass.
 4. Agents work in their own git worktree. A script copies their unfinished work to branches named `rust-rig-wip-*` every few minutes.
