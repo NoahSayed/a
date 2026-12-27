@@ -101,9 +101,9 @@ function hitBox(b){let best=1e9,bx=0,bz=0;const mx=(TR.x0+TR.x1)/2,mz=(TR.z0+TR.
  con.nx=bx;con.nz=bz;con.pen=best;con.x=sx/n;con.z=sz/n;return true}
 const wpt=v3();
 function resolve(other){const rx=con.x-TR.p.x,rz=con.z-TR.p.z,{nx,nz}=con;let vx=TR.v.x+TR.w.y*rz,vz=TR.v.z-TR.w.y*rx,k=1/T.mass+(rz*nx-rx*nz)**2/IN.y,lx=0,lz=0;
- if(other){lx=con.x-log.x;lz=con.z-log.z;vx-=log.vx+log.w*lz;vz-=log.vz-log.w*lx;k+=1/LM+(lz*nx-lx*nz)**2/LI}
- const vn_=vx*nx+vz*nz;if(vn_<0){const j=-vn_*(other?1:1.12)/k,tx=-nz,tz=nx,vt=vx*tx+vz*tz,jt=-clamp(vt*.6/k,-.3*j,.3*j);J.set(nx*j+tx*jt,0,nz*j+tz*jt);if(other){log.vx-=J.x/LM;log.vz-=J.z/LM;log.w-=(lz*J.x-lx*J.z)/LI}
-  imp(ra.set(rx,-.22,rz),J);if(-vn_>2.2)impact(-vn_,wpt.set(con.x,ground(con.x,con.z)+(rnd()*.3+.85),con.z).clone());else if(-vn_>.7)snd('bump',-vn_)}
+ const B=other===true?log:other,Bm=B?.m||LM,Bi=B?.I||LI,wr=B&&B!==log;if(other){lx=con.x-B.x;lz=con.z-B.z;vx-=B.vx+B.w*lz;vz-=B.vz-B.w*lx;k+=1/Bm+(lz*nx-lx*nz)**2/Bi}
+ const vn_=vx*nx+vz*nz;if(vn_<0){const j=-vn_*(other?1:1.12)/k,tx=-nz,tz=nx,vt=vx*tx+vz*tz,jt=-clamp(vt*.6/k,-.3*j,.3*j);J.set(nx*j+tx*jt,0,nz*j+tz*jt);if(other){B.vx-=J.x/Bm;B.vz-=J.z/Bm;B.w-=(lz*J.x-lx*J.z)/Bi;/* a plough throws it to the side it is already on */if(wr&&UP.ram===3&&-vn_>2){const e=(lx*cy-lz*sy)<0?1:-1,q=min(4,-vn_*.35)*e;B.vx+=cy*q;B.vz-=sy*q}}
+  imp(ra.set(rx,-.22,rz),J);if(-vn_*(wr?.5:1)>2.2)impact(-vn_*(wr?.5:1),wpt.set(con.x,ground(con.x,con.z)+(rnd()*.3+.85),con.z).clone());else if(-vn_>.7)snd('bump',-vn_)}
  const s=max(0,con.pen-.008)*.5;TR.p.x+=nx*s;TR.p.z+=nz*s;return vn_}
 const solid=[],LOSS={tree:.09,sign:.015,crate:.03,barrel:.045,boom:.05,fence:.025,fuel:.13,pane:.01};
 const qI=new V.Quaternion(),OPENED=1.1;const gather=c=>{if(!c.log)solid.push(c)};
@@ -112,7 +112,7 @@ const lean=new V.Vector3(),leanCirc=c=>{if(!c.tall||lean.x*lean.x+lean.z*lean.z<
 function planar(){lean.set(0,1,0).applyQuaternion(TR.q);for(let i=0;i<solid.length;i++){const c=solid[i];if(c.off||c.tk>time)continue;if(!(c.box?hitBox(c):hitCirc(c.x,c.z,c.r)||leanCirc(c)))continue;
   const sp=-(TR.v.x+TR.w.y*(con.z-TR.p.z))*con.nx-(TR.v.z-TR.w.y*(con.x-TR.p.x))*con.nz;
   if(c.brk&&sp>1.4&&!quiet){c.tk=time+.7;const L=(LOSS[c.brk.kind]??.04)*FRONT[UP.ram].brk,s0=hypot(TR.v.x,TR.v.z);wpt.set(con.x,ground(con.x,con.z)+.8,con.z);const w=wpt.clone(),front=toLocal(w,t4).z<-2.7;ev.hitBreakable(c.brk,TR.v.x,TR.v.z,s0);TR.v.x*=1-L;TR.v.z*=1-L;TR.w.y+=(rnd()-.5)*L*2;imp(ra.set(con.x-TR.p.x,-.3,con.z-TR.p.z),J.set(con.nx,.3,con.nz).multiplyScalar(T.mass*sp*L*.35));if(front&&L>.04&&!UP.ram){hurt('bonnet',sp*L*8);hurt(con.x*cy-con.z*sy<ox*cy-oz*sy?'lampL':'lampR',sp*L*14)}if(L>.08)dent(w,min(.1,sp*.008));snd('smash',sp);continue}
-  resolve()}
+  resolve(c.wr?G.wreckBody(c.wr):undefined)}
  for(const q of log.c||[]){if(q.c.off||abs(q.c.z-oz)>10)continue;if(hitCirc(q.c.x,q.c.z,q.c.r)){resolve(log.free);if(!log.free)continue}}}
 // ---- cars meet the truck: its flat box, its speed at a spot, and a knock ----
 export const flatBox=o=>{o.ox=ox;o.oz=oz;o.cy=cy;o.sy=sy;o.x0=TR.x0;o.x1=TR.x1;o.z0=TR.z0;o.z1=TR.z1;return o},IY=IN.y;

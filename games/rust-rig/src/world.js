@@ -48,6 +48,8 @@ export function surf(x,z){if(z>YZ&&inYard(x,z))return SF.road;const s=-z,d=abs(x
 // ---- colliders ----
 const BK=new Map();let stamp=0;const cell=z=>floor(z/12);
 function reg(c,z0,z1){for(let k=cell(z0);k<=cell(z1);k++){let a=BK.get(k);if(!a)BK.set(k,a=[]);a.push(c)}return c}
+/** a round thing that moves: its place, and the drawer it is looked up in */
+export function moveCirc(c,x,z){const a=cell(c.z-c.r),b=cell(c.z+c.r),e=cell(z-c.r),f=cell(z+c.r);c.x=x;c.z=z;if(a===e&&b===f)return;for(let k=a;k<=b;k++){const q=BK.get(k),i=q?q.indexOf(c):-1;if(i>=0)q.splice(i,1)}reg(c,z-c.r,z+c.r)}
 export const circ=(x,z,r,o={})=>reg({x,z,r,tall:true,...o},z-r,z+r);
 export const rect=(x0,z0,x1,z1,o={})=>reg({x0:min(x0,x1),z0:min(z0,z1),x1:max(x0,x1),z1:max(z0,z1),x:(x0+x1)/2,z:(z0+z1)/2,box:true,tall:true,...o},min(z0,z1),max(z0,z1));
 export function near(z0,z1,f){stamp++;for(let k=cell(min(z0,z1));k<=cell(max(z0,z1));k++){const a=BK.get(k);if(a)for(const c of a)if(!c.off&&c.st!==stamp){c.st=stamp;f(c)}}}

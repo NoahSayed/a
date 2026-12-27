@@ -72,7 +72,7 @@ const BOOM={
  molotov:{R:3.2,mon:90,ppl:18,car:14,fb:0,sm:0,fires:0,deb:'pane',n:8,flash:160}};
 const fireball=(x,y,z,k,n,sp,heat)=>{for(let i=0;i<n;i++){const a=rnd()*6.28,u=Math.sqrt(rnd()),up=rnd();puff(x+cos(a)*u*.4*k,y+rnd()*.5*k,z+sin(a)*u*.4*k,{vx:cos(a)*u*sp,vz:sin(a)*u*sp,vy:(.3+up)*sp*.8,s:(.45+rnd()*.45)*k,g:(1.4+rnd())*k,l:1.3+rnd()*1.1,a:.92,r:.055,gn:.048,b:.044,heat:heat*(.75+rnd()*.5),cool:1.9,dr:2.8,gr:-1.1,gy:-999})}};
 export function boom(x,y,z,k=1,kind='barrel'){const B=BOOM[kind]||BOOM.barrel,mol=kind==='molotov',s=mol?k/.45:k,R=B.R*s,gy=ground(x,z),low=y-gy<2,calm=G.calm,at=new V.Vector3(x,y,z),sand=DUST.dirt;
- flashL.position.set(x,y+1.2,z);flashL.color.set(kind==='pipebomb'?'#ffe0b0':'#ffac55');flashL.intensity=B.flash*min(1,s)*(calm?.25:1);noise(x,z,mol?40:90);
+ flashL.position.set(x,y+1.2,z);flashL.color.set(kind==='pipebomb'?'#ffe0b0':'#ffac55');flashL.intensity=B.flash*min(1,s)*(calm?.25:1);noise(x,z,mol?40:90);if(!mol)G.wreckBlast?.(x,z,R*.8,7500*s);
  if(mol){S.noise(.9,500,.5*S.at(x,z)[0],S.at(x,z)[1],'bandpass',2200);
   fireball(x,y,z,.7*s,9,2.2,.95);for(let i=0;i<26;i++){const a=rnd()*6.28,u=2+rnd()*4.5;puff(x,gy+.15,z,{vx:cos(a)*u*s,vz:sin(a)*u*s,vy:.4+rnd(),s:.22*s,g:.9,l:.5+rnd()*.6,a:.85,r:.06,gn:.05,b:.045,heat:1.1,cool:2.4,dr:3.0})}
   burst(16,x,y,z,4,{s:.035,g:0,l:.9,glow:7,r:1,gn:.45,b:.1,gr:9,dr:1,up:.9,st:.02})}
