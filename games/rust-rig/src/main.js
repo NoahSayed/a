@@ -1,7 +1,7 @@
 import {stepChase,CH,resetChase} from './chase.js';
 import {V,G,T,smooth,sin,cos,hypot,min,max,abs,floor,clamp,lerp,ease,PI} from './core.js';
 import {buildWorld,root,FIRES,LAMPS,roadX,ground,BLD,HOT,log,gate,route,CHECK,los,inside} from './world.js';
-import {glareStart,glareEnd} from './fx.js';import {setWeather,scene,Q,ren,U,sizeLook,setQuality,drawViews,mood,useLamps,drawFires,flashL,moon,puff,burst,DUST} from './look.js';
+import {glareStart,glareEnd} from './fx.js';import {hangMirrors,drawMirrors} from './mirror.js';import {setWeather,scene,Q,ren,U,sizeLook,setQuality,drawViews,mood,useLamps,drawFires,flashL,moon,puff,burst,DUST} from './look.js';
 import './rig.js';import {stepTracks,clearTracks} from './tracks.js';import {TR,SEATS,ENG,RIG,showRigs,W,stepTruck,drawTruck,stepLog} from './truck.js';
 import {poseCargo,CAN,litres} from './cargo.js';import {P,ZOOM,startGrab,makePlayer,stepPlayer,posePlayer,tally,stepMeter,stepItems,resetPlayer,itemsInit,items,live,inCab,hurt,knock,seated} from './players.js';
 import {M,stepM,poolInit,noise,spawn,hurtM,TY} from './monsters.js';import {smash,stepShards,shards,boom} from './breaks.js';
@@ -60,7 +60,7 @@ function hud(){const el=$('hud').children;for(let i=0;i<4;i++){const v=el[i],ps=
 const PN={fl:'Front left wheel',fr:'Front right wheel',rl:'Rear left wheel',rr:'Rear right wheel'};
 function cabText(){const a=[Math.ceil(TR.fuel)+' L petrol'];if(TR.batt<35)a.push('Battery '+Math.ceil(TR.batt)+'%');if(TR.fire>.05)a.push('Engine on fire');else if(TR.parts.engine<55)a.push('Engine '+Math.ceil(TR.parts.engine)+'%');for(const k in PN)if(TR.parts[k]<=0)a.push(PN[k]+' missing');else if(TR.parts[k]<42)a.push(PN[k]+' loose');return a.slice(0,4).join('\n')}
 let slowN=0;function size(){W0=innerWidth;H0=innerHeight;sizeLook(W0,H0,qual,auto);$('cut').hidden=true}
-export function render(n,d){const eyes=[];TR.geiger=0;glareStart();showRigs(d);drawTruck(n,d);poseCargo();drawCars(n,d);glareEnd();for(const p of P){if(p.on)TR.geiger=max(TR.geiger,p.geig||0);posePlayer(p,n,d);if(p.on)eyes.push(p.cam.position)}if(!eyes.length)eyes.push(TR.p);World.cull?.(eyes);
+export function render(n,d){const eyes=[];TR.geiger=0;glareStart();showRigs(d);drawTruck(n,d);poseCargo();drawCars(n,d);glareEnd();drawMirrors(n,TR,CARS,G.M,RA,P);for(const p of P){if(p.on)TR.geiger=max(TR.geiger,p.geig||0);posePlayer(p,n,d);if(p.on)eyes.push(p.cam.position)}if(!eyes.length)eyes.push(TR.p);World.cull?.(eyes);
  for(const i of items){i.g.visible=!i.gone&&!i.by;if(i.g.visible)i.g.position.set(i.x,i.y,i.z)}
  flashL.intensity*=Math.exp(-20*d);mood(-TR.p.z,n,d);useLamps(LAMPS,eyes,n);for(const l of LAMPS)if(l.mesh){const m=l.mesh.material;l.c0??=m.color.clone();const f=l.on===false?.04:l.flick&&!G.calm?(sin(n*.011+l.x)*sin(n*.0027+l.z)>l.flick?.2:1):1;m.color.copy(l.c0).multiplyScalar(f*1.7)}
  const fl=TR.flame&&TR.fire>.03?[...G.fires,TR.flame]:G.fires;drawFires(fl,eyes,d);let fd=99;for(const f of G.fires)for(const e of eyes)fd=min(fd,hypot(f.x-e.x,f.z-e.z));
@@ -71,7 +71,7 @@ export function render(n,d){const eyes=[];TR.geiger=0;glareStart();showRigs(d);d
  layout(d);const in0=p=>inCab(p)||p.mode==='move';const muff=P.some(p=>p.on)&&P.every(p=>!p.on||in0(p))?.45:1;S.set('wind',.05*G.wind*muff,240+G.wind*110+90*sin(n*.0006));S.set('rain',G.rain*.2*muff,muff<1?1500:2600);S.set('roll',min(.32,abs(TR.spd)*.02),130+abs(TR.spd)*22);S.set('fire',.12/(1+fd*.35));S.engine(TR.on,REV(),TR.parts.engine<40?.7:0,ENG[TR.eng].hz,ENG[TR.eng].loud);S.storm(G.mode==='play'?G.storm||0:0);for(let i=0;i<6;i++){const c=CARS[i],on=!!c&&c.on&&!c.dead&&G.mode==='play';if(on||carOn[i])S.car(i,on,c?.gb?.r||0,c?c.p.x:0,c?c.p.z:0);carOn[i]=on}if(!(S.skT>n)){const sl=max(...TR.wh.map(w=>abs(w.slip||0)));if(sl>.5&&abs(TR.spd)>2){S.skT=n+140;S.noise(.22,1100,min(.16,sl*.09)*muff,0,'bandpass',800)}}
  const vw=vis.filter(ps=>ps[0].rect.w>.02&&ps[0].rect.h>.02).map(ps=>{const r=ps[0].rect,cam=cabView(ps);cam.aspect=max(.2,r.w*W0/(r.h*H0));cam.fov=clamp(2*Math.atan(Math.tan(.7)/max(cam.aspect,.75))*180/PI,56,88);{const p=ps[0],A=p.mode==='seat'&&p.seat<2?0:p.aim||0,sv=G.calm?0:p.mode==='seat'&&p.mode!=='foot'?smooth(7,21,abs(TR.spd)):p.mode==='car'&&p.car?smooth(7,24,hypot(p.car.v.x,p.car.v.z)):0;p.sv=(p.sv||0)+(sv-(p.sv||0))*.05;cam.fov+=7*p.sv;if(A>0){const g=curGun(p).id,u=g==='sniper'?smooth(.55,1,A):A;cam.fov=2*Math.atan(Math.tan(cam.fov*PI/360)/(1+((ZOOM[g]||1)-1)*u))*180/PI}}if(cam===cab)cam.fov*=cam.aspect<1.3?.86:.92;else if(ps[0].mode==='seat'&&ps[0].seat<2&&cam.aspect>1.2)cam.fov*=1.16;cam.updateProjectionMatrix();const f=ps.length>1&&cam===cab?fxM.set(max(...ps.map(p=>p.sc||0))*.6,0,0,0).clone():ps[0].fx;return{cam,pre:()=>{clearEye(cam);const p=ps[0];for(const c of CARS){const e=c.mt.u.uEye.value,s=p.mode==='car'&&p.car===c?c.seats[p.cs]:null;if(s)e.set(...s.eye,s.x>.05?-1:1);else e.w=0}},x:r.x*W0,y:r.y*H0,cw:r.w*W0,ch:r.h*H0,fx:f}});if(vw.length){drawViews(vw);for(const m of inHead)m.visible=true;inHead.length=0}hud()}
 // ---- loop ----
-let last=0;const was={};
+hangMirrors(TR.g);let last=0;const was={};
 // ---- menus with a controller: stick or d-pad moves, A picks, B leaves ----
 let pf=null,endT=0;const panel=()=>['menu','end','pause'].map($).find(e=>!e.hidden);
 function pick_(e){pf?.classList.remove('pf');pf=e;if(e){e.classList.add('pf');e.scrollIntoView?.({block:'nearest'})}}
