@@ -109,11 +109,14 @@ float rk=(1.-road)*(1.-steep)*(W[0]>.4||W[3]>.4?1.:0.)*smoothstep(55.,12.,dist),
 c*=1.+.75*max(road,ct)*tar*(1.-sandy);
 // painted lines, tyre ruts, mud, ice
 float ln=(1.-smoothstep(.055,.075,ax))*step(.5,fract(s/6.)),eg=1.-smoothstep(.05,.08,abs(ax-3.35));float worn=smoothstep(.38,.62,n2.g*.5+n3.b*.5+.08);c=mix(c,vec3(.42,.33,.12)*(.6+.6*n3.a),ln*tar*road*worn*(1.-sandy));c=mix(c,vec3(.4,.4,.38)*(.6+.6*n3.a),eg*tar*road*worn*(1.-sandy)*.8);
-c*=1.-rut*road*(.16+.3*f+.22*w);g*=1.-rut*road*.4;c=mix(c,vec3(.045,.03,.018)*(.6+n2.r),mud*road);gR=mix(gR,.35,mud*road);
+if(ct>.5&&s<1512.){float e=min(min(abs(s-1085.),abs(s-1175.)),min(abs(s-1290.),abs(s-1400.))),fw=fwidth(ox)*.7+.012,zz=abs(fract((ox+.525)/1.05)-.5)*1.05,bar=(1.-smoothstep(.275-fw,.275+fw,zz))*(1.-smoothstep(1.28,1.34,abs(e-8.4)))*(1.-smoothstep(5.55,5.62,ax)),mid=(1.-smoothstep(.08-fw*.5,.08+fw*.5,ax))*step(fract((s-1044.8)/5.),.48)*step(9.,e);
+ // tyres wear the paint away first where the wheels run, cracks and grit do the rest
+ float wr=smoothstep(.3,.62,n2.g*.42+n3.b*.34+n1.r*.3-A.a*.12-.16*exp(-pow((ax-1.6)*1.5,2.)));vec3 pc=mix(vec3(.36,.35,.32),vec3(.42,.32,.1),mid)*(.55+.5*n3.a)*(.8+.4*A.a);float pk=max(bar,mid)*wr*.9;c=mix(c,pc,pk);g*=1.-pk*.5;}
+c*=1.-rut*road*(.16+.3*f+.22*w);g*=1.-rut*road*.4;c=mix(c,vec3(.045,.03,.018)*(.6+n2.r),mud*road);gR=mix(gR,.35,mud*road);g=mix(g,(n2.rg-.5)*.5+(n3.rg-.5)*.16*smoothstep(12.,3.,dist),mud*road*.88);
 c=mix(c,vec3(.1,.17,.22)*(.6+.8*n1.r)+smoothstep(.45,.95,n2.b)*.07+(1.-smoothstep(0.,.02,abs(n1.b-n0.g*.5-.25)))*.09,ice*road*.88);gR=mix(gR,.1+.25*n1.b,ice*road);g*=1.-ice*road*.85;
 c=mix(c,vec3(.2,.19,.185)*(.7+.5*n2.r),ct*smoothstep(.4,.75,n1.r+n2.g*.3-.1)*.6);
 // water: everything darkens, low places fill
-float op=dry(vP+vec3(0.,.3,0.))?0.:1.,wet=uWet*(1.-w)*op;float low=smoothstep(.52,.72,(n3.a-.5)*.1+n1.a*.55+n0.b*.4+rut*.08*f+mud*.14-h*.1+.02)*smoothstep(.93,.985,normalize(vN).y+road*.06);float pud=low*(road*.95+(1.-road)*.55*f)*(1.-w);pud*=max(wet,mud*.8*road);c*=1.-.42*wet;gR=mix(gR,gR*.5,wet);c=mix(c,c*.3+vec3(.004,.005,.006),pud);gR=mix(gR,.03,pud);g*=1.-pud*.97;
+float op=dry(vP+vec3(0.,.3,0.))?0.:1.,wet=uWet*(1.-w)*op;float low=smoothstep(.52,.72,(n3.a-.5)*.1+n1.a*.55+n0.b*.4+rut*.08*f+mud*.14-h*.1+.02)*smoothstep(.93,.985,normalize(vN).y+road*.06);float pud=low*(road*.95+(1.-road)*.55*f)*(1.-w);pud*=max(wet,mud*.8*road);c*=1.-.42*wet;gR=mix(gR,gR*.5,wet);g*=1.-.45*wet*max(road,ct);c=mix(c,c*.3+vec3(.004,.005,.006),pud);gR=mix(gR,.03,pud);g*=1.-pud*.97;
 if(pud>.02){vec2 r1=fract(vP.xz*2.3)-.5,ri=floor(vP.xz*2.3);float t=fract(uT*1.3+hash_(ri)),rr=length(r1-(vec2(hash_(ri+3.),hash_(ri+7.))-.5)*.5);g+=normalize(r1+1e-4)*sin(rr*70.-t*30.)*exp(-abs(rr-t*.4)*18.)*(1.-t)*.35*pud*wet*smoothstep(25.,6.,dist);}
 // snow glitters when a light moves over it
 if(w>.4){vec2 q=floor(vP.xz*90.);float sp=step(.9965,hash_(q))*smoothstep(9.,2.,dist);gR=mix(gR,.12,sp*w);g+=(vec2(hash_(q+1.),hash_(q+2.))-.5)*1.6*sp*w;}

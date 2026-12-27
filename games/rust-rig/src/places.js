@@ -525,7 +525,7 @@ function skyline(s,sd,w,h,col){const k=siteAt(s,40,sd,{y:15}),d=14;k.crook(.045,
 function city(){const sl=(x0,s0,x1,s1)=>{const k=chunkAt((s0+s1)/2);k.quad(X.slab,'#a9a498',[[x0,.02,-s0-k.z],[x1,.02,-s0-k.z],[x1,.02,-s1-k.z],[x0,.02,-s1-k.z]])},chunkAt=s=>new At(0,CY,-s,0,{ex:.7,uo:0}),ED=[1043,...CROSS.flatMap(c=>[c-6.2,c+6.2]),1503];
  // pavements, kerbs, lines on the road
  for(let i=0;i<ED.length;i+=2)for(let s=ED[i];s<ED[i+1]-.1;){const e=min(ED[i+1],s+20,(floor(s/CH)+1)*CH);for(const q of[-1,1]){sl(q>0?6.3:-FR-16,s,q>0?FR+16:-6.3,e);const k=chunkAt((s+e)/2);for(let u=s;u<e-.3;u+=2.5)if(R()<.94)k.cb(X.conc,pk(['#b8b2a4','#a59f92','#c4beb0']),q*6.2,-.02+(R()-.5)*.03,-(u+1.25)-k.z,.36,.34,2.4,.06,0,(R()-.5)*.02);for(let u=s+1;u<e;u+=2.2)if(R()<.4)k.geo(X.cloth,pk(['#3f4a24','#4d5228']),CG.wd??=new V.IcosahedronGeometry(1,0),q*(6.6+R()*3.4),.02,-u-k.z,R(),R()*6,0,.08+R()*.14)}s=e}
- for(let s=1046;s<1500;s+=5)if(!CROSS.some(c=>abs(c-s)<9)&&R()<.85)chunkAt(s).box(X.plain,'#b5a888',0,-.1,0,.16,.012,2.4);for(const c of CROSS)for(const e of[-1,1])for(let i=-5;i<=5;i++)if(R()<.85)chunkAt(c+e*8.4).box(X.plain,'#a9a498',i*1.05,-.1,0,.55,.012,2.6);
+ for(let s=1046;s<1500;s+=5)if(!CROSS.some(c=>abs(c-s)<9)&&R()<.85)R();for(let i=0;i<CROSS.length*22;i++)if(R()<.85)R();/* street paint is drawn by the ground itself (mats.js); the row of chances must stay as long as it was */
  const at=(s,sd,off=FR)=>siteAt(s,off,sd,{y:CY}),tw=(s,sd,w,floors,o={})=>{const k=at(s,sd);k.crook(.018,.003,-7);shell(k,{w,d:14,floors,mt:X.brick,col:'#8c6a5c',band:3,lintel:1,awn:1,signs:[],...o})},BR='#8c6a5c',BR2='#7c6e62',PL='#b0a286',GR='#8a8f88';
  const balc=(i,f)=>(i+f)%3===0;
  // right-hand side
