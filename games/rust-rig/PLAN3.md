@@ -46,7 +46,8 @@ Mechanics
   - [x] Raiders walk to a parked car, open or beat in the door and drag you out
   - [x] d2. Pickup remade, double cab and box truck (`bed`, `cargo` in `SPEC`); people standing in the back turn with their feet, the two in the box look out of the open door
   - [ ] d3. Still to do: a bus you can drive, and a pickup or a car as the main ride
-  - [ ] e. Front parts to choose: plough, spikes, ram bar, cage, saw teeth; and more car guns
+  - [x] e1. Five front parts for the truck (`FRONT` in `truck.js`, `ram1`..`ram5` in `truckbody.js`): ram bar, spear rack, road plough, saw blades, cage. Each one hits, protects and weighs differently (`hit.cjs` numbers in the commit). Garage page 'Front of the truck', one free in the yard
+  - [ ] e2. More guns for the truck and the cars; side parts (blades on the hubs, flame pipes)
 - [ ] X8. Physics pass: people, loose things, doors, cars and truck all push each other in a believable way
 Visuals (after the owner's assets arrive, study first)
 - [ ] X9. Study the owner's assets: write down in `ASSETS.md` how they are built (shape, bevels, materials, wear, size of detail) and the licence of each. Make our own, never copy one in without a licence that allows it

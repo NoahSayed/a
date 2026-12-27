@@ -12,16 +12,16 @@ export function jolt(k){G.jv=(G.jv||0)-k*2.6;G.shake=max(G.shake,min(.9,k*.7));f
 export function stepJolt(d){const n=4,h=d/n;for(let i=0;i<n;i++){G.jv=(G.jv||0)+(-(G.jx||0)*170-(G.jv||0)*13)*h;G.jx=clamp((G.jx||0)+G.jv*h,-.3,.2)}}
 
 /** The truck runs into a body. v: speed of the truck there. Returns the damage to do to it. */
-export function truckHit(o,v,big=false){const s=hypot(v.x,v.z),y=ground(o.x,o.z),dx=v.x/(s||1),dz=v.z/(s||1),ram=(TR.up?.ram?.5:1)*(G.stage?1:.6),lx=TR.toLocal(v1.set(o.x,TR.p.y,o.z),v1).x,front=v1.z<0;CH.hits++;
+export function truckHit(o,v,big=false){const s=hypot(v.x,v.z),y=ground(o.x,o.z),dx=v.x/(s||1),dz=v.z/(s||1),F=TR.front||{self:1,man:1},ram=F.self*(G.stage?1:.6),lx=TR.toLocal(v1.set(o.x,TR.p.y,o.z),v1).x,front=v1.z<0;CH.hits++;
  v1.set(o.x,y+(big?1.3:.9),o.z);
  if(big){ // like driving into a tree that hits back
   TR.shove(v1.setY(TR.p.y+.2),-v.x*T.mass*.97,0,-v.z*T.mass*.97);jolt(min(1.5,.35+s*.1));S.thud(o.x,o.z,2);S.metal(o.x,o.z,min(2,.7+s*.09));
-  v1.set(o.x,y+1.2,o.z);if(s>4.5){TR.hurt(front?'bonnet':lx<0?'doorL':'doorR',s*3.2*ram,v1);if(front){TR.hurt('engine',s*1.5*ram,v1);TR.hurt(lx<0?'lampL':'lampR',s*2.6*ram,v1);if(s>10)TR.hurt('glass',s*1.8,v1)}}
+  v1.set(o.x,y+1.2,o.z);if(s>4.5){TR.hurt(front?'bonnet':lx<0?'doorL':'doorR',s*3.2*ram,v1);if(front){TR.hurt('engine',s*1.5*ram,v1);TR.hurt(lx<0?'lampL':'lampR',s*2.6*ram,v1);if(s>10)TR.hurt('glass',s*1.8*(F.self<.3?.3:1),v1)}}
   burst(16,o.x-dx*.7,y+1.3,o.z-dz*.7,4,{s:.05,g:3,l:.35,a:1,r:1,gn:.62,b:.28,up:1.2,gr:7,glow:1});
-  for(const p of live())if(p.seat>=0&&s>11)p.hp=max(12,p.hp-(s-10)*1.6);return s*20}
+  for(const p of live())if(p.seat>=0&&s>11)p.hp=max(12,p.hp-(s-10)*1.6);return s*20*(front?F.man:1)}
  TR.shove(v1.setY(TR.p.y),-v.x*95,0,-v.z*95);jolt(min(.7,.12+s*.035));S.thud(o.x,o.z,min(2,1+s*.06));if(s>7)S.burstwet?.(o.x,o.z,.7);
  v1.set(o.x,y+.9,o.z);if(s>6&&front){TR.hurt('bonnet',s*.16*ram,v1);if(rnd()<.2)TR.hurt(lx<0?'lampL':'lampR',s*.5*ram,v1)}
- for(let i=0;i<4;i++)puff(o.x+(rnd()-.5),y+.2,o.z+(rnd()-.5),{vx:v.x*.2+(rnd()-.5)*2,vz:v.z*.2+(rnd()-.5)*2,vy:.6,s:.4,g:1.4,l:1.3,a:.2,r:.4,gn:.35,b:.28});burst(9,o.x,y+.2,o.z,2.4,{s:.35,g:1.2,l:1.1,a:.3,r:.34,gn:.29,b:.23,up:.8,gr:.6});return s*17}
+ for(let i=0;i<4;i++)puff(o.x+(rnd()-.5),y+.2,o.z+(rnd()-.5),{vx:v.x*.2+(rnd()-.5)*2,vz:v.z*.2+(rnd()-.5)*2,vy:.6,s:.4,g:1.4,l:1.3,a:.2,r:.4,gn:.35,b:.28});burst(9,o.x,y+.2,o.z,2.4,{s:.35,g:1.2,l:1.1,a:.3,r:.34,gn:.29,b:.23,up:.8,gr:.6});return s*17*(front?F.man:1)}
 
 const clear=(x,z,r)=>{if(inside(x,z))return false;const q={x,z};collide(q,r+.3);return hypot(q.x-x,q.z-z)<.05};
 const NOBIG=[[-420,-330],[-10,134],[120,185],[455,505],[720,800],[880,925],[1600,1700]];
