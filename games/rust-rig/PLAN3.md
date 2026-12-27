@@ -50,6 +50,7 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
 - [x] City fairer for four players: 40% less damage while a friend is down; three test trips, at most one down
 - [x] Real photos on walls, floors, bricks, boards, stone and iron (`SHOTS` in `places.js`, CC0). More need the hosts acg-download.struffelproductions.com and dl.polyhaven.org allowed
 - [x] W8b. Close to the ground: stones, sage and yucca, cactus needles, real ferns with leaflets, mushrooms, sticks, fallen leaves, leafy bushes, paper and rubble in the city. Only drawn near players.
+- [x] W8c. Wreck cars rebuilt: wheel arches, door and bonnet lines, seats and wheel behind real cracked glass, grilles, lamps, bent bumpers, dents, some with the bonnet up, some without wheels. They no longer flare white.
 - [x] V. The ending: the convoy's steel gate on the bridge stays shut for a minute while infected and one huge mutant come over the bridge, guards on the gate help a little, then it lifts and you drive through. Tried by bots with 1, 2 and 4 players.
 - [x] P2. On a slow PC the game first draws a smaller picture, then steps shadows and effects down by itself.
 - [ ] E. Join all four, simulated trips for 1 to 4 players, fix, tune difficulty

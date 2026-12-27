@@ -118,7 +118,7 @@ function plants(){
  for(let i=0;i<70;i++){const s=START-20+R()*720,x=rx(s,90);if(s<325&&clear(x,s,8)&&free(x,s,3)){const o={x,s,k:.6+R()*.7,r:R()*6};CA.push(o);circ(x,-s,.36*o.k,{tall:false})}}
  for(let i=0;i<620;i++){const s=START-40+R()*1430,x=rx(s,150);if(!clear(x,s,6.6))continue;const k=.2+R()*R()*2;K.push({x,s,k,r:R()*6,d:k*.25,rx:R()});if(k>.7)circ(x,-s,k*.75,{tall:k>1.7})}
  for(let i=0;i<9500;i++){const s=START-30+R()*1430,x=rx(s,R()<.6?44:110);if(!clear(x,s,5.1))continue;const o={x,s,k:.55+R()*.9,r:R()*6},q=s+R()*30;if(q<345){if(R()<.4)GD.push(o)}else if(q<690){if(R()<.32){o.k*=1.15;FE.push(o)}else if(R()<.2&&clear(x,s,6.6)){o.k=.4+R()*.75;o.d=.1;BU.push(o)}else GR.push(o)}else if(R()<.2)GS.push(o)}
- for(let i=0;i<520;i++){const s=690+R()*310,x=rx(s,R()<.5?30:100);if(clear(x,s,7.6))DR.push({x,s,k:.8+R()*R()*2.6,r:roadYaw(s)+PI/2+(R()-.5)*1.2,d:.12})}
+ for(let i=0;i<520;i++){const s=690+R()*310,x=rx(s,R()<.5?30:100);if(clear(x,s,7.6))DR.push({x,s,k:.8+R()*R()*2.6,r:roadYaw(s)+PI/2+(R()-.5)*1.2,d:.16,lie:1})}
  const nt=needleTex(),core=near_(solid({map:nt,roughness:.9})),
   // the same needles under a cover of snow
   frost=near_(solid({map:(()=>{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.drawImage(nt.image,0,0);x.fillStyle='rgba(244,248,252,.68)';x.fillRect(0,0,256,256);const t=new V.CanvasTexture(c);t.wrapS=t.wrapT=V.RepeatWrapping;t.colorSpace=V.SRGBColorSpace;t.anisotropy=4;return t})(),roughness:.85})),rough=solid({flatShading:true}),stone=solid({map:X.conc.map,normalMap:X.conc.normalMap,flatShading:true}),soft=solid();
