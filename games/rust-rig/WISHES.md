@@ -108,3 +108,7 @@ Newest first inside each part. If two lines disagree, the newer one wins.
 - **Bigger roads**: wide roads like real highways, several lanes, full of left-behind cars, like in zombie films and series. Take reference from those (The Walking Dead highway, The Last of Us, Mad Max, Zombieland, 28 Days Later).
 - Keep going.
 - "Also can I check and preview what has been done as of now bro?" -> keep the game link up to date after each good step and send pictures.
+
+## 27 Dec: lag (goes before everything else)
+"bro we gotta optemize the game it lagsso mucg brooo"
+- **The game lags a lot for the owner. Speed comes first**, before new cars and parts. Asked what they play on (PC or phone) and how many players.

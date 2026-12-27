@@ -29,6 +29,7 @@ Mechanics
 - [x] X5. In the yard: gun counter and a clothes rail: 4 coats, 7 hats, 8 colours, each with a small use, seen on your own body while you choose (`hats.js`: hard hats, rucksacks, straps, scarves are real pieces now, not clay)
 - [x] X6. The gate out of the yard: drive through it and the trip begins, the goal shows on screen and stays findable
 - [x] X7. Opening film (`intro.js`): five shots of the real world with a voice on the radio, then the name and "A road trip of hell", then the yard. Any button skips it; Settings, Game: never, once each time you play, every trip. The goal comes up big when you drive out of the gate. Dead cars now rest on what they have left (tyres, drums, sills) instead of floating
+- [ ] X13. OWNER, 27 Dec: **it lags a lot. First of all now.** Measure pixels, draw calls, triangles, shadows, tick and pose for 1 to 4 players, fix the biggest first, make the automatic quality react faster
 - [ ] X12. OWNER, 27 Dec later. Vehicles and roads:
   - [x] a. Tank size per vehicle (28 L buggy to 170 L tanker), shown on the filler cap, while siphoning and in the corner of the screen
   - [ ] a2. Show it when picking a truck in the yard too
