@@ -11,7 +11,7 @@ const WH_=[],FREE=SUS-RAD+T.mass*GRAV/4/T.spring; // free spring length, so the 
 export const PARTS=['engine','fl','fr','rl','rr','doorL','doorR','lampL','lampR','bonnet','glass'];
 export const TR={g:new V.Group(),p:v3(),q:new V.Quaternion(),v:v3(),w:v3(),spd:0,yaw:0,gas:0,steer:0,hand:false,on:false,fuel:30,batt:100,lights:true,fire:0,mudded:0,
  parts:Object.fromEntries(PARTS.map(k=>[k,100])),door:[0,0],doorA:[0,0],search:{on:false,yaw:0,pitch:-.05},loose:[],gone:{},noB:false,stand:false,geiger:0,x0:-1.3,x1:1.3,z0:-3.62,z1:5.45,
- acc:v3(),rpm:0,gear:1,load:0,wh:WH_,crank:0,heat:.1,slip:0,surf:'road',air:0,asleep:false,flame:{x:0,y:0,z:0,k:0},tank:100,up:{armor:0,engine:0,tyres:0,chains:0,tank:0,rack:0,ram:0,spikes:0,fire:0,mount:0,lights:0,boost:0,harp:0},boost:false,bot:1,bOn:0};
+ acc:v3(),rpm:0,gear:1,load:0,wh:WH_,crank:0,heat:.1,slip:0,surf:'road',air:0,asleep:false,flame:{x:0,y:0,z:0,k:0},tank:100,up:{armor:0,engine:0,tyres:0,chains:0,tank:0,rack:0,ram:0,spikes:0,fire:0,mount:0,lights:0,boost:0,harp:0,hub:0,pipes:0},boost:false,bot:1,bOn:0};
 // engines that can be found, carried and fitted. pull, top speed, petrol used, how loud, weight, note of the sound
 export const ENG={old:{n:'the old engine',pull:1,top:1,fuel:1,loud:1,m:0,hz:1,d:'tired but steady'},van:{n:'the van engine',pull:.88,top:.97,fuel:.6,loud:.6,m:-60,hz:1.25,d:'weak and quiet, uses little petrol'},
  diesel:{n:'the bus diesel',pull:1.42,top:.86,fuel:.8,loud:1.35,m:130,hz:.72,d:'slow but strong, pulls through mud and snow'},v8:{n:'the V8',pull:1.38,top:1.2,fuel:1.5,loud:1.5,m:40,hz:1.1,d:'fast, loud and thirsty'}};
@@ -22,7 +22,7 @@ export const MOUNT={x:0,y:2.88,z:1.62}; // where the gun sits when TR.up.mount i
 // what sits in front of the bumper. self = how much of a hit the truck takes, brk = speed lost in things that break,
 // man, car = how hard it hits, fling = how far things fly, m = weight, z = how far it reaches
 export const FRONT=[{n:'none',self:1,brk:1,man:1,car:1,fling:1,m:0,z:-3.62},{n:'Ram bar',self:.5,brk:.5,man:1,car:1.8,fling:1,m:150,z:-3.98},{n:'Spear rack',self:.65,brk:.75,man:2,car:1.4,fling:.7,m:120,z:-4.2},{n:'Road plough',self:.4,brk:.2,man:.85,car:1.5,fling:1.7,m:290,z:-4.3},{n:'Saw blades',self:.7,brk:.6,man:1.5,car:2.6,fling:1,m:180,z:-4.3},{n:'Front cage',self:.2,brk:.85,man:1,car:1.2,fling:1,m:110,z:-3.86}];
-export const UPMAX={armor:2,engine:2,tyres:1,chains:1,tank:1,rack:1,ram:5,spikes:1,fire:1,mount:3,lights:1,boost:1,harp:1};const UP=TR.up;
+export const UPMAX={armor:2,engine:2,tyres:1,chains:1,tank:1,rack:1,ram:5,spikes:1,fire:1,mount:3,lights:1,boost:1,harp:1,hub:1,pipes:1};const UP=TR.up;
 export const ev={crash(){},broke(){},hitBreakable(){},sound(){}};
 const g=TR.g,P_=TR.parts;scene.add(g);
 export const SEATS=[{x:-.5,y:1.2,z:.24,eye:[-.5,2.0,.03],out:[-1.95,-.1],stand:false,side:-1},{x:.5,y:1.2,z:.24,eye:[.5,2.0,.03],out:[1.95,-.1],stand:false,side:1},{x:-.62,y:2.4,z:2.0,eye:[-.62,3.13,1.93],out:[-1.95,2.3],stand:true,side:-1},{x:.62,y:2.4,z:2.0,eye:[.62,3.13,1.93],out:[1.95,2.3],stand:true,side:1}];
@@ -260,7 +260,7 @@ const upM={};export const STAT={};
  for(const k in UPS)upM[k]=UPS[k].map(({grp,c})=>{const G1=grp==='body'?bodyG:grp==='bonnet'?bonG:grp==='doorR'?doorG[1]:doorG[0],o=G1.position,m=mesh(c.geo(o.x,o.y,o.z),G1);m.visible=false;return m});
  { // cracked glass lies on the curve of the pane
   const pg=new V.PlaneGeometry(1.86,.895,14,6),p=pg.attributes.position;for(let i=0;i<p.count;i++){const q=PANE(p.getX(i),p.getY(i)-.0075);p.setXYZ(i,q[0],q[1]+.013,q[2]+.018)}pg.computeVertexNormals();crack=new V.Mesh(pg,new V.MeshStandardMaterial({map:cracks[0],transparent:true,roughness:.7,metalness:0,side:V.DoubleSide,depthWrite:false}));crack.renderOrder=5;crack.visible=false;glassG.add(crack)}
- for(const w of WH){const o=new V.Group(),m=mesh(geo.wheel,o);m.scale.x=w.x;g.add(o);wheels.push({g:o,s:m})}
+ for(const w of WH){const o=new V.Group(),m=mesh(geo.wheel,o);m.scale.x=w.x;g.add(o);wheels.push({g:o,s:m})}TR.wheels=wheels;
  for(let i=0;i<4;i++){const o=new V.Group();mesh(geo.wheel,o);o.visible=false;scene.add(o);looseG.push(o)}
  for(const z of[-2.3,3.3]){const o=new V.Group();mesh(geo.axle,o);o.position.z=z;g.add(o);axles.push(o)}
  swheel=new V.Group();swheel.position.set(-.5,1.44,-.6);swheel.rotation.x=-1.0;const sg=new V.Group();mesh(geo.steer,sg,{cast:false});swheel.add(sg);cabG.add(swheel);
@@ -310,6 +310,7 @@ export function swapRig(o){if(TR.ghost){TR.onGhostEnd?.();for(const c of o.c)c.o
 export function setUp(k,level=1){if(!(k in UP))return;const l=UP[k]=clamp(level|0,0,UPMAX[k]),on=(n,v)=>{for(const m of upM[n]||[])m.visible=v};wake();
  if(k==='armor'){on('armor1',l>0);on('armor2',l>1)}else if(k==='engine'){on('engine1',l===1);on('engine2',l>1||TR.eng==='v8')}else if(k==='tyres'){for(const w of wheels)w.s.geometry=wheelM[l];for(const o of looseG)o.children[0].geometry=wheelM[l]}
  else if(k==='tank'){on('tank1',l>0);TR.tank=RIG[TR.rig].tank+(l?50:0);TR.fuel=min(TR.fuel,TR.tank)}else if(k==='ram'){for(let i=1;i<FRONT.length;i++)on('ram'+i,l===i);TR.front=FRONT[l];TR.z0=FRONT[l].z}else on(k+'1',l>0);if(k==='mount'){const q=SEATS[2];q.x=q.eye[0]=l?0:-.62;q.z=l?2.12:2;q.eye[2]=l?2.08:1.93}
+ if(k==='hub'||k==='pipes')G.sides?.();
  for(const n in deb)for(const q of deb[n].g.children)q.visible=q.of.visible}
 const RS=22,RN=6;{const geo=new V.BufferGeometry(),I=[];ropeP=new Float32Array((RS+1)*RN*3);const N=new Float32Array(ropeP.length),uv=new Float32Array((RS+1)*RN*2);for(let i=0;i<=RS;i++)for(let j=0;j<RN;j++){const a=j/RN*PI*2;N.set([0,cos(a),sin(a)],(i*RN+j)*3);uv.set([j/RN,i*3],(i*RN+j)*2);if(i<RS){const b=i*RN+j,c=i*RN+(j+1)%RN;I.push(b,b+RN,c,c,b+RN,c+RN)}}geo.setAttribute('position',new V.BufferAttribute(ropeP,3));geo.setAttribute('normal',new V.BufferAttribute(N,3));geo.setAttribute('uv',new V.BufferAttribute(uv,2));geo.setIndex(I);ropeM=new V.Mesh(geo,new V.MeshStandardMaterial({color:'#8a7a5c',roughness:.8,side:V.DoubleSide}));ropeM.frustumCulled=false;ropeM.castShadow=true;ropeM.visible=false;scene.add(ropeM)}
 g.add(bodyG,cabG,engG,glassG,bonG);

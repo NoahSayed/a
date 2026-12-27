@@ -50,7 +50,8 @@ Mechanics
   - [ ] d4. A bus you can drive
   - [x] e1. Five front parts for the truck (`FRONT` in `truck.js`, `ram1`..`ram5` in `truckbody.js`): ram bar, spear rack, road plough, saw blades, cage. Each one hits, protects and weighs differently (`hit.cjs` numbers in the commit). Garage page 'Front of the truck', one free in the yard
   - [x] e2. Three guns for the back of the truck and for any car: twin machine gun, scrap cannon (scrap, throws people and cars back), bomb launcher (pipe bombs that go off on what they hit). Garage page 'Gun in the back', `setMount`, `fitGun(c,id)`. The gun is seen on its post when nobody stands there
-  - [ ] e3. Side parts: blades on the hubs, flame pipes. Raiders that carry the new guns
+  - [x] e3. Side parts (`sides.js`): hub blades (cut tyres of cars alongside, hurt whoever stands too close), flame pipes (hold the horn, 0.9 L a second)
+  - [ ] e4. Raiders that carry the new guns and blades; side parts for cars
 - [ ] X8. Physics pass: people, loose things, doors, cars and truck all push each other in a believable way
 Visuals (after the owner's assets arrive, study first)
 - [ ] X9. Study the owner's assets: write down in `ASSETS.md` how they are built (shape, bevels, materials, wear, size of detail) and the licence of each. Make our own, never copy one in without a licence that allows it

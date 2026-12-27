@@ -97,7 +97,7 @@ export function biteP(p){if(p.mode==='dead')return;const first=!p.bite;p.bite=ma
 function swing(p,g,w){if(p.st<.5)return;p.cd=w.rate;p.st-=.55;p.swg=.32;S.noise(.15,1300,.28,0,'bandpass',400);const y=p.wyaw??p.yaw,fx=-sin(y),fz=-cos(y);let n=0;for(const m of foes()){const dx=m.x-p.x,dz=m.z-p.z,d=hypot(dx,dz);if(d>w.rng+(m.t==='brute'?.4:0)||(dx*fx+dz*fz)/max(d,.1)<.55||n>1)continue;n++;hit1(m,dmgOf(g),fx*4.5,fz*4.5,m.hp<=dmgOf(g));p.kick=.4;S.thud(m.x,m.z,1.1);rumble(p,90,.7)}
  if(!n)near(p.z-2.4,p.z+2.4,b=>{if(b.brk&&b.brk.kind!=='tree'&&!n){const cx=b.box?clamp(p.x,b.x0,b.x1):b.x,cz=b.box?clamp(p.z,b.z0,b.z1):b.z,dx=cx-p.x,dz=cz-p.z,d=hypot(dx,dz);if(d<1.9&&(dx*fx+dz*fz)/max(d,.1)>.4){n=1;smash(b.brk,fx*4,fz*4,1);rumble(p,90,.7)}}})}
 const FO=[];function foes(){FO.length=0;for(const m of G.M)if(m.b&&m.s!=='off'&&m.s!=='dead')FO.push(m);for(const r of RA)if(r.b&&r.s!=='off'&&r.s!=='dead')FO.push(r);return FO}
-const hit1=(m,n,ix,iz,heavy)=>m.t==='raider'?hurtRaider(m,n,ix,iz,heavy):hurtM(m,n,ix,iz,heavy);
+export const hit1=(m,n,ix,iz,heavy)=>m.t==='raider'?hurtRaider(m,n,ix,iz,heavy):hurtM(m,n,ix,iz,heavy);
 // a tongue of burning petrol: hurts what is in front, leaves small fires where it lands
 function flame(p,w,g){p.kick=max(p.kick,w.kick);p.cam.getWorldPosition(v1);p.cam.getWorldDirection(v2);const l=hypot(v2.x,v2.z)||1,ux=v2.x/l,uz=v2.z/l,yaw=atan2(-ux,-uz),sl=v2.y/l,DM=dmgOf(g);G.shots+=.1;if((p.fl9=(p.fl9||0)-1)<0){p.fl9=3;S.gun('flamer',v1.x,v1.z);noise(v1.x,v1.z,w.loud);rumble(p,300,.25,.4)}
  flashL.position.copy(v1).addScaledVector(v2,2.2);flashL.intensity=max(flashL.intensity,85);let R=w.rng;near(v1.z,v1.z+uz*R,q=>{const t=segHit(v1.x,v1.z,v1.x+ux*R,v1.z+uz*R,q);if(t)R=min(R,t*w.rng)});
@@ -214,10 +214,10 @@ export function stepPlayer(p,d,act){if(!p.on)return;const q=p.q;p.cd-=d;p.ht+=d;
    // the controller tells the driver what the wheels are doing
    if((p.rbT=(p.rbT||0)-d)<0){p.rbT=.12;const v=abs(TR.spd),r={road:.02,wood:.12,sand:.1,dirt:.17,mud:.26,snow:.08,ice:.01}[TR.surf]??.05,sl=min(1,TR.slip*.12);if(v>1.5&&(r>.05||sl>.2))rumble(p,150,min(.5,r*min(1,v/12)+sl*.3),min(.7,r*.9+sl*.6))}}
   if(s===1){TR.search.yaw=p.look;TR.search.pitch=p.lookP;TR.search.on=TR.lights&&TR.batt>0}
-  if(s<2){if(hit('light')){TR.lights=!TR.lights;S.ui()}if((hit('horn')||s===1&&hit('fire'))&&G.horn<=0){G.horn=1.3;TR.batt=max(0,TR.batt-2);S.horn();noise(p.x,p.z,80)}if(W.st==='fixed'){p.ms='Hold {winch}: run the winch';if(q.winch)reel(d,1)}}
+  if(s<2){if(hit('light')){TR.lights=!TR.lights;S.ui()}if((hit('horn')||s===1&&hit('fire'))&&G.horn<=0){G.horn=1.3;TR.batt=max(0,TR.batt-2);S.horn();noise(p.x,p.z,80)}if(q.horn&&TR.up?.pipes)G.blow?.(p);if(W.st==='fixed'){p.ms='Hold {winch}: run the winch';if(q.winch)reel(d,1)}}
   else{if(s===3&&TR.up?.harp){if(hit('alt'))fireHarpoon(p);if(HP_.k==='ready'&&HP_.used<3)p.ms='{alt}: fire the harpoon'}gunHands(p,q,hit)}
   if(s<2&&dealHere(p,hit)){fin(p);return}
-  if(!p.ms&&(abs(TR.spd)<1||G.t<20))p.ms=(s===1?'You aim the roof light. ':s===2&&TR.up?.mount?'You are on the truck gun. ':'')+'{use}: get out, {seat}: change seat'+(s<2?', {scan}: '+(TR.lock[0]&&TR.lock[1]?'unlock':'lock the doors'):'')+(s===0&&TR.up?.fire?', {crouch}: drop fire behind':'')+(s===0&&TR.up?.boost?', {run}: boost':'');
+  if(!p.ms&&(abs(TR.spd)<1||G.t<20))p.ms=(s===1?'You aim the roof light. ':s===2&&TR.up?.mount?'You are on the truck gun. ':'')+'{use}: get out, {seat}: change seat'+(s<2?', {scan}: '+(TR.lock[0]&&TR.lock[1]?'unlock':'lock the doors'):'')+(s===0&&TR.up?.fire?', {crouch}: drop fire behind':'')+(s===0&&TR.up?.boost?', {run}: boost':'')+(s<2&&TR.up?.pipes?', hold {horn}: fire from the sides':'');
   const dn=s?'doorR':'doorL',ajar_=s<2&&TR.parts[dn]>0&&TR.doorA[s]>.12&&TR.door[s]!==0,leap=s<2&&abs(TR.spd)>=4.5&&((p.opT||0)>G.t||TR.parts[dn]<=0);
   if(s<2){if(leap)p.ms='{use}: jump out';else if(ajar_)p.ms='{use}: shut the door';if(hit('scan')){const l=!(TR.lock[0]&&TR.lock[1]);for(const i of[0,1])TR.lock[i]=l&&TR.parts[i?'doorR':'doorL']>0&&TR.doorA[i]<.05;S.ratchet();S.thud(p.x,p.z,.25);G.say?.(l?'Doors locked':'Doors unlocked',1.6)}}
   if(hit('use')&&!p.lock){if(leap)jumpOut(p);else if(ajar_)TR.door[s]=0;else if(abs(TR.spd)<4.5)getOut(p);else if(s<2){fling(TR,s,.7);p.opT=G.t+2.4}else G.say?.('Slow down first',2)}else if(hit('seat'))swap(p);fin(p);return}
