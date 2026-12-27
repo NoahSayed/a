@@ -1376,6 +1376,7 @@ export function atlas() {
    x.fillRect(a - s * 0.7, b + s * 0.5, s * 1.4, s * 2.6);
   }
  });
+ st('numd', 430, 830, 180, 120, '17', '#26221c', '700 112px Impact,"Arial Narrow",Arial');
  const t = new V.CanvasTexture(c);
  t.colorSpace = V.SRGBColorSpace;
  t.anisotropy = 8;

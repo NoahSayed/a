@@ -113,6 +113,10 @@ const save = () => {
 G.saveRead = save;
 const LAB = {km: 'Keyboard and mouse', ar: 'Arrow keys'},
  label = k => (k ? LAB[k] || 'Controller ' + (+k.slice(1) + 1) : 'Press a button');
+// a phone or a tablet: nobody can play with a finger. The start button comes when a controller or a real keyboard says something
+const PHONE = matchMedia('(hover: none) and (pointer: coarse)').matches || /Android|iPhone|iPad|iPod/.test(navigator.userAgent);
+let hasKeys = false;
+const onlyFinger = () => PHONE && !hasKeys && !pads().length;
 // one page at a time: the main menu or the pause screen, and the pages that open from them
 function goPage(id) {
  for (const i of ['menu', 'pause', 'trip', 'set', 'ctl']) $(i).hidden = i !== id;
@@ -122,8 +126,13 @@ function goPage(id) {
 }
 const homePage = () => goPage(G.mode === 'pause' ? 'pause' : 'menu');
 function menu() {
+ const need = onlyFinger();
+ $('go').hidden = need;
+ $('need').hidden = $('watch').hidden = !need;
+ $('who4').hidden = document.querySelector('#menu [data-p=trip]').hidden = need;
+ $('full').hidden = PHONE && !document.fullscreenEnabled;
  $('slots').innerHTML = [0, 1, 2, 3].map(i => `<div class="${joined[i] ? 'in' : ''}"><b>Player ${i + 1}</b>${label(joined[i])}</div>`).join('');
- $('soft').hidden = !GPU.soft || location.hash.startsWith('#debug');
+ $('soft').hidden = need || !GPU.soft || location.hash.startsWith('#debug');
  $('info').textContent = inp.padErr
   ? 'Controllers are blocked on this page. Download the game file and open it in Chrome.'
   : 'Press a button on each controller to join. The arrow keys can join too.' +
@@ -147,7 +156,7 @@ function menu() {
  }
  $('wipeo').hidden = !hasKit();
  for (const b of $('bld').children) b.setAttribute('aria-pressed', +b.dataset.v === OPT.build);
- $('sum').textContent = NAMES[stage] + ', night ' + G.night + ', ' + RIG[rigPick || TR.rig].n.replace(/^the /, '');
+ $('sum').textContent = need ? '' : NAMES[stage] + ', night ' + G.night + ', ' + RIG[rigPick || TR.rig].n.replace(/^the /, '');
  if (!$('wipe').dataset.a) $('wipe').textContent = 'Start with nothing';
 }
 function joinSrc(k) {
@@ -204,7 +213,8 @@ G.onTrip = () => {
  g.style.opacity = 1;
  goalT = setTimeout(() => (g.style.opacity = 0), 7500);
 };
-function start(k, again) {
+/** k: where the trip starts. again: from there once more. watch: only the film, then back to the menu */
+function start(k, again, watch) {
  S.init();
  people();
  TR.onGhostEnd();
@@ -224,15 +234,16 @@ function start(k, again) {
  if (k === 0 && !again) startYard(OPT.build > 0);
  (clearTracks(), clearPrints());
  G.fires.push(...FIRES.map(f => ({...f})));
- const film = k === 0 && !again && (OPT.intro === 2 || (OPT.intro === 1 && !seen));
+ const film = watch || (k === 0 && !again && (OPT.intro === 2 || (OPT.intro === 1 && !seen)));
  G.mode = film ? 'intro' : 'play';
  for (const i of ['menu', 'trip', 'set', 'ctl', 'end', 'pause']) $(i).hidden = true;
  $('goal').style.opacity = 0;
  clearTimeout(goalT);
  if (film) {
-  seen = true;
+  seen = !watch;
   $('hud').hidden = true;
   beginIntro(() => {
+   if (watch) return toMenu();
    G.mode = 'play';
    $('obj').hidden = $('hud').hidden = false;
    G.msgT = 7;
@@ -1096,17 +1107,19 @@ export function render(n, d) {
  moon.target.position.z = Math.round(moon.target.position.z / st) * st;
  moon.position.copy(moon.target.position).add(v1.set(35, 42, -52));
  if (G.mode === 'menu') {
-  const a = 0.72 + (G.calm ? 0 : sin(n / 9000) * 0.07),
+  // the words stand on the left, on a phone held upright on top. The truck goes where they are not
+  const tall = W0 < H0 * 1.15,
+   a = (tall ? 0.34 : 0.72) + (G.calm ? 0 : sin(n / 9000) * 0.07),
    t = TR.p,
-   wide = W0 > 820,
-   R_ = wide ? 12.4 : 13.5,
+   R_ = tall ? 11.5 : 12.4,
    x = t.x - sin(a) * R_,
    z = t.z - cos(a) * R_;
   menuCam.position.set(x, ground(x, z) + 1.5, z);
-  menuCam.fov = wide ? 36 : 52;
+  menuCam.fov = tall ? 52 : 36;
   menuCam.aspect = W0 / H0;
-  v1.set(cos(a), 0, -sin(a)).multiplyScalar(wide ? 2.7 : 0);
-  menuCam.lookAt(t.x + v1.x, t.y + (wide ? 1.25 : -1.2), t.z + v1.z);
+  const side = tall ? 0 : clamp(Math.tan((menuCam.fov * PI) / 360) * R_ * menuCam.aspect - 4.4, 0, 4.2);
+  v1.set(cos(a), 0, -sin(a)).multiplyScalar(side);
+  menuCam.lookAt(t.x + v1.x, t.y + (tall ? 3.6 : 1.25), t.z + v1.z);
   menuCam.updateProjectionMatrix();
   for (let i = 5; i < 9; i++) menuCam.layers.enable(i);
   drawViews([{cam: menuCam, x: 0, y: 0, cw: W0, ch: H0, fx: fxM.set(0, 0, 0, 0)}]);
@@ -1351,6 +1364,7 @@ function loop(n) {
  requestAnimationFrame(loop);
 }
 $('go').onclick = () => start(stage);
+$('watch').onclick = () => start(0, false, true);
 $('bld').onclick = e => {
  const b = e.target.closest('button');
  if (b) {
@@ -1417,6 +1431,10 @@ addEventListener('keydown', e => {
   return;
  }
  if (G.mode === 'menu') {
+  if (PHONE && !hasKeys) {
+   hasKeys = true;
+   menu();
+  }
   if (e.code === 'Escape') {
    homePage();
    return;
@@ -1482,7 +1500,7 @@ addEventListener('gamepaddisconnected', e => {
 addEventListener('resize', size);
 size();
 toMenu();
-$('go').disabled = false;
+$('go').disabled = $('watch').disabled = false;
 $('go').textContent = 'Start the trip';
 if (location.hash.startsWith('#debug')) {
  G.best = 3;

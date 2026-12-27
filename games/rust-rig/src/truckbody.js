@@ -1021,8 +1021,13 @@ export function truckBody() {
     0.02,
     6
    );
-  b.bx(1.16, 0.36, -0.35, 0.24, 0.02, 0.42, 0.006);
-  for (const z of [-0.52, -0.18]) b.bx(1.05, 0.49, z, 0.02, 0.26, 0.03, 0.004);
+  // the step under the door: an open box of plate, welded to the running board
+  b.use(ST.iron);
+  for (const z of [-0.6, -0.1]) b.bx(1.17, 0.49, z, 0.24, 0.26, 0.014, 0.004);
+  b.bx(1.056, 0.49, -0.35, 0.014, 0.26, 0.5, 0.004);
+  b.bx(1.175, 0.37, -0.35, 0.25, 0.026, 0.514, 0.006);
+  b.use(ST.rubber);
+  for (let i = 0; i < 4; i++) b.bx(1.1 + i * 0.05, 0.387, -0.35, 0.022, 0.01, 0.44, 0.003);
   // mirrors on their arms
   b.use(ST.iron);
   b.tube(
@@ -2332,8 +2337,9 @@ export function truckBody() {
    d.use(ST.cream);
    d.pic(-X1(1.1) - 0.003, 1.04, -0.2, 0.42, 0.16, 0, -PI / 2, 0, PIC.stencil);
   } else {
+   // the door comes from another truck: always cream, with a dark number. It bulges, so the number leans with it
    d.use(S);
-   d.pic(X1(1.02) + 0.004, 1.03, -0.25, 0.5, 0.35, 0, PI / 2, 0, PIC.num);
+   d.at(X1(1.05) + 0.004, 1.05, -0.25, 0, PI / 2, 0, () => d.pic(0, 0, 0, 0.33, 0.22, Math.atan2(X1(1.16) - X1(0.94), 0.22), 0, 0, PIC.numd));
   }
   const xi = y => q * (X1(y) - 0.05);
   d.use(ST.leather2);
