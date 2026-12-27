@@ -51,7 +51,7 @@ let emb=0;const near_=[];export function drawFires(list,eyes,d){near_.length=0;f
  if((emb-=d)<0){emb=.07;for(let i=0;i<min(6,near_.length);i++){const[e,f]=near_[i];if(e>60)continue;const mx=(f.vx||0)*.75,mz=(f.vz||0)*.75,rx=(rnd()-.5)*f.k,rz=(rnd()-.5)*f.k;if(rnd()<.75)puff(f.x+rx*.6,f.y+f.k*1.5,f.z+rz*.6,{vx:mx,vz:mz,vy:1.7+rnd()*.6,s:.55*f.k,g:.75,l:3.2+rnd()*1.4,a:.34,r:.05,gn:.047,b:.045,heat:.75,cool:3.4,dr:.5,gy:-999});if(rnd()<.45)puff(f.x+rx,f.y+f.k*.5,f.z+rz,{vx:mx+(rnd()-.5)*1.4,vz:mz+(rnd()-.5)*1.4,vy:2.2+rnd()*1.6,s:.03,g:0,l:1.2+rnd(),glow:6,r:1,gn:.4,b:.08,dr:.5,st:.03})}}}
 // ---- bullets ----
 const v0=new V.Vector3();
-export function tracer(ax,ay,az,bx,by,bz){const dx=bx-ax,dy=by-ay,dz=bz-az,l=hypot(dx,dy,dz);if(l<3)return;const sp=230,u=sp/l,q=puff(ax+dx/l*2,ay+dy/l*2,az+dz/l*2,{vx:dx*u,vy:dy*u,vz:dz*u,s:.028,g:0,l:(l-2)/sp,glow:9,r:1,gn:.62,b:.25,gr:0,dr:0,st:.022,gy:-999});q.w=0;
+export function tracer(ax,ay,az,bx,by,bz){const dx=bx-ax,dy=by-ay,dz=bz-az,l=hypot(dx,dy,dz);if(l<3)return;const sp=230,u=sp/l,q=puff(ax+dx/l*2,ay+dy/l*2,az+dz/l*2,{vx:dx*u,vy:dy*u,vz:dz*u,s:.017,g:0,l:(l-2)/sp,glow:7,r:1,gn:.62,b:.25,gr:0,dr:0,st:.013,gy:-999});q.w=0;
  // the air it went through: a thin trace that hangs a moment
  for(let i=0;i<3;i++)puff(ax+dx*(.1+i*.12),ay+dy*(.1+i*.12),az+dz*(.1+i*.12),{s:.07,g:.25,l:.45,a:.05,r:.3,gn:.3,b:.3,vy:.05,gy:-999})}
 // a shot from inside a car or the truck cab lights the metal next to it, so it is kept low
