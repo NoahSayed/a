@@ -1,5 +1,5 @@
 // People: walking, seats, getting in and out, tools, the meter, and every way to be grabbed.
-import * as Cargo from './cargo.js';import {V,G,T,sin,cos,atan2,hypot,min,max,abs,PI,floor,clamp,lerp,smooth,ease,wrap,rnd,pick} from './core.js';
+import {fling} from './doors.js';import * as Cargo from './cargo.js';import {V,G,T,sin,cos,atan2,hypot,min,max,abs,PI,floor,clamp,lerp,smooth,ease,wrap,rnd,pick} from './core.js';
 import {HP_,fireHarpoon} from './harpoon.js';import {ground,collide,near,segHit,los,surf,inside,root,Kit,ITEMS,GARAGES,ANCH,HOT,gate,log} from './world.js';
 import {M,scene,spot,beam,flashL,puff,burst,DUST,U} from './look.js';
 import {makeBody,fpHand,fpUpper} from './body.js';
@@ -120,7 +120,7 @@ function stepGrab(p,d){const g=p.gr,m=g.m,q=p.q;g.t+=d;p.sc=max(p.sc,.75);if(m.s
  if(g.n>=1){endGrab(p,true);return}
  if((g.k==='match'?g.n<0:g.n<=0)||g.t>8){const k=g.k,seat=p.seat;if(k==='seat'){p.gr=null;p.gcd=25;dragOut(p,m,seat);return}if(k==='still')S.jump(1.3);endGrab(p,false);const a=atan2(-(p.x-m.x),-(p.z-m.z));m.wait=2.2;hurt(p,k==='still'?30:24,k==='wiggle'?6:12);if(m.t!=='raider')biteP(p);if(p.mode==='foot')knock(p,-sin(a)*3.4,2,-cos(a)*3.4,1.2)}}
 // ---- pulled out of the truck ----
-function dragOut(p,m,seat){const s=SEATS[seat],w=TR.toWorld(v1.set(s.out[0],1.2,s.out[1]),v1),sd=TR.toWorld(v2.set(s.out[0]*2,1.2,s.out[1]),v2).sub(w).setY(0).normalize();if(seat<2){TR.door[seat]=1;TR.hurt?.('door'+(seat?'R':'L'),30)}p.mode='seat';knock(p,sd.x*3.4,1.6,sd.z*3.4,20);p.mode='drag';p.dr={m,t:0,n:.25,yaw:atan2(-sd.x,-sd.z)};m.s='drag';m.tgt=p;S.scream(p.x,p.z,1.3);G.say?.(live().length>1?'Player '+(p.i+1)+' was dragged out!':m.t==='raider'?'They are dragging you out!':'It is dragging you away!',4)}
+function dragOut(p,m,seat){const s=SEATS[seat],w=TR.toWorld(v1.set(s.out[0],1.2,s.out[1]),v1),sd=TR.toWorld(v2.set(s.out[0]*2,1.2,s.out[1]),v2).sub(w).setY(0).normalize();if(seat<2){fling(TR,seat);TR.hurt?.('door'+(seat?'R':'L'),30)}p.mode='seat';knock(p,sd.x*3.4,1.6,sd.z*3.4,20);p.mode='drag';p.dr={m,t:0,n:.25,yaw:atan2(-sd.x,-sd.z)};m.s='drag';m.tgt=p;S.scream(p.x,p.z,1.3);G.say?.(live().length>1?'Player '+(p.i+1)+' was dragged out!':m.t==='raider'?'They are dragging you out!':'It is dragging you away!',4)}
 function stepDrag(p,d){const g=p.dr,m=g.m,q=p.q;g.t+=d;if(m.s!=='drag'||m.tgt!==p){release(p);return}if(q.use&&!p.pr.use){g.n+=T.mash*.75;S.noise(.05,700,.2,0,'lowpass')}g.n=max(.02,g.n-.12*d);p.sc=max(p.sc,.4);p.hp-=4.5*d;if(g.t>3&&m.t!=='raider'&&!p.bite)biteP(p);p.ht=min(p.ht,.3);if(p.hp<=0){p.hp=0;release(p);goDown(p);return}if(g.n>=1||g.t>14){release(p);knockAny(m,-sin(g.yaw)*4,2,-cos(g.yaw)*4,1.6)}}
 function release(p){p.body.pin(11,null);p.body.pin(14,null);const m=p.dr?.m;p.dr=null;if(p.mode==='drag'){p.mode='rag';p.rt=.8}if(m?.s==='drag')freeAny(m);p.safe=3}
 // ---- what can this person do right here ----
@@ -152,7 +152,9 @@ function context(p){if(RA.deal&&!p.carry)return{k:'deal',t:'Someone in the truck
 // ---- climbing in, out and across ----
 function beginMove(p,t,fin){p.cam.getWorldPosition(p.m0||(p.m0=new V.Vector3()));p.cam.getWorldQuaternion(p.mq||(p.mq=new V.Quaternion()));p.mode='move';p.mt=0;p.mT=t;p.fin=fin}
 export function getIn(p,i){if(p.carry)dropCarry(p);unfoot(p);p.seat=i;p.look=p.lookP=0;p.lock=true;if(i<2)TR.door[i]=1;S.noise(.12,1500,.3,0,'bandpass',500);beginMove(p,i<2?.95:.8,()=>{p.mode='seat';if(i<2)TR.door[i]=0;S.thud(p.x,p.z,.8)});p.dir=1}
-export function getOut(p){const i=p.seat,s=SEATS[i];if(i<2)TR.door[i]=1;S.noise(.12,1500,.3,0,'bandpass',500);const w=TR.toWorld(v1.set(s.out[0],0,s.out[1]),v1);p.x=w.x;p.z=w.z;collide(p,.33);p.yaw=wrap(TR.yaw+(p.look||0)*.6+(s.side||0)*-.5);p.pitch=0;p.dir=-1;beginMove(p,i<2?.85:.7,()=>{p.mode='foot';p.seat=-1;p.vx=p.vz=0;unfoot(p);p.lock=true;if(i<2)TR.door[i]=0;S.step(p.x,p.z,surf(p.x,p.z).n,2)})}
+/** out of a moving truck: you keep its speed and roll */
+function jumpOut(p){const s=SEATS[p.seat],w=TR.toWorld(v1.set(s.out[0],1,s.out[1]),v1),v=abs(TR.spd),a=TR.toWorld(v2.set(s.out[0]*2,1,s.out[1]),v2).sub(w).setY(0).normalize();p.opT=0;p.x=w.x;p.z=w.z;p.mode='seat';knock(p,TR.v.x*.85+a.x*2.6,1.5,TR.v.z*.85+a.z*2.6,.9+v*.06);p.seat=-1;hurt(p,max(4,(v-3)*3.2),2);p.safe=max(p.safe,1.5);S.step(p.x,p.z,'dirt',2.4)}
+export function getOut(p){const i=p.seat,s=SEATS[i];if(i<2)TR.door[i]=1;S.noise(.12,1500,.3,0,'bandpass',500);const w=TR.toWorld(v1.set(s.out[0],0,s.out[1]),v1);p.x=w.x;p.z=w.z;collide(p,.33);p.yaw=wrap(TR.yaw+(p.look||0)*.6+(s.side||0)*-.5);p.pitch=0;p.dir=-1;beginMove(p,i<2?.85:.7,()=>{p.mode='foot';p.seat=-1;p.vx=p.vz=0;unfoot(p);p.lock=true;if(i<2)TR.door[i]=abs(TR.spd)>2.5?null:0;S.step(p.x,p.z,surf(p.x,p.z).n,2)})}
 // ---- raider cars, once they are yours ----
 export function leaveCar(p){const c=p.car;if(!c)return;const i=c.who.indexOf(p);if(i>=0)c.who[i]=null;p.car=null;if(p.mode==='car')p.mode='foot'}
 function enterCar(p,c,i){if(p.carry)dropCarry(p);unfoot(p);p.car=c;p.cs=i;c.who[i]=p;p.look=p.lookP=0;p.lock=true;p.mode='car';p.seat=-1;c.toWorld(v1.set(c.seats[i].x,0,c.seats[i].z),v1);p.x=v1.x;p.z=v1.z;S.noise(.12,1500,.3,0,'bandpass',500);if(!i)c.on=c.fuel>0;if(i&&c.gun&&i===c.gunSeat)note(p,'You are on the car gun. {fire}: shoot',4)}
@@ -195,8 +197,10 @@ export function stepPlayer(p,d,act){if(!p.on)return;const q=p.q;p.cd-=d;p.ht+=d;
   if(s<2){if(hit('light')){TR.lights=!TR.lights;S.ui()}if((hit('horn')||s===1&&hit('fire'))&&G.horn<=0){G.horn=1.3;TR.batt=max(0,TR.batt-2);S.horn();noise(p.x,p.z,80)}if(W.st==='fixed'){p.ms='Hold {winch}: run the winch';if(q.winch)reel(d,1)}}
   else{if(s===3&&TR.up?.harp){if(hit('alt'))fireHarpoon(p);if(HP_.k==='ready'&&HP_.used<3)p.ms='{alt}: fire the harpoon'}gunHands(p,q,hit)}
   if(s<2&&dealHere(p,hit)){fin(p);return}
-  if(!p.ms&&(abs(TR.spd)<1||G.t<20))p.ms=(s===1?'You aim the roof light. ':s===2&&TR.up?.mount?'You are on the truck gun. ':'')+'{use}: get out, {seat}: change seat'+(s===0&&TR.up?.fire?', {crouch}: drop fire behind':'')+(s===0&&TR.up?.boost?', {run}: boost':'');
-  if(hit('use')&&!p.lock){if(abs(TR.spd)<4.5)getOut(p);else G.say?.('Slow down first',2)}else if(hit('seat'))swap(p);fin(p);return}
+  if(!p.ms&&(abs(TR.spd)<1||G.t<20))p.ms=(s===1?'You aim the roof light. ':s===2&&TR.up?.mount?'You are on the truck gun. ':'')+'{use}: get out, {seat}: change seat'+(s<2?', {scan}: '+(TR.lock[0]&&TR.lock[1]?'unlock':'lock the doors'):'')+(s===0&&TR.up?.fire?', {crouch}: drop fire behind':'')+(s===0&&TR.up?.boost?', {run}: boost':'');
+  const dn=s?'doorR':'doorL',ajar_=s<2&&TR.parts[dn]>0&&TR.doorA[s]>.12&&TR.door[s]!==0,leap=s<2&&abs(TR.spd)>=4.5&&((p.opT||0)>G.t||TR.parts[dn]<=0);
+  if(s<2){if(leap)p.ms='{use}: jump out';else if(ajar_)p.ms='{use}: shut the door';if(hit('scan')){const l=!(TR.lock[0]&&TR.lock[1]);for(const i of[0,1])TR.lock[i]=l&&TR.parts[i?'doorR':'doorL']>0&&TR.doorA[i]<.05;S.ratchet();S.thud(p.x,p.z,.25);G.say?.(l?'Doors locked':'Doors unlocked',1.6)}}
+  if(hit('use')&&!p.lock){if(leap)jumpOut(p);else if(ajar_)TR.door[s]=0;else if(abs(TR.spd)<4.5)getOut(p);else if(s<2){fling(TR,s,.7);p.opT=G.t+2.4}else G.say?.('Slow down first',2)}else if(hit('seat'))swap(p);fin(p);return}
  walk(p,q,d,hit);fin(p)}
 // ---- on foot: weight, momentum, jumping, sliding, getting over things ----
 const JUMP=5.5,FALL=17,EYE=1.64,mvA=new V.Vector3(),mvE=new V.Vector3(),mvB=new V.Vector3(),pvl=new V.Vector3();

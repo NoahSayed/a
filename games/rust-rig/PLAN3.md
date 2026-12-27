@@ -22,7 +22,8 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
 ## NOW: the owner's new direction (27 Dec). Do these first, in this order
 Mechanics
 - [x] X1. New main menu (`shell.html`, `main.js` goPage) with short pages, worn metal title, 24 settings that all work (`settings.js`), same pages from the pause screen; controller, keyboard and mouse tested. Scene behind it becomes the yard when X3 is done
-- [ ] X2. Doors: swing open and shut for everyone who gets in or out, truck and cars. Opened or left open while driving they hit things and tear off. A lock per door; raiders and infected open an unlocked door, a locked one they must smash
+- [x] X2. Truck doors (`doors.js`): real hinges, wind shuts them, braking throws them open, posts, cars and bodies hit them, they tear off at about 8 m/s. Jump out at speed. Lock with d-pad left or X: a raider opens an unlocked door in 1 to 3 s, a locked one takes about 10 s to beat in
+- [ ] X2b. The same doors on the raider cars you can drive
 - [ ] X3. The yard: every trip starts on foot in a safe place (one of several, picked at random). No enemies, no clock, however long you wait
 - [ ] X4. In the yard: choose a vehicle (truck, car, pickup), carry and fit its parts (wheels, battery, engine, doors, lamps, petrol), add upgrades and looks, load the bed
 - [ ] X5. In the yard: gun table and wardrobe (clothes and gear per player, seen on the body)

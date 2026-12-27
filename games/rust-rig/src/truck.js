@@ -1,6 +1,6 @@
 // The truck: rigid body, tyres, damage, doors, winch, the fallen tree, and how it all looks.
 // Model space: ground at y 0, nose towards -z. TR.p is the centre of mass, TR.g.position the model origin.
-import {V,T,G,sin,cos,atan2,hypot,min,max,abs,PI,sqrt,exp,sign,clamp,lerp,ease,smooth,vn,rng,rnd} from './core.js';
+import {stepDoors,resetDoors} from './doors.js';import {V,T,G,sin,cos,atan2,hypot,min,max,abs,PI,sqrt,exp,sign,clamp,lerp,ease,smooth,vn,rng,rnd} from './core.js';
 import * as WD from './world.js';import {ground,normal,surf,near,collide,ANCH,log,LOG_S,roadX,roadYaw} from './world.js';
 import * as LK from './look.js';import {glare} from './fx.js';import {M,U,scene,spot,beam,puff,burst,DUST} from './look.js';
 import {Coach,coachMat,glassMat,atlas,bake,dentGeo,dentable as mkDent,undentGeo,envLevel,DIRT} from './coach.js';import {tyre,box,gears,steerLimit,steady,GRAV} from './drive.js';import {truckBody,upgradeParts,smallParts,PANE} from './truckbody.js';
@@ -55,7 +55,7 @@ export function hurt(part,n,at){if(n>0&&part in P_&&!quiet)n*=soft(part)*RIG[TR.
  else throwOff(part);
  ev.broke(part)}
 export function fix(part,to=100){if(P_[part]===undefined)return;const i=KEYS.indexOf(part),was=P_[part];if(i>=0&&was<=0){let k=TR.loose.findIndex(l=>l.by!=null);if(k<0)k=TR.loose.findIndex(l=>l.i===i);if(k<0&&TR.loose.length)k=0;if(k>=0){TR.loose[k].g.visible=false;TR.loose.splice(k,1)}wheels[i].g.visible=true;TR.v.y+=.6}
- if(deb[part])deb[part].on=deb[part].g.visible=false;P_[part]=max(was,to);if(part==='engine')TR.fire=0;if(part==='bonnet'||part[0]==='d'){undent(part);if(part[0]==='d')TR.door[part==='doorL'?0:1]=0}wake();snd('fixed')}
+ if(deb[part])deb[part].on=deb[part].g.visible=false;P_[part]=max(was,to);if(part==='engine')TR.fire=0;if(part==='bonnet'||part[0]==='d'){undent(part);if(part[0]==='d'){const i=part==='doorL'?0:1;TR.door[i]=0;if(was<=0)TR.doorA[i]=OPENED}}wake();snd('fixed')}
 const zone=(p,n)=>{ // where on the truck (model space) and how hard decides what breaks
  const s=p.x<0,k=n-2.2;if(k<=0)return;
  if(p.z<-2.7){hurt('engine',k*3.6*(P_.bonnet>0?1:1.4));hurt('bonnet',k*5.5);hurt('glass',k*3);if(p.x<.3)hurt('lampL',k*11);if(p.x>-.3)hurt('lampR',k*11)}
@@ -103,7 +103,7 @@ function resolve(other){const rx=con.x-TR.p.x,rz=con.z-TR.p.z,{nx,nz}=con;let vx
   imp(ra.set(rx,-.22,rz),J);if(-vn_>2.2)impact(-vn_,wpt.set(con.x,ground(con.x,con.z)+(rnd()*.3+.85),con.z).clone());else if(-vn_>.7)snd('bump',-vn_)}
  const s=max(0,con.pen-.008)*.5;TR.p.x+=nx*s;TR.p.z+=nz*s;return vn_}
 const solid=[],LOSS={tree:.09,sign:.015,crate:.03,barrel:.045,boom:.05,fence:.025,fuel:.13,pane:.01};
-const gather=c=>{if(!c.log)solid.push(c)};
+const qI=new V.Quaternion(),OPENED=1.1;const gather=c=>{if(!c.log)solid.push(c)};
 /** a truck that leans swings its cab sideways: trees are met at the height of the roof too */
 const lean=new V.Vector3(),leanCirc=c=>{if(!c.tall||lean.x*lean.x+lean.z*lean.z<.008||hypot(c.x-TR.p.x,c.z-TR.p.z)>5.5)return false;const x0=TR.z0,x1=TR.z1;TR.z0=-1.9;TR.z1=1.4;const q=hitCirc(c.x-lean.x*1.6,c.z-lean.z*1.6,c.r);TR.z0=x0;TR.z1=x1;return q};
 function planar(){lean.set(0,1,0).applyQuaternion(TR.q);for(let i=0;i<solid.length;i++){const c=solid[i];if(c.off||c.tk>time)continue;if(!(c.box?hitBox(c):hitCirc(c.x,c.z,c.r)||leanCirc(c)))continue;
@@ -178,15 +178,15 @@ function systems(d){const gas=clamp(TR.gas||0,-1,1),press=abs(gas)>.08,e=P_.engi
  for(let i=0;i<2;i++){const k=i?'doorR':'doorL';if(TR.doorA[i]>.45&&P_[k]>0&&abs(s)>2.5){wl((i?1:-1)*(1.1+TR.doorA[i]*1.1),1.2,-.4,t2);collO.x=t2.x;collO.z=t2.z;const x=t2.x,z=t2.z;near(z-1,z+1,c=>{if(!c.log&&!c.brk&&(c.box?x>c.x0-.3&&x<c.x1+.3&&z>c.z0-.3&&z<c.z1+.3:hypot(x-c.x,z-c.z)<c.r+.3))hurt(k,60)})}}}
 const pv=v3();
 export function stepTruck(d){d=min(d,.1);if(!(d>0))return;systems(d);const busy=drv||abs(TR.gas)>.08||W.st==='fixed'&&(W.reeling||W.tension>300)||TR.fire>.9||(log.free&&hypot(log.vx,log.vz)>.05);if(busy)wake();
- if(TR.asleep){TR.v.set(0,0,0);TR.w.set(0,0,0);TR.slip=0;time+=d;basis();frame();if(log.g)logSub(d)}
+ TR.qi=qI.copy(TR.q).conjugate();if(TR.asleep){solid.length=0;if(TR.doorA[0]+TR.doorA[1]>.1)near(TR.p.z-4,TR.p.z+4,gather);TR.v.set(0,0,0);TR.w.set(0,0,0);TR.slip=0;time+=d;basis();frame();if(log.g)logSub(d)}
  else{solid.length=0;near(TR.p.z-9,TR.p.z+9,gather);const n=max(1,Math.ceil(d*120-.01)),h=d/n;pv.copy(TR.v);for(let i=0;i<n;i++){time+=h;sub(h)}basis();
   t2.copy(TR.v).sub(pv).multiplyScalar(1/d);TR.acc.lerp(t3.set(t2.dot(ex),t2.dot(ey),t2.dot(ez)),ease(18,d));
   if(!busy&&TR.v.lengthSq()<.004&&TR.w.lengthSq()<.003&&tip<=0&&(ey.y>.6)){sleep+=d;if(sleep>.45)TR.asleep=true}else sleep=0}
- TR.spd=-TR.v.dot(ez);TR.surf=WH[0].s;W.reeling=0;logDone=true;frame();place();stepLoose(d);stepDebris(d);
+ TR.spd=-TR.v.dot(ez);TR.surf=WH[0].s;W.reeling=0;logDone=true;frame();place();if(!quiet)stepDoors(TR,d,solid,quiet,t3,t4);stepLoose(d);stepDebris(d);
  if(scrape>0){if((squeal-=d)<0){squeal=.12;snd('scrape',scrape);const w=WH.find(q=>P_[q.k]<=0);if(w){wl(w.x,.22,w.z,t2);burst(4,t2.x,t2.y,t2.z,3,{glow:5,r:1,gn:.6,b:.2,s:.03,g:0,l:.5,gr:6})}}scrape=0}}
 const place=()=>{g.quaternion.copy(TR.q);g.position.copy(COM).applyQuaternion(TR.q).negate().add(TR.p);g.updateMatrix();g.updateMatrixWorld(false);if(TR.g.children.length)U.cab.value.copy(g.matrixWorld).invert()};
 export function resetTruck(s=0,o={}){if(o.up)for(const k in UP)setUp(k,o.up[k]||0);if(!o.keep){for(const k of PARTS)P_[k]=100;TR.fire=0;TR.fuel=o.fuel??30;TR.batt=o.batt??100;TR.lights=true;undent();for(const l of TR.loose)l.g.visible=false;TR.loose.length=0;for(const w of wheels)w.g.visible=true;for(const k in deb)deb[k].on=deb[k].g.visible=false;winchStow();W.fuse=o.fuse??s>LOG_S;if(log.g)resetLog();TR.search.on=false;TR.search.yaw=0;CHAR.value=0;const sn=s>=668&&s<1010;DIRT.snow.value=sn?.6:0;DIRT.a.value=.5}
- TR.on=false;TR.mudded=TR.crank=TR.rpm=crankT=miss=tip=grace=steerA=lastGas=0;TR.gas=TR.steer=0;TR.hand=TR.boost=false;TR.bot=1;TR.bOn=0;TR.door[0]=TR.door[1]=TR.doorA[0]=TR.doorA[1]=0;TR.v.set(0,0,0);TR.w.set(0,0,0);TR.acc.set(0,0,0);TR.heat=.1;
+ TR.on=false;TR.mudded=TR.crank=TR.rpm=crankT=miss=tip=grace=steerA=lastGas=0;TR.gas=TR.steer=0;TR.hand=TR.boost=false;TR.bot=1;TR.bOn=0;resetDoors(TR);TR.v.set(0,0,0);TR.w.set(0,0,0);TR.acc.set(0,0,0);TR.heat=.1;
  const x=o.at?o.at.x:roadX(WD.START===undefined?max(0,s):s),y=o.at?o.at.yaw:roadYaw(s),z=o.at?o.at.z:-s,f=(k,q)=>ground(x-sin(y)*k,z-cos(y)*k),a=f(2.3),b=f(-3.3);TR.q.setFromEuler(new V.Euler(atan2(a-b,5.6),y,0,'YXZ'));TR.p.set(x,lerp(a,b,.41)+.02,z).add(t1.copy(COM).applyQuaternion(TR.q));quiet=true;wake();GEAR.g=1;GEAR.r=.16;GEAR.t=0;for(const q of WH){q.L=FREE-.1;q.sp=q.a=q.ln=0;q.R=RAD}for(let i=0;i<50;i++)stepTruck(1/40);quiet=false;TR.asleep=true;TR.spd=0}
 // ---- winch ----
 const dw=v3(),hookOf=(a,o)=>{if(a.log){const c=cos(log.r),s=sin(log.r);return o.set(log.x+c*a.o,ground(log.x+c*a.o,log.z-s*a.o)+.45,log.z-s*a.o)}return o.set(a.x,a.y,a.z)};
@@ -300,7 +300,7 @@ let wipT=0,wipK=0;export function drawTruck(n,d){{const r=min(1,(G.rain||0)*1.1+
  for(const w of WH){const o=wheels[w.i],hp=P_[w.k];w.a=(w.a-w.sp/w.R*d)%(PI*2);w.y=SUS-w.L;o.g.position.set(w.x,w.y,w.z);const wob=hp<45?(45-hp)/45*.13*sin(w.a*1.0)*min(1,abs(s)+.4):0;o.g.rotation.set(0,w.i<2?-steerA:0,wob+(hp<45?(45-hp)*.0016*w.x:0),'YXZ');o.s.rotation.x=w.a}
  axles.forEach((o,i)=>{const a=P_[KEYS[i*2]]>0?WH[i*2].y:.42,b=P_[KEYS[i*2+1]]>0?WH[i*2+1].y:.42;o.position.y=(a+b)/2;o.rotation.z=atan2(b-a,2)});
  swheel.children[0].rotation.z=-steerA*5.5;
- for(let i=0;i<2;i++){const k=i?'doorR':'doorL',side=i?1:-1,hp=P_[k];doorG[i].visible=hp>0;let a=TR.doorA[i];const tgt=clamp(TR.door[i],0,1),e=ease(tgt>a?7:9,d);let v_=doorG[i].v||0;v_+=((tgt-a)*70-v_*11+(tgt>.1?-ac.z*1.4+side*ac.x*.9:0))*d;a+=v_*d;if(a<0){a=0;if(v_<-1)snd('door');v_=0}if(a>1.08){a=1.08;v_*=-.2}doorG[i].v=v_;TR.doorA[i]=a;const loose_=hp<40&&a<.04?(40-hp)*.0012*(1+sin(n*.03+i)*min(1,abs(s)*.2)):0;doorG[i].rotation.y=side*(a*1.15+loose_)}
+ for(let i=0;i<2;i++){const k=i?'doorR':'doorL',side=i?1:-1,hp=P_[k],a=TR.doorA[i];doorG[i].visible=hp>0;const loose_=hp<40&&a<.04?(40-hp)*.0012*(1+sin(n*.03+i)*min(1,abs(s)*.2)):0;doorG[i].rotation.y=side*(a+loose_)}
  {const hp=P_.bonnet;bonG.visible=hp>0;bonG.rotation.x=-.035+(hp<50?(50-hp)*.0022*(1+.7*sin(n*.045)*min(1,abs(s)/8)):0)}
  // windscreen
  const gl=P_.glass;EM[5]=gl>0?0:-1;crack.visible=gl<70;const cm=cracks[gl<=0?2:gl<40?1:0];if(crack.material.map!==cm)crack.material.map=cm;
