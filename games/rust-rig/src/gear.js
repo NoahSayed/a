@@ -3,7 +3,7 @@ import {CAN,litres,drain,kept as cargoKept,restore as cargoRestore} from './carg
 import * as World from './world.js';
 import {scene,puff,burst} from './look.js';import {gunMesh,propMesh,warmGuns,caseSetup,stepCases,drawCases} from './props.js';
 import {TR,W,ENG,PNT} from './truck.js';import {CARS,carNear} from './cars.js';import {RA,hurtRaider} from './raiders.js';
-import {mapSvg,mapText} from './map.js';import {S} from './sound.js';import {boom} from './breaks.js';import {noise} from './monsters.js';
+import {mapSvg,mapText} from './map.js';import {NOTES,readNote,readCount} from './notes.js';import {S} from './sound.js';import {boom} from './breaks.js';import {noise} from './monsters.js';
 import {P,addItem,live} from './players.js';
 const {ground,collide,inside,LAMPS,lamp}=World,INTER=World.INTER||[],GARAGES=World.GARAGES||[];
 // ---- weapons ----
@@ -59,8 +59,10 @@ const CARN={buggy:'buggy',pickup:'pickup',sedan:'car',van:'van'},carIn=g=>g?.bay
 const CUPS=[['ram','Front plough',{scrap:6},'Hits harder and takes less when you ram'],['armor','Side plates',{scrap:8},'Takes far more before it burns'],['engine','Straight pipes and tuning',{part:2,scrap:3},'More pull, higher top speed'],['tyres','Wide tyres',{part:2,scrap:2},'Grip in sand, mud and snow. Harder to burst']];
 const PAGES={
  car:(p,g)=>{const c=carIn(g);if(!c)return{h:'No car here',r:[{t:'Back',ok:true,do(){open(p,'bench',g)}}],back:'bench'};return{h:'Improve the '+CARN[c.type],r:[...CUPS.map(([k,t,q,d])=>({t,s:c.up[k]?'Fitted':cost(q)+'. '+d,ok:!c.up[k]&&can(q),do(){pay(q);c.fit(k);S.craft?.();note(p,'Fitted: '+t)}})),...['As it was','Sand yellow','Black','Raider red','Rescue white'].map((t,i)=>({t:i?'Paint it '+t.toLowerCase():'Take the paint off',s:c.look.paint===i?'On the car now':i?cost({cloth:1}):'Free',ok:c.look.paint!==i&&(!i||can({cloth:1})),do(){if(i)pay({cloth:1});c.paint(i,PNT[i]);S.noise(.9,3200,.22,0,'highpass',900)}}))],back:'bench'}},
+ note:(p,n)=>({h:n.h,note:n.t,r:[{t:n.back?'Back':'Put it back',s:G.newMark?'It is marked on your map':'',ok:true,do(){G.newMark=false;if(n.back)open(p,'notes');else p.menu=null}}]}),
+ notes:p=>({h:'Notes, '+readCount()+' of '+NOTES.length,r:NOTES.filter(n=>G.read?.[n.i]).map(n=>({t:n.h,ok:true,do(){open(p,'note',{...n,back:1})}})),back:'bag'}),
  map:p=>({h:'Road map',svg:mapSvg(),txt:mapText(),r:[{t:'Fold it up',ok:true,do(){p.menu=null}}],back:'bag'}),
- bag:p=>({h:'Bag',r:[{t:'Look at the map',ok:true,do(){open(p,'map')}},{t:'Use a medkit',s:bag.medkit+' left',ok:bag.medkit>0&&p.hp<100,do(){heal(p,'medkit');p.menu=null}},{t:'Use an antidote',s:p.bite?bag.antidote+' left':'You are not bitten',ok:bag.antidote>0&&p.bite>0,do(){heal(p,'antidote');p.menu=null}},{t:'Use a bandage',s:bag.bandage+' left',ok:bag.bandage>0&&p.hp<100,do(){heal(p,'bandage');p.menu=null}},{t:'Eat',s:bag.food+' left',ok:bag.food>0&&p.hp<100,do(){heal(p,'food');p.menu=null}},...MAKE.map(m=>{const r=rowMake(p,m);r.t='Make '+r.t;return r})]}),
+ bag:p=>({h:'Bag',r:[{t:'Look at the map',ok:true,do(){open(p,'map')}},...(readCount()?[{t:'Read your notes',s:readCount()+' of '+NOTES.length,ok:true,do(){open(p,'notes')}}]:[]),{t:'Use a medkit',s:bag.medkit+' left',ok:bag.medkit>0&&p.hp<100,do(){heal(p,'medkit');p.menu=null}},{t:'Use an antidote',s:p.bite?bag.antidote+' left':'You are not bitten',ok:bag.antidote>0&&p.bite>0,do(){heal(p,'antidote');p.menu=null}},{t:'Use a bandage',s:bag.bandage+' left',ok:bag.bandage>0&&p.hp<100,do(){heal(p,'bandage');p.menu=null}},{t:'Eat',s:bag.food+' left',ok:bag.food>0&&p.hp<100,do(){heal(p,'food');p.menu=null}},...MAKE.map(m=>{const r=rowMake(p,m);r.t='Make '+r.t;return r})]}),
  bench:(p,g)=>({h:g.name||'Workbench',r:[{t:'Make things',ok:true,do(){open(p,'make',g)}},{t:'Improve a gun',ok:true,do(){open(p,'guns',g)}},...(carIn(g)?[{t:'Improve the '+CARN[carIn(g).type],s:'The car in the garage',ok:true,do(){open(p,'car',g)}}]:[]),{t:'Improve the truck',s:inBay(g)?'':'Park the truck inside first',ok:inBay(g),do(){open(p,'truck',g)}},{t:'Paint and stripes',s:inBay(g)?'':'Park the truck inside first',ok:inBay(g),do(){open(p,'paint',g)}},{t:'Repair the whole truck',s:damage()?inBay(g)?cost({scrap:damage()}):'Park the truck inside first':'Nothing is broken',ok:damage()>0&&inBay(g)&&bag.scrap>=damage(),do(){pay({scrap:damage()});for(const k in TR.parts)TR.fix(k,100);TR.fire=0;S.craft?.();note(p,'The truck is as good as it gets')}}]}),
  paint:p=>({h:'Paint and stripes',r:PAINTS.flatMap(([k,name,list])=>list.map(([n,t,d,c])=>{const on=TR.look[k]===n;return{t:name+t,s:on?'On the truck now. '+d:(c?cost(c)+'. ':'Free. ')+d,ok:!on&&(!c||can(c)),do(){if(c)pay(c);TR.setLook({[k]:n});S.noise(.9,3200,.22,0,'highpass',900);save()}}})),back:'bench'}),
  make:p=>({h:'Make things',r:[...MAKE,...BENCH].map(m=>rowMake(p,m)),back:'bench'}),
@@ -94,11 +96,15 @@ export const clearThrown=()=>{for(const o of FL){const j=LAMPS.indexOf(o.l);if(j
 // ---- things in the world to use ----
 const LINE={locker:'search the locker',fridge:'open the fridge',drawer:'search the drawer',crate:'open the crate',medbox:'open the first aid box',gunsafe:'open the gun cabinet',vending:'force the vending machine',toolbox:'search the toolbox'},near=(p,x,z,r)=>hypot(x-p.x,z-p.z)<r;
 const TALK=['A voice on the radio: "Convoy leaves from the bridge at dawn. We will not wait."','A voice on the radio: "Stay off the road after dark. They follow the engine noise."','A voice on the radio: "If the needle climbs, turn round. If it does not, look again."','A voice on the radio: "Raiders on the bridge. They want petrol. Pay them or run them down."'];
+const rdNote=(p,o)=>({k:'nt'+o.n.i,t:'{use}: read the note',do(){readNote(o.n);open(p,'note',o.n)}});
+/** a note nearer than bd, for when something else lies beside it */
+export function noteHere(p,bd){for(const o of INTER)if(o.k==='note'&&hypot(o.x-p.x,o.z-p.z)<min(1.3,bd+.1)&&abs(wrap(atan2(-(o.x-p.x),-(o.z-p.z))-p.yaw))<.6)return rdNote(p,o);return null}
 /** can: the fuel can in the hands. Then only things that give or take petrol count */
-export function useHere(p,can){let b=null,bd=1.9;for(const o of INTER){if(o.off||can&&o.k!=='pump'&&!(o.k==='wreck'&&o.fuel>0))continue;const e=hypot(o.x-p.x,o.z-p.z);if(e<min(bd,(o.r||1.6)+.3)&&(e<.6||abs(wrap(atan2(-(o.x-p.x),-(o.z-p.z))-p.yaw))<1.1)){if(o.used&&o.k!=='door'&&o.k!=='bed'&&o.k!=='radio')continue;b=o;bd=e}}
+export function useHere(p,can){let b=null,bd=1.9;for(const o of INTER){if(o.off||can&&o.k!=='pump'&&!(o.k==='wreck'&&o.fuel>0))continue;const e=hypot(o.x-p.x,o.z-p.z)-(o.k==='note'?.5:0);if(e<min(bd,(o.r||1.6)+.3)&&(e<.6||abs(wrap(atan2(-(o.x-p.x),-(o.z-p.z))-p.yaw))<1.1)){if(o.used&&o.k!=='door'&&o.k!=='bed'&&o.k!=='radio'&&o.k!=='note')continue;b=o;bd=e}}
  if(!can)for(const g of GARAGES)if(near(p,g.bench.x,g.bench.z,1.9))return{k:'bn',t:'{use}: use the workbench',do(){open(p,'bench',g)}};
  if(b){const o=b;
   if(o.k==='door')return{k:'dr',t:o.isOpen?'{use}: close the door':'{use}: open the door',do(){o.isOpen=!o.isOpen;S.open?.('door');if(o.c)o.c.off=o.isOpen}};
+  if(o.k==='note')return rdNote(p,o);
   if(o.k==='radio')return{k:'ra',t:'{use}: turn on the radio',do(){S.noise(1.2,2400,.2,0,'bandpass');G.say(TALK[o.n=((o.n??floor(rnd()*4))+1)%4],7)}};
   if(o.k==='bed')return o.used?null:{k:'bd',t:'Hold {use}: rest a moment',h:3,do(){o.used=true;p.hp=100;p.rads=max(0,p.rads-30);note(p,'You feel better')}};
   if(o.k==='pump')return fuelFrom(p,o,'fill up from the pump','This pump is empty');
