@@ -60,6 +60,8 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
 - [x] W8g. No more pink speckles on far lit ground (bumps smaller than a pixel fade out); paint on guns is chipped and rusty
 - [x] W8h. Smarter enemies: infected and raiders find a real way round walls, parked trucks and through doors (tests: `aistk*.cjs`; city 70% -> about 97% reach you)
 - [x] W8i. Raider drivers: nine feelers as wide as the car, they turn round in time when they come from ahead, a real way back to the road when lost (test `chs.cjs`)
+- [x] W29. Supply drop: one crate on a parachute in every area, each trip somewhere else. Radio call, plane, red smoke you can see from the road. Ammo, bandages, medkit, petrol and a gun inside, but breaking it open brings infected or raiders (`src/drop.js`)
+- [x] W28. Lamps on raider guns are real lamps and only dazzle when aimed at you, Watcher's face stays readable, 16 bodies at once checked (2.2 ms per frame of game code)
 - [x] W27. Start menu fits small windows (720p and the game link), bridge signs say the right thing, everyone starts with one food tin
 - [x] W26. Rock towers in the desert are layered, weathered sandstone (no flat faces)
 - [x] W25. Wet ground in the forest is dark with puddles (was pale like snow), rough things shine less in rain, embers fade before they reach the eye

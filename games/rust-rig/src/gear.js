@@ -102,7 +102,7 @@ const rdNote=(p,o)=>({k:'nt'+o.n.i,t:'{use}: read the note',do(){readNote(o.n);o
 export function noteHere(p,bd){for(const o of INTER)if(o.k==='note'&&hypot(o.x-p.x,o.z-p.z)<min(1.3,bd+.1)&&abs(wrap(atan2(-(o.x-p.x),-(o.z-p.z))-p.yaw))<.6)return rdNote(p,o);return null}
 /** can: the fuel can in the hands. Then only things that give or take petrol count */
 export function useHere(p,can){let b=null,bd=1.9;for(const o of INTER){if(o.off||can&&o.k!=='pump'&&!(o.k==='wreck'&&o.fuel>0))continue;const e=hypot(o.x-p.x,o.z-p.z)-(o.k==='note'?.5:0);if(e<min(bd,(o.r||1.6)+.3)&&(e<.6||abs(wrap(atan2(-(o.x-p.x),-(o.z-p.z))-p.yaw))<1.1)){if(o.used&&o.k!=='door'&&o.k!=='bed'&&o.k!=='radio'&&o.k!=='note')continue;b=o;bd=e}}
- if(!can){const u=G.traderHere?.(p)||G.dogHere?.(p);if(u)return u}
+ if(!can){const u=G.traderHere?.(p)||G.dropHere?.(p)||G.dogHere?.(p);if(u)return u}
  if(!can)for(const g of GARAGES)if(near(p,g.bench.x,g.bench.z,1.9))return{k:'bn',t:'{use}: use the workbench',do(){open(p,'bench',g)}};
  if(b){const o=b;
   if(o.k==='door')return{k:'dr',t:o.isOpen?'{use}: close the door':'{use}: open the door',do(){o.isOpen=!o.isOpen;S.open?.('door');if(o.c)o.c.off=o.isOpen}};
