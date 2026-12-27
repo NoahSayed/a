@@ -60,6 +60,7 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
 - [x] W8g. No more pink speckles on far lit ground (bumps smaller than a pixel fade out); paint on guns is chipped and rusty
 - [x] W8h. Smarter enemies: infected and raiders find a real way round walls, parked trucks and through doors (tests: `aistk*.cjs`; city 70% -> about 97% reach you)
 - [x] W8i. Raider drivers: nine feelers as wide as the car, they turn round in time when they come from ahead, a real way back to the road when lost (test `chs.cjs`)
+- [x] W34. Looked at play as a player: real muzzle flash on the barrel (was a white ball), both people in view in the shared cab with 3 players, fir branches without shine, full trees round the cabin, glowing mutant readable up close, a leaning cab meets trees
 - [x] W33. Raider fuel tanker (`src/haul.js`, car type `tanker`): drives ahead of you with gunners on the back and a buggy as escort, flees when you come close. Shoot tyres or driver, park next to it and pump 110 to 170 L. If the tank burns, all of it blows up. One or two per trip (test `hau.cjs`)
 - [x] W32. Forest cabin rebuilt: real logs with cut ends, shingle roof, porch, wood pile, windows, stone hearth with a pot, bed, cupboard, hides, antlers, shelf
 - [x] W31. Border guard house rebuilt: windows with bars, open steel door, sign, icicles, sandbags; inside a real generator with dials and exhaust, desk with radio, bunk, lockers, map, shelf. Walls in the snow only get a dusting instead of blotches
