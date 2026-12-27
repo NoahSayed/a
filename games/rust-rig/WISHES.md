@@ -117,3 +117,4 @@ Newest first inside each part. If two lines disagree, the newer one wins.
 "keep going after the reset until 80 bro heck we have it how did you fuck it up brop?"
 - Limit is 80% again.
 - Something looked broken to the owner; what exactly was not said. Asked. Until then: hunt for what a player would call broken.
+- "how did you miss the usage ... it reset and you didn't even know you were gonna use the wrong limit, make sure the stuff you make is actually proper okay" -> restart ONE minute after the reset, always with the limit written at the top of this file. **Whatever goes in the link must be proper: look at it as a player first.**
