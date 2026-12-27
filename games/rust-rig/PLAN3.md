@@ -60,6 +60,7 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
 - [x] W8g. No more pink speckles on far lit ground (bumps smaller than a pixel fade out); paint on guns is chipped and rusty
 - [x] W8h. Smarter enemies: infected and raiders find a real way round walls, parked trucks and through doors (tests: `aistk*.cjs`; city 70% -> about 97% reach you)
 - [x] W8i. Raider drivers: nine feelers as wide as the car, they turn round in time when they come from ahead, a real way back to the road when lost (test `chs.cjs`)
+- [x] W14. Fire: every fire (drums, bottles, burning cars, engine) uses the real flames, leans back with speed and lights the ground and people near it. Fire bottles break on the truck and burn there (test `bot.cjs`), burning drums are rusty drums glowing from inside (test `drm.cjs`)
 - [x] W13. Boost bottles: garage upgrade, driver holds run for about 3 s of hard push (test `bo.cjs`: 11 m/s in 3.1 s, was 4.7), flames from the stacks, loud, fills up again in 38 s
 - [x] W12. City with depth: roofs with torn storeys, tanks, masts, billboards; bay windows; burning floors; far houses keep their outline in the haze instead of popping up at 75 m (`outline` in places.js); worn street paint; far trees with real branches; soft wet mud
 - [x] W11. Notes: 14 papers on tables with one small story (Dusty and Ines) and a true hint each (`notes.js`), marks on the map, a list in the bag, a count on the end screen (test `nt.cjs`)
@@ -88,7 +89,7 @@ A made-up world with its own character: chunky, exaggerated, hand-built shapes w
 - [x] M. (cars can be fixed too: a wheel uses 1 part, a repair uses 1 scrap) Fixing cars, not only the truck
 - [x] N. Guns again: 13 weapons from about 30 to 150 modelled parts each, moving parts, reloads by hand, empty cases, visible upgrades (`guns.js`)
 - [x] O. Three raider gangs with own people, ranks and cars, better road fights
-  - [ ] Check boarding, drums and fire bottles against the truck, cars getting stuck in chases, torch beams
+  - [x] (done 27 Dec; boarding, drums, bottles, spikes and chases all tested) Check boarding, drums and fire bottles against the truck, cars getting stuck in chases, torch beams
 - [ ] P. Speed: four players in the city. Lamp shadows cost 60% less now. Next: the views themselves (719 calls, 2.7 million triangles)
 - [x] Q. Scanner or gun in the hands, one button to switch (D-pad left or X). Up to three guns and one hand weapon, changed with LB or Q
 - [x] R. The road chase (`chase.js`): runners behind the truck, bodies thrown by the bumper with jerk and damage, huge mutants that stop the truck dead and have to be avoided, a crowd that catches up when you stop
