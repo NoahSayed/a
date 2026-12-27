@@ -13,10 +13,12 @@ export const CAR={
  buggy:{m:780,com:[.56,.12],in:[.95,1.05,.35],x:1.0,z0:-1.95,z1:1.75,top:1.84,wh:[[.86,-1.32,.42],[.84,1.18,.54]],hz:1.75,F:6600,v:[7.5,14,22],rwd:1,lock:.6,hp:85,seats:[seat(-.36,.66,.1,[1.6,-.1]),seat(.36,.66,.1,[1.6,-.1])]},
  pickup:{m:1550,com:[.68,-.1],in:[1.05,1.1,.42],x:1.06,z0:-2.62,z1:2.6,top:1.98,wh:[[.88,-1.62,.48],[.92,1.55,.58]],hz:1.6,F:11200,v:[6.5,12,18,24],rwd:.7,lock:.56,hp:100,seats:[seat(-.42,.98,-.12,[1.7,-.3]),seat(.42,.98,-.12,[1.7,-.3]),seat(-.45,1.84,1.25,[1.7,1.3],1),seat(.45,1.84,1.7,[1.7,1.8],1)]},
  sedan:{m:1350,com:[.56,-.1],in:[1,1.1,.4],x:1.02,z0:-2.6,z1:2.55,top:1.7,wh:[[.85,-1.52,.4],[.9,1.45,.5]],hz:1.55,F:9200,v:[8,14,20,26],rwd:1,lock:.56,hp:85,seats:[seat(-.4,.72,-.05,[1.65,-.2]),seat(.4,.72,-.05,[1.65,-.2]),seat(-.4,.74,.85,[1.65,.8]),seat(.4,.74,.85,[1.65,.8])]},
- van:{m:2000,com:[.78,.1],in:[1,1.05,.5],x:1.1,z0:-2.45,z1:2.75,top:2.5,wh:[[.9,-1.6,.43],[.95,1.7,.52]],hz:1.4,F:12000,v:[6,11,16.5,21.5],rwd:1,lock:.6,hp:130,seats:[seat(-.48,1.12,-1.02,[1.75,-1.1]),seat(.48,1.12,-1.02,[1.75,-1.1]),seat(-.5,1.0,.6,[1.75,.4]),seat(.5,1.0,.6,[1.75,.4])]}};
+ van:{m:2000,com:[.78,.1],in:[1,1.05,.5],x:1.1,z0:-2.45,z1:2.75,top:2.5,wh:[[.9,-1.6,.43],[.95,1.7,.52]],hz:1.4,F:12000,v:[6,11,16.5,21.5],rwd:1,lock:.6,hp:130,seats:[seat(-.48,1.12,-1.02,[1.75,-1.1]),seat(.48,1.12,-1.02,[1.75,-1.1]),seat(-.5,1.0,.6,[1.75,.4]),seat(.5,1.0,.6,[1.75,.4])]},
+ // the raiders' fuel tanker: heavy, slow, and it burns well
+ tanker:{m:4700,com:[.98,.55],in:[1,1,.6],x:1.26,z0:-3.35,z1:3.85,top:2.8,wh:[[1.02,-2.3,.52],[1.02,2.35,.6]],hz:1.3,F:26000,v:[5,8.5,12.5,16.5],rwd:1,lock:.5,hp:420,seats:[seat(-.46,1.36,-1.2,[1.95,-1.2]),seat(.46,1.36,-1.2,[1.95,-1.2]),seat(-.55,2.0,3.42,[1.95,3.4],1),seat(.55,2.0,3.42,[1.95,3.4],1)]}};
 for(const k in CAR){const q=CAR[k],L=q.z1-q.z0,w=q.x*2,W1=q.wh;q.k=q.m/4*(6.283*q.hz)**2;q.dmp=.85*sqrt(q.k*q.m/4);q.C=v3(0,q.com[0],q.com[1]);q.I=v3(q.m*(L*L+q.top*q.top)/12*q.in[0],q.m*(L*L+w*w)/12*q.in[1],q.m*(w*w+q.top*q.top)/12*q.in[2]*2.2);q.L=W1[1][1]-W1[0][1];
  const f=(W1[1][1]-q.com[1])/q.L;q.sh=[f*q.m*GRAV/2,(1-f)*q.m*GRAV/2];q.gb={top:q.v,F:q.F,back:[6.5,q.F*.75]};
- q.hull=[];for(const s of[-1,1]){for(const z of[q.z0+.12,0,q.z1-.12])q.hull.push([s*q.x*.92,.42,z,.45]);for(const z of k==='van'?[-1.5,q.z1-.2]:k==='pickup'?[-.6,.55]:k==='buggy'?[-.3,.8]:[-.4,.95])q.hull.push([s*q.x*.72,q.top,z,.45])}for(const s of[-1,1])q.hull.push([s*.6,q.top*.62,q.z0+.4,.45],[s*.7,q.top*(k==='van'?.9:.6),q.z1-.2,.45])}
+ q.hull=[];for(const s of[-1,1]){for(const z of[q.z0+.12,0,q.z1-.12])q.hull.push([s*q.x*.92,.42,z,.45]);for(const z of k==='tanker'?[-1.2,2.8]:k==='van'?[-1.5,q.z1-.2]:k==='pickup'?[-.6,.55]:k==='buggy'?[-.3,.8]:[-.4,.95])q.hull.push([s*q.x*.72,q.top,z,.45])}for(const s of[-1,1])q.hull.push([s*.6,q.top*.62,q.z0+.4,.45],[s*.7,q.top*(k==='van'?.9:.6),q.z1-.2,.45])}
 // ---- scratch ----
 const t1=v3(),t2=v3(),t3=v3(),nn=v3(),J=v3(),fw=v3(),sd=v3(),vc=v3(),ra=v3(),qa=new V.Quaternion(),qi=new V.Quaternion(),ex=v3(),ey=v3(),ez=v3();let time=0;
 const basis=c=>{ex.set(1,0,0).applyQuaternion(c.q);ey.set(0,1,0).applyQuaternion(c.q);ez.set(0,0,1).applyQuaternion(c.q)};
@@ -103,19 +105,19 @@ function motor(c,d){const K=c.K,s=c.spd,gas=clamp(c.gas||0,-1,1),press=abs(gas)>
  if(c.fire>0&&!c.dead){c.fire=min(1,c.fire+d*.03);if(c.hp>0)c.hurt(d*(1+c.fire*2.4))}if(c.bt>0&&(c.bt-=d)<=0)c.blow();if(c.dead)c.fire=max(.12,c.fire-d*.018)}
 function loose(c,d){for(const w of c.wh){const f=w.fl;if(!f||f.t>9)continue;const o=w.o.position,s=hypot(f.v.x,f.v.z);f.v.y-=GRAV*d;o.addScaledVector(f.v,d);const g=ground(o.x,o.z)+lerp(w.R0,.17,f.lay);if(s>.1)f.h=atan2(-f.v.x,-f.v.z);w.a-=s/w.R0*d;if(o.y<g){o.y=g;f.v.y=f.v.y<-1.5?-f.v.y*.45:0;const k=ease(.35+f.lay*5,d);f.v.x-=f.v.x*k;f.v.z-=f.v.z*k}if(s<1.6)f.lay=min(1,f.lay+d*(f.lay+.25)*2.4);if(f.lay>=1&&s<.05)f.t=10;w.o.rotation.set(0,f.h,f.lay*PI/2*.97,'YXZ');w.m3.rotation.x=w.a}}
 // monsters and the like that a car runs into (raiders and players ask pushOutCars themselves)
-function runOver(c){const s=hypot(c.v.x,c.v.z);if(s<1)return;const b=c.box;for(const m of G.M){if(m.s==='dead'||m.s==='rag'||m.s==='away'||m.s==='drag'||abs(m.x-c.p.x)>4||abs(m.z-c.p.z)>4||m.ct_>time)continue;if(!hitC(b,m.x,m.z,.35))continue;if(s>3.4){m.ct_=time+.6;ev.ranOver(c,m,s);c.v.multiplyScalar(m.t==='brute'?.6:.95);if(m.t==='brute')c.hurt(s*1.2)}else{m.x-=con.nx*con.pen;m.z-=con.nz*con.pen}}}
+function runOver(c){const s=hypot(c.v.x,c.v.z);if(s<1)return;const b=c.box;for(const m of G.M){if(m.s==='dead'||m.s==='rag'||m.s==='away'||m.s==='drag'||abs(m.x-c.p.x)>5||abs(m.z-c.p.z)>5||m.ct_>time)continue;if(!hitC(b,m.x,m.z,.35))continue;if(s>3.4){m.ct_=time+.6;ev.ranOver(c,m,s);c.v.multiplyScalar(m.t==='brute'?.6:.95);if(m.t==='brute')c.hurt(s*1.2)}else{m.x-=con.nx*con.pen;m.z-=con.nz*con.pen}}}
 export function stepCars(d){d=min(d,.1);if(!(d>0)||!CARS.length)return;const n=max(1,Math.ceil(d*120-.01)),h=d/n;time+=d;flatBox(TB);
  for(const c of CARS){loose(c,d);const busy=abs(c.gas)>.05||c.bt>0||(c.fire>0&&!c.dead);if(busy)wake(c);motor(c,d);if(c.asleep){if(TR.asleep||abs(c.p.x-TR.p.x)>9||abs(c.p.z-TR.p.z)>9||!hitB(c.box,TB))continue;wake(c)}
-  solid.length=0;near(c.p.z-4,c.p.z+4,gather);const s0=c.spd;for(let i=0;i<n;i++)sub(c,h);
+  solid.length=0;near(c.p.z-5,c.p.z+5,gather);const s0=c.spd;for(let i=0;i<n;i++)sub(c,h);
   if(abs(c.p.x-TR.p.x)<10&&abs(c.p.z-TR.p.z)<10&&c.p.y<TR.p.y+2.4){if(hitB(c.box,flatBox(TB)))meet(c,TR);frame(c)}
   basis(c);c.spd=-c.v.dot(ez);c.acc=lerp(c.acc,(c.spd-s0)/d,ease(12,d));if(!busy&&c.v.lengthSq()<.006&&c.w.lengthSq()<.006&&!(c.tip>1.4&&c.who.some(Boolean)&&ey.y<.9)){c.zz+=d;if(c.zz>.5){c.asleep=true;c.v.set(0,0,0);c.w.set(0,0,0);c.spd=0}}else c.zz=0;runOver(c);place(c)}
- for(let i=0;i<CARS.length;i++)for(let j=i+1;j<CARS.length;j++){const a=CARS[i],b=CARS[j];if(a.asleep&&b.asleep||abs(a.p.x-b.p.x)>6.5||abs(a.p.z-b.p.z)>6.5||abs(a.p.y-b.p.y)>1.8)continue;if(hitB(a.box,b.box)){meet(a,b);place(a);place(b)}}}
+ for(let i=0;i<CARS.length;i++)for(let j=i+1;j<CARS.length;j++){const a=CARS[i],b=CARS[j];if(a.asleep&&b.asleep||abs(a.p.x-b.p.x)>7.5||abs(a.p.z-b.p.z)>7.5||abs(a.p.y-b.p.y)>1.8)continue;if(hitB(a.box,b.box)){meet(a,b);place(a);place(b)}}}
 // ---- how they look while driving ----
 const FC={r:1,gn:.36,b:.05};
 // windscreen opening of each kind: y low, y high, half width low, high; z low, high
-const WIN={buggy:{win:[.92,1.84,.72,.72],winz:[-.64,-.24,1.22]},pickup:{win:[1.33,1.9,.84,.72],winz:[-.92,-.56,1.38]},sedan:{win:[1.09,1.6,.82,.68],winz:[-.86,-.42,1.14]},van:{win:[1.42,2.24,.9,.84],winz:[-1.96,-1.57,1.47]}};
+const WIN={buggy:{win:[.92,1.84,.72,.72],winz:[-.64,-.24,1.22]},pickup:{win:[1.33,1.9,.84,.72],winz:[-.92,-.56,1.38]},sedan:{win:[1.09,1.6,.82,.68],winz:[-.86,-.42,1.14]},van:{win:[1.42,2.24,.9,.84],winz:[-1.96,-1.57,1.47]},tanker:{win:[1.72,2.42,.94,.86],winz:[-1.98,-1.72,1.5]}};
 // head lamps x,y,z of each kind, the last is an extra pair
-const HLAMP={buggy:[[.27,.98,-1.2],[.2,1.95,-.3]],pickup:[[.72,1.12,-2.42],[.42,2.13,.58]],sedan:[[.62,.96,-2.34]],van:[[.64,1.12,-2.38]]},hl0=v3(),hl1=v3();
+const HLAMP={buggy:[[.27,.98,-1.2],[.2,1.95,-.3]],pickup:[[.72,1.12,-2.42],[.42,2.13,.58]],sedan:[[.62,.96,-2.34]],van:[[.64,1.12,-2.38]],tanker:[[.74,1.22,-3.2],[.4,2.62,-1.7]]},hl0=v3(),hl1=v3();
 function carGlare(c){c.toWorld(hl0.set(0,1,0),hl0);c.toWorld(hl1.set(0,.96,-1),hl1);hl1.sub(hl0).normalize();const L=HLAMP[c.type];for(let i=0;i<L.length;i++)for(let e=-1;e<2;e+=2){const q=L[i];c.toWorld(hl0.set(q[0]*e,q[1],q[2]),hl0);glare(hl0.x,hl0.y,hl0.z,hl1.x,hl1.y,hl1.z,i?.2:.42,i?.4:.9)}}
 export function drawCars(n,d){for(const c of CARS){if(c.gm)c.gm.visible=!!c.gun&&!c.who[c.gunSeat]?.src;const K=c.K,E=c.mt.u.uEm.value;for(const w of c.wh){if(w.off)continue;w.a=(w.a-w.sp/w.R*d)%(PI*2);const wb=w.hp<45?(45-w.hp)*.0025*sin(w.a):0;w.o.position.set(w.x,w.y-w.L,w.z);w.o.rotation.set(0,w.f?-c.st:0,wb,'YXZ');w.m3.rotation.x=w.a}
   c.swm.rotation.z=-c.st*5;const li=c.lights&&!c.dead&&(c.on||c.fuel>0)?1:0;if(!c.dead){E[1]=E[2]=li*2;E[3]=E[4]=(c.brk>K.m*7?5:.7)*li;E[6]=li*.6;E[7]=c.on?.8:0}c.bm.visible=li>0;if(li)carGlare(c);
@@ -128,13 +130,13 @@ const pool={};
 // gang cars carry a machine gun on a post: at the standing place in the back, or on the passenger's window sill. Whoever sits there uses it
 function fitGun(c,on){c.gunSeat=c.seats.length>2&&c.seats[2].stand?2:1;c.gun=on?{id:'mounted',n:40,lv:0}:null;if(on&&!c.gm){const s=c.seats[c.gunSeat],g=c.gm=new V.Group(),up=s.stand;const b=gunMesh('mounted',1);b.position.set(0,.06,0);g.add(b);const post=new V.Mesh(postG,postM);post.scale.set(1,up?.62:.3,1);post.position.y=up?-.31:-.15;g.add(post);g.position.set(up?s.x:s.x+s.side*.42,s.y+(up?.18:.42),s.z-.62);g.traverse(m=>{if(m.isMesh){m.castShadow=false;m.receiveShadow=true}});c.g.add(g)}if(c.gm)c.gm.visible=on}
 const postG=new V.CylinderGeometry(.028,.045,1,10),postM=new V.MeshStandardMaterial({color:'#3a332c',roughness:.7,metalness:.5});
-export function addCar(type='sedan',x=0,z=0,yaw=0,o={}){if(!CAR[type])type='sedan';const g=GANG[o.gang]?o.gang:'scrap',c=(pool[type+g]||=[]).pop()||new Car(type,g);c.init(x,z,yaw,o);fitGun(c,!!GANG[o.gang]&&g!=='scrap'||!!o.gun);CARS.push(c);return c}
+export function addCar(type='sedan',x=0,z=0,yaw=0,o={}){if(!CAR[type])type='sedan';const g=type!=='tanker'&&GANG[o.gang]?o.gang:'scrap',c=(pool[type+g]||=[]).pop()||new Car(type,g);c.init(x,z,yaw,o);fitGun(c,!!GANG[o.gang]&&g!=='scrap'||!!o.gun);CARS.push(c);return c}
 export function dropCar(c){const i=CARS.indexOf(c);if(i<0)return;CARS.splice(i,1);c.g.visible=false;for(const w of c.wh)w.o.visible=false;(pool[c.type+c.gang]||=[]).push(c)}
 export function resetCars(){for(const c of[...CARS])dropCar(c)}
 /** the nearest car whose side is within r of a spot */
 export function carNear(x,z,r=1.5){let b=null,bd=r;for(const c of CARS){lo(c.box,x,z);const e=hypot(max(0,c.box.x0-loc.x,loc.x-c.box.x1),max(0,c.box.z0-loc.z,loc.z-c.box.z1));if(e<bd){bd=e;b=c}}return b}
 const sv={x:0,z:0,car:null};
-export function pushOutCars(o,r){for(const c of CARS){if(abs(o.x-c.p.x)>4.5||abs(o.z-c.p.z)>4.5||!hitC(c.box,o.x,o.z,r))continue;o.x-=con.nx*con.pen;o.z-=con.nz*con.pen;sv.x=c.v.x+c.w.y*(o.z-c.p.z);sv.z=c.v.z-c.w.y*(o.x-c.p.x);sv.car=c;return sv}return null}
+export function pushOutCars(o,r){for(const c of CARS){if(abs(o.x-c.p.x)>5.5||abs(o.z-c.p.z)>5.5||!hitC(c.box,o.x,o.z,r))continue;o.x-=con.nx*con.pen;o.z-=con.nz*con.pen;sv.x=c.v.x+c.w.y*(o.z-c.p.z);sv.z=c.v.z-c.w.y*(o.x-c.p.x);sv.car=c;return sv}return null}
 /** build all four models while loading, so the first chase does not stutter */
 // one model at a time, so the menu never freezes
-export function warmCars(){const a=[];for(const g in GANG)for(const k in CAR)a.push([k,g],[k,g,true]);const go=()=>{const m=a.shift();if(m){carModel(...m);setTimeout(go,40)}};go()}
+export function warmCars(){const a=[];for(const g in GANG)for(const k in CAR)if(k!=='tanker'||g==='scrap')a.push([k,g],[k,g,true]);const go=()=>{const m=a.shift();if(m){carModel(...m);setTimeout(go,40)}};go()}

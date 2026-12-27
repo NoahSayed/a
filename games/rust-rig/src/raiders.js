@@ -42,6 +42,7 @@ export function spawnRaider(x,z,o={}){const n=serial++,gang=o.gang||gangAt(-z),r
   post:o.post||null,home:{x,z,yaw:o.yaw||0},cs:o.cs||null,car:o.car||null,seat:o.seat??-1,tgt:null,tk:rnd()*.2,wait:0,at:0,age:0,mag:w.mag,burst:0,cd:0,rel:-1,rec:0,warm:0,seen:0,gt:0,goal:null,role:'hold',cov:null,pk:0,pkT:0,stuck:0,side:1,low:1,cr:0,kn:0,up:0,nerve:rnd()*(TR.look.front===4?.6:1),voice:2+rnd()*4,bang:0,hits:0,rt:0,jaw:0,fuel:0,on:false,lx:0,lz:0,pt:0,hush:0,...o,w,gang,rank};
  if(r.car){r.car.who??=[];r.car.who[r.seat]=r;r.x=r.car.p.x;r.z=r.car.p.z}RA.push(r);return r}
 function bind(r){const key=r.gang+r.rank+r.look;let b=bodies.find(q=>!q.by&&q.look===key);if(!b){if(bodies.length>=RT.awake+6){const i=bodies.findIndex(q=>!q.by);if(i<0)return false;Look.scene.remove(bodies[i].mesh);bodies.splice(i,1)}b=newBody(r.look,r.gang,r.rank)}b.by=r;r.b=b;b.show(true);b.far(false);r.gm=gunOf(r.gun);r.gm.by=r;r.gm.fall=0;b.anim({x:r.x,y:ground(r.x,r.z),z:r.z,yaw:r.yaw});return true}
+export const dropRaider=r=>drop(r);
 function drop(r){if(r.b){r.b.pin(11,null);r.b.show(false);r.b.by=null;r.b=null}if(r.gm){r.gm.visible=false;r.gm.by=null;r.gm=null}}
 export function clearRaiders(){for(const r of RA)drop(r);RA.length=0;RA.deal=null;RA.camps.length=0;RA.chase=null;RA.light=null;clearHazards();for(const t of torches)t.visible=false;quietT=0;sipT=RT.siphonEvery*.4;if(spotL)spotL.intensity=0;if(beamL)beamL.visible=false;for(const c of World.CAMPS||[])if(c.bar?.c){c.bar.c.off=false;c.bar.up=0;if(c.bar.g)c.bar.g.rotation.z=c.bar.rz??0}}
 /** fill every camp further on than s0 */
@@ -233,7 +234,9 @@ function rideStep(r,d){const c=r.car;if(!c){r.s='hunt';return}const s=c.seats?.[
 function driveCar(c,d){const dr=c.who?.[0];if(!dr||dr.s!=='drive')return;const ch=RA.chase,k=c.ai??={t:0,job:c.job||'ram',drop:3,side:c.side||(rnd()<.5?-1:1),st:'chase',stuck:0,rev:0,ram:RT.ramEvery*(.5+rnd()*.5),by:0,want:0};k.t+=d;k.ram-=d;const v=hypot(c.v.x,c.v.z),fx=-sin(c.yaw),fz=-cos(c.yaw),sp=c.v.x*fx+c.v.z*fz;if(c.on===false&&c.fuel>0)c.on=true;
  const a=TR.toLocal(v1.set(c.p.x,TR.p.y,c.p.z),v1),lx=a.x,lz=a.z-1,ts=TR.v.length(),dist=hypot(c.p.x-TR.p.x,c.p.z-TR.p.z),s=-c.p.z;
  const front=k.job==='drop'&&ch&&!ch.off;if(abs(lx)>1.6&&dist<16)k.side=lx<0?-1:1;let gx,gz,want;
- if(!ch||ch.off){// had enough: turn round and go
+ if(k.job==='haul'){// the tanker and its escort keep to the road and run when you come close
+  const g=s+13+v*.7,off=c.wh.filter(w=>w.off||w.hp<30).length;gx=roadX(g)+(k.lane||0);gz=-g;want=k.lim&&s>k.lim-30?max(0,(k.lim-s)*.35-1):(dist<24?12.8:dist<60?11:dist<90?8:4.5)-off*2.6;if(k.lead){const e=hypot(k.lead.p.x-c.p.x,k.lead.p.z-c.p.z),bh=(-k.lead.p.z)-s;want=clamp((k.lead.spd||0)+(bh-13)*.5,0,17);if(k.lead.spd<1)c.bail=true}}
+ else if(!ch||ch.off){// had enough: turn round and go
   gx=c.p.x+fx*20;const back=ch?.dir||-1;gz=c.p.z-back*24;gx=roadX(clamp(s+back*24,World.START??0,World.END));want=13}
  else if(ts<2.2&&dist<30){// the truck has stopped: park near it and get out
   want=dist>13?7:0;gx=TR.p.x+(c.p.x-TR.p.x)/dist*9;gz=TR.p.z+(c.p.z-TR.p.z)/dist*9;if(dist<19&&v<1.6){k.by+=d;if(k.by>.5)c.bail=true}}
@@ -244,14 +247,14 @@ function driveCar(c,d){const dr=c.who?.[0];if(!dr||dr.s!=='drive')return;const c
   // send somebody across
   if(ch&&ch.t>ch.warn&&!ram&&!front&&abs(lx)<4.7&&abs(lz+ah)<4.2&&abs(sp-TR.spd)<4){k.want+=d;if(k.want>RT.board*.35&&ts<15&&!RA.some(o=>o.s==='board'||o.s==='bed'||o.on)&&G.t>(ch.board||0)){let b=null;for(let i=c.who.length-1;i>0;i--)if(c.who[i]&&c.who[i].rank!=='boss'&&c.who[i].hp>40&&c.who[i].b){b=c.who[i];break}if(b){k.want=0;ch.board=G.t+RT.board;boardTruck(b)}}}else k.want=max(0,k.want-d)}
  // ahead of a moving truck: turn round in good time and let it come up, instead of a pass head-on and a long hunt after it
- if(ch&&!ch.off&&!front&&ts>5&&lz<-9&&dist<75){const w=(-TR.v.z)<0?-1:1,g=s+w*16,hd=(fx*TR.v.x+fz*TR.v.z)/ts;gx=roadX(g)+k.side*2.2;gz=-g;want=hd<.5?min(9,want):clamp(ts-clamp(dist*.13,1.5,7),3,17)}
+ if(ch&&!ch.off&&!front&&k.job!=='haul'&&ts>5&&lz<-9&&dist<75){const w=(-TR.v.z)<0?-1:1,g=s+w*16,hd=(fx*TR.v.x+fz*TR.v.z)/ts;gx=roadX(g)+k.side*2.2;gz=-g;want=hd<.5?min(9,want):clamp(ts-clamp(dist*.13,1.5,7),3,17)}
  // front car, and the truck stands: wait a little, then come back for it
  if(front&&dist>30&&ts<2.2){want=0;k.wt=(k.wt||0)+d;if(k.wt>4){k.wt=0;k.job='ram'}}
  // lost between the trees: a real way back to the road
  if(k.way){k.wt2-=d;while(k.way.length&&hypot(k.way[0].x-c.p.x,k.way[0].z-c.p.z)<3.2)k.way.shift();if(k.way.length&&k.wt2>0){gx=k.way[0].x;gz=k.way[0].z;want=clamp(want,3,8)}else k.way=null}
  let er=wrap(atan2(-(gx-c.p.x),-(gz-c.p.z))-c.yaw),bend=0;
  // nine feelers as wide as the car: the free one nearest to where it wants to go
- if((k.ft=(k.ft||0)-1)<0){k.ft=4;const L=6+v*.85,e0=clamp(er,-1,1);let bs=1e9;k.fr=1;segY=.6;for(let i=0;i<10;i++){const th=i===9?e0:-1+i*.25,yw=c.yaw+th,ax=-sin(yw),az=-cos(yw);let fr=1;for(const o of[-1.05,1.05]){segA=c.p.x+az*o;segB=c.p.z-ax*o;segC=segA+ax*L;segD=segB+az*L;segBest=1;segW=null;near(segB,segD,segCar);fr=min(fr,segBest)}const sc=abs(th-e0)+(1-fr)*2.8+(fr<1&&fr*L<3.5?1.5:0);if(sc<bs){bs=sc;k.th=c.yaw+th;k.fr=fr;k.on0=i===9}}}
+ if((k.ft=(k.ft||0)-1)<0){k.ft=4;const L=6+v*.85,e0=clamp(er,-1,1);let bs=1e9;k.fr=1;segY=.6;for(let i=0;i<10;i++){const th=i===9?e0:-1+i*.25,yw=c.yaw+th,ax=-sin(yw),az=-cos(yw);let fr=1;for(const o of c.type==="tanker"?[-1.4,0,1.4]:[-1.05,1.05]){segA=c.p.x+az*o;segB=c.p.z-ax*o;segC=segA+ax*L;segD=segB+az*L;segBest=1;segW=null;near(segB,segD,segCar);fr=min(fr,segBest)}const sc=abs(th-e0)+(1-fr)*2.8+(fr<1&&fr*L<3.5?1.5:0);if(sc<bs){bs=sc;k.th=c.yaw+th;k.fr=fr;k.on0=i===9}}}
  if(!k.on0)er=wrap(k.th-c.yaw);if(k.fr<1)want=min(want,4+k.fr*(6+v*.85)*.9);
  for(const o of carsOf())if(o!==c&&!o.dead){const x=o.p.x-c.p.x,z=o.p.z-c.p.z,e=hypot(x,z),f=x*fx+z*fz;if(e<7&&f>0){const sd=x*fz-z*fx;bend+=(sd>0?-1:1)*.35*(1-e/7);want=min(want,(o.spd||0)+2)}}
  er+=bend;
