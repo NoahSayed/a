@@ -63,7 +63,7 @@ export const M={
  floor:surface('#6e6a62','#8a8478',{photo:'tiles',keep:1,h:.03,r:.5,size:1024,rough:.42,rv:.4,photo2:'gravel',cut:.64,soft:.1,c3:'#3b352c',grime:.6}),
  floorw:surface('#5a412b','#6d5036',{photo:'planks',keep:.9,h:.1,r:.5,rough:.68,grime:.5,size:1024}),wood:surface('#4f3420','#6b4a2e',{photo:'wood',keep:.8,h:.05,rough:.6,r:.8,grime:.4}),
  plank:surface('#5b4a38','#756049',{photo:'planks',keep:.9,h:.12,r:.7,bump:1.2,grime:.4}),siding:surface('#6a6259','#857b70',{photo:'siding',keep:.9,h:.14,r:.45,bump:1.3,size:1024,grime:.4}),
- bark:surface('#41372d','#574a3c',{photo:'bark',keep:.7,h:.2,r:.55,bump:1.5,grime:.2}),rock:surface('#5b564f','#7a736a',{photo:'rock',keep:.55,h:.18,r:.4,size:1024,bump:1.6,cut:.66,soft:.1,photo2:'moss',c3:'#3d4128',grime:.4}),
+ bark:surface('#4a4035','#62574a',{photo:'bark',keep:1,h:.075,r:.42,size:1024,bump:1.1,grime:.35,rough:.94,photo2:'moss',c3:'#3c4426',cut:.7,soft:.14,h2:.05}),rock:surface('#5b564f','#7a736a',{photo:'rock',keep:.55,h:.18,r:.4,size:1024,bump:1.6,cut:.66,soft:.1,photo2:'moss',c3:'#3d4128',grime:.4}),
  snow:surface('#b9c4d0','#d5dde6',{photo:'snow',keep:.8,h:.12,r:.4,rough:.72,bump:1.2,grime:.05}),
  rubber:surface('#151517','#1f1f21',{photo:'leather',keep:0,n1:3,h:.05,rough:.88,bump:.8,photo2:'gravel',cut:.68,soft:.12,c3:'#3a3128'}),canvas:surface('#544f3b','#6a644b',{photo:'leather',keep:0,n1:2,h:.05,r:1.2,rough:.95,bump:.7,grime:.5}),
  leather:surface('#3a2618','#4c3322',{photo:'leather',keep:.6,n1:2,h:.06,r:1.2,rough:.62,grime:.4}),
