@@ -29,7 +29,7 @@ export function hurtM(m,n,ix,iz,heavy,up=1.6){if(m.s==='off'||!m.b||m.dg?.under>
  if(m.t==='roofer'&&m.s==='ride'&&m.hp>n){m.hp-=n;blood(m,4);knockM(m,ix,2.4,iz,2);return}
  if(m.t==='caller'&&m.s!=='dead'){if(m.sw>.05||heavy)n*=1.9;if(m.sw>0){m.sw=0;m.cd=9;m.st='run';m.rt2=5;S.gurgle(m.x,m.z)}}
  if(m.play===2){m.play=0;m.s='dead';m.age=0;m.b.ragStart(ix*.5,1.2,iz*.5);blood(m,2);S.thud(m.x,m.z,.6);return}if(m.play){m.play=0;m.rt=.1;n*=2.5;S.scream(m.x,m.z,.7)}
- m.hp-=n;blood(m,heavy?7:2);S.thud(m.x,m.z,.6);const held=m.s==='grab'||m.s==='drag';if(m.s==='idle'||m.s==='hold'||m.s==='stalk'&&m.t!=='watcher')m.s='hunt';m.gt=9;const big=HULK(m),f=hypot(ix,iz);
+ m.hp-=n;blood(m,heavy?7:2);S.thud(m.x,m.z,.6);const held=m.s==='grab'||m.s==='drag';if(m.s==='idle'||m.s==='hold'||m.s==='lurk'||m.s==='stalk'&&m.t!=='watcher')m.s='hunt';m.gt=9;const big=HULK(m),f=hypot(ix,iz);
  if(m.hp<=0&&m.s!=='dead'){m.s='dead';m.age=0;m.tgt=null;G.kills++;tally('k');if(m.t==='lantern'){popLantern(m);ix*=.4;iz*=.4}m.sw=0;if(m.dg)m.dg.under=0;m.b.ragStart(m.vx+ix*(big?.35:.8),big?.4:up,m.vz+iz*(big?.35:.8),{i:rnd()<.5?1:rnd()<.5?3:6,x:ix*.9,y:1.5,z:iz*.9});cry(m,.7);return}
  if(m.s==='dead'){m.b.ragStart(ix*.5,1.2,iz*.5);return}
  if(m.t==='watcher'){m.b.flinch(ix,iz,.8);if(!held)flee(m);else{m.tgt=null;flee(m)}return}
@@ -43,7 +43,7 @@ export const watched=m=>P.some(p=>p.on&&p.mode!=='dead'&&p.mode!=='down'&&seesM(
 function moveTo(m,g,v,d){if(!g)return 99;const to=route(m,g);let dx=to.x-m.x,dz=to.z-m.z,e=hypot(dx,dz);if(e<.12)return 0;dx/=e;dz/=e;if(m.stuck>0){m.stuck-=d;const s=m.side;[dx,dz]=[dx*.25-dz*s,dz*.25+dx*s]}for(const o of M)if(o!==m&&o.b&&o.s==='hunt'){const ax=m.x-o.x,az=m.z-o.z,l=hypot(ax,az);if(l<1&&l>.01){dx+=ax/l*.6;dz+=az/l*.6}}const ox=m.x,oz=m.z;m.x+=dx*v*d;m.z+=dz*v*d;const w=collide(m,TY[m.t].r);if(w?.brk&&(HULK(m)||w.brk.kind==='pane'&&m.s==='hunt'))smash(w.brk,dx*4,dz*4,HULK(m)?3:1);m.yaw+=wrap(atan2(-dx,-dz)-m.yaw)*ease(8,d);const real=hypot(m.x-ox,m.z-oz);if(real<v*d*.35&&m.stuck<=0){m.stuck=.75;m.side=rnd()<.5?1:-1}m.spd=v;return e}
 const side=(i,o)=>TR.toWorld(o.set(SEATS[i].out[0]*1.02,0,SEATS[i].out[1]),o);
 // nobody stands inside anybody: monsters stop an arm's length from the player
-const NOPUSH=new Set(['grab','drag','ride','rag','dead','away','off','stand']);
+const NOPUSH=new Set(['lurk','grab','drag','ride','rag','dead','away','off','stand']);
 export function stepM(m,d){if(lastT!==G.t){lastT=G.t;stepHunt(d);stepChunks(d)}if(m.s==='off')return;const Y=m.Y||TY[m.t];stepM1(m,d,Y);if(m.b&&!NOPUSH.has(m.s)&&m.t!=='digger')for(const p of G.P){if(!p.on||p.mode!=='foot'||p.gr)continue;const x=m.x-p.x,z=m.z-p.z,e=hypot(x,z),r=Y.r+.6;if(e<r&&abs((m.y??p.y??0)-(p.y??0))<1.6){const k=e>.01?(r-e)/e:0;m.x+=e>.01?x*k:r;m.z+=z*k}}if(m.b){const q=m.b;if(m.t!=='digger'||m.dg)dress(q,m.t,m,d);m.lk=(m.lk||rnd()*.3)-d;if(m.lk<0){m.lk=.3;const f=eyeD(m)>(q.isFar?14:17);if(f!==q.isFar){q.isFar=f;q.far(f)}}}}
 let lastT=-1;
 // how far somebody stands above the ground: on a car, a crate, the bed
@@ -60,6 +60,8 @@ function stepM1(m,d,Y){if(m.yc&&!(m.cl>0))m.yc=max(0,m.yc-d*5);
  if(!m.b){let e=1e9;for(const p of live())e=min(e,hypot(p.x-m.x,p.z-m.z));if(e<(M.length>40?60:72)&&m.s!=='away')bind(m);if(m.s==='away'&&(m.away-=d)<0)m.s='stalk';return}
  m.wait-=d;m.at-=d;m.age+=d;m.voice-=d;const spd0=m.spd;m.spd=0;let nearP=null,nd=1e9;for(const p of live()){if(p.mode==='down')continue;const e=hypot(p.x-m.x,p.z-m.z);if(e<nd){nd=e;nearP=p}}
  if(nd>95&&m.s!=='grab'&&m.s!=='drag'){drop(m);if(m.play&&m.s==='rag')m.s='idle';else if(m.s==='dead'||m.s==='hunt'||m.s==='dash'||m.s==='rag'||m.s==='hold'||m.s==='flee'||m.s==='ride'){m.s='off'}return}
+ // lying under the parked truck: story.js moves it, here it only crawls and looks
+ if(m.s==='lurk'){m.ph+=m.spd2*d*4;m.b.anim({x:m.x,y:ground(m.x,m.z)-.04,z:m.z,yaw:m.yaw,ph:m.ph,spd:m.spd2,crawl:true,jaw:.25+.2*sin(G.t*5),headRoll:.3*sin(G.t*1.7)});return}
  // the truck hits whatever is in its way
  if(m.s!=='dead'&&m.s!=='rag'&&m.s!=='grab'&&m.s!=='drag'&&m.s!=='away'&&m.s!=='ride'&&!(m.air>.3)&&!(m.dg?.under>.5)){let v=TR.pushOut(m,Y.r),byCar=false;if(!v){v=Cars.pushOutCars?.(m,Y.r);if(v&&!('x'in v))v=null;byCar=!!v}if(v){const s=hypot(v.x,v.z),into=byCar||((m.x-TR.p.x)*v.x+(m.z-TR.p.z)*v.z)>0;if(s>3.6&&into){const big=HULK(m);if(!byCar&&big){if((m.rh||0)>G.t)return;m.rh=G.t+.7;m.hp-=truckHit(m,v,true);blood(m,8);m.b.flinch(v.x,v.z,1.4);m.wait=max(m.wait,1.1);m.s=m.s==='idle'?'hunt':m.s;m.gt=20;if(m.hp<=0){m.hp=1;hurtM(m,5,v.x*.5,v.z*.5,true,1.2)}return}if(!byCar){m.hp-=truckHit(m,v)*(m.ch?1.4:1);blood(m,12);if(m.hp<=0){m.hp=1;hurtM(m,5,v.x*1.35,v.z*1.35,true,2.6+s*.12)}else knockM(m,v.x*1.15,2.8,v.z*1.15,2.2)}else{S.thud(m.x,m.z,1.6);G.shake=max(G.shake,.45);for(const p of live())if(p.seat>=0)rumble(p,200,.9);m.hp-=s*(big?22:17);blood(m,10);if(m.hp<=0){m.hp=1;hurtM(m,5,v.x*1.35,v.z*1.35,true,3.4)}else knockM(m,v.x*1.15,2.8,v.z*1.15,2.2)}return}}}
  if(m.s==='dead'){m.b.ragStep(d,TR.pushPoint);m.x=m.b.p[0].x;m.z=m.b.p[0].z;m.lift=0;if(m.t==='lantern')m.glow=max(0,1-m.age*1.1);if(m.age>45&&nd>16){drop(m);m.s='off'}return}

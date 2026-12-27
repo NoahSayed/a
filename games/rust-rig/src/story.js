@@ -1,14 +1,14 @@
 // What happens when: objectives, checkpoints, lightning, scares and things that are not there.
 import {resetChase} from './chase.js';
-import {V,G,T,sin,cos,atan2,hypot,min,max,abs,PI,floor,clamp,lerp,smooth,wrap,rnd,pick} from './core.js';
+import {V,G,T,sin,cos,atan2,hypot,min,max,abs,PI,floor,sign,clamp,lerp,smooth,wrap,rnd,pick} from './core.js';
 import {ground,los,inside,roadX,roadYaw,roadY,LOG_S,GATE_S,END,CHECK,STN,CAB,CHK,gate,genLamp,LAMPS,log,restore,stationSign} from './world.js';
 import {strike,burst,puff,tracer,muzzle} from './look.js';import {TR,W,resetTruck,SEATS,clearRigs,parkRig} from './truck.js';import {S} from './sound.js';import {rumble} from './input.js';
 import * as World from './world.js';import {INTER} from './places.js';import {bag,save as saveKit,resetUse,note} from './gear.js';import {CARS,resetCars} from './cars.js';import {RA,clearRaiders,stageRaiders,raidCars,hurtRaider} from './raiders.js';
-import {litres} from './cargo.js';import {P,ID4,live,items,resetPlayer,seatFree,startGrab,hurt} from './players.js';import {regrow} from './breaks.js';import {M,spawn,stageM,clearM,noise,watched} from './monsters.js';
+import {litres} from './cargo.js';import {P,ID4,live,items,resetPlayer,seatFree,startGrab,hurt} from './players.js';import {regrow} from './breaks.js';import {M,spawn,hurtM,stageM,clearM,noise,watched} from './monsters.js';
 const v=new V.Vector3();export const NAMES=['Desert','Forest','Snow','City'],LAST=CHECK.length-1;
 // a level place beside the road with nothing standing in it, long enough for a truck
 function freeSpot(q,off){let best=null,bs=1e9;for(let i=0;i<60;i++){const s1=q+(i>>2)*(i>>2&1?2.5:-2.5)*.5,o=off+[0,-1.5,1.5,3][i&3],x=roadX(s1)+o,z=-s1,y=roadYaw(s1)+.06;let bad=0;World.near(z-8,z+8,c=>{if(c.off)return;for(let e=-3.6;e<=5.5;e+=1.3){const px=x+sin(y)*e,pz=z+cos(y)*e,dx=c.box?max(c.x0-px,0,px-c.x1):abs(px-c.x)-c.r,dz=c.box?max(c.z0-pz,0,pz-c.z1):0,l=c.box?hypot(dx,dz):hypot(px-c.x,pz-c.z)-c.r;if(l<1.9){bad+=2-l;break}}});let lo=1e9,hi=-1e9;for(const a of[-1.2,1.2])for(const e of[-3.5,0,3,5.3]){const h=ground(x+cos(y)*a+sin(y)*e,z-sin(y)*a+cos(y)*e);lo=min(lo,h);hi=max(hi,h)}const c=bad*10+max(0,hi-lo-.35)*4+i*.01;if(c<bs){bs=c;best={x,z,y};if(c<.3)break}}return best}
-export function loadStage(k,fresh){resetChase();const s=CHECK[k];if(fresh){Object.assign(G,{t:0,shots:0,kills:0,rkills:0,cans:0});for(const p of P)p.tal={}}const fuel=fresh?[World.START!==undefined?44:17,60,58,60][k]:max(TR.fuel,45);clearM();clearRaiders();resetCars();G.fires.length=0;Object.assign(G,{stage:k,heat:0,spawnT:26,shake:0,horn:0,gcd:0,second:false,bolt:9,cue:{},over:0,raidT:70+rnd()*50,deal0:null,brute:false,gen:0,power:false,gateK:0,fuse:k>1,logDone:k>1,calm0:8});
+export function loadStage(k,fresh){resetChase();const s=CHECK[k];if(fresh){Object.assign(G,{t:0,shots:0,kills:0,rkills:0,cans:0});for(const p of P)p.tal={}}const fuel=fresh?[World.START!==undefined?44:17,60,58,60][k]:max(TR.fuel,45);clearM();clearRaiders();resetCars();G.fires.length=0;Object.assign(G,{stage:k,heat:0,spawnT:26,shake:0,horn:0,gcd:0,second:false,bolt:9,cue:{},under:null,parkT:0,underW:24+rnd()*20,over:0,raidT:70+rnd()*50,deal0:null,brute:false,gen:0,power:false,gateK:0,fuse:k>1,logDone:k>1,calm0:8});
  clearRigs();for(const[k,q,off]of[['runner',176,10.5],['breaker',640,9.5],['runner',1218,8.5]]){const o=freeSpot(q,off);parkRig(k===TR.rig?'hauler':k,o.x,o.z,o.y)}shutGate();resetTruck(s+6,{fuel,fuse:k>1});gate.g.position.x=gate.x;gate.c.off=false;if(k>2){G.power=true;G.gateK=1;gate.c.off=true;gate.g.position.x=gate.x-9.6}for(const l of genLamp)l.on=k>2;for(const l of LAMPS)if(l.trail!==undefined)l.on=true;restore(s);regrow();
  for(const i of items){if(i.temp){i.gone=true;i.g.visible=false;continue}if(i.s>s-40){i.gone=false;i.by=null;i.x=i.home.x;i.z=i.home.z;i.y=i.home.y;i.g.visible=true;i.vy=undefined;if(i.L0!==undefined)i.L=i.L0;if(i.e0)i.e=i.e0}}
  let n=0;for(const p of P)if(p.on)resetPlayer(p,n++);stageM(s-10,END+50);stageRaiders(s-10);resetUse(s);
@@ -58,6 +58,23 @@ function private_(p,d){if(p.wr>0){p.wr-=d;const o=P.find(q=>q!==p&&q.on&&(q.mode
  // turn round and it is there
  if(p.beh>0){p.beh-=d;if(p.mode!=='foot'||p.gr)p.beh=0;else{p.by0??=p.wyaw;if(abs(wrap(p.wyaw-p.by0))>1.25){const m=M.find(q=>realNear(p,q));p.beh=0;if(!m&&!p.bite){}else if(p.bite&&rnd()<.5||!m){p.pg=.8;p.face1=true;p.gx=p.x-sin(p.wyaw)*1.1;p.gz=p.z-cos(p.wyaw)*1.1;p.pr0=false;p.sc=1;S.jump(1.1);rumble(p,300,1)}else{m.x=p.x-sin(p.wyaw)*.9;m.z=p.z-cos(p.wyaw)*.9;m.b.show(true);startGrab(p,m,m.t==='watcher'?(rnd()<.5?'still':'match'):m.t==='crawler'?'wiggle':'match')}}}if(p.beh<=0)p.by0=undefined}
  if(p.fake>0){p.fake-=d;p.geig=max(p.geig,.9*min(1,p.fake))}}
+// ---- parked too long: something crawls in under the truck. It scrapes and dust comes out before it takes a leg ----
+function beside(p){if(p.mode!=='foot'||p.gr||p.carry?.ob)return null;TR.toLocal(v.set(p.x,TR.p.y,p.z),v);return abs(v.x)>1&&abs(v.x)<2.7&&v.z>-2.6&&v.z<4.4&&(p.y??0)-ground(p.x,p.z)<.4?{p,x:v.x,z:v.z}:null}
+function underStep(d,s,L){const u=G.under,sp=abs(TR.spd);
+ if(!u){G.parkT=sp<.4?G.parkT+d:0;if(G.parkT<G.underW||s<120||G.stand||G.power)return;const b=L.map(beside).find(Boolean);if(!b)return;
+  if(M.some(m=>m.b&&(m.s==='hunt'||m.s==='grab')&&hypot(m.x-TR.p.x,m.z-TR.p.z)<18)||RA.some(r=>r.b&&hypot(r.x-TR.p.x,r.z-TR.p.z)<40)){G.parkT=G.underW-6;return}
+  const lx=-sign(b.x)*.75,lz=clamp(b.z,-1.2,2.2);TR.toWorld(v.set(lx,0,lz),v);G.under={t:0,sn:0,lx,lz,m:spawn('crawler',v.x,v.z,TR.yaw,'lurk',{spd2:0})};return}
+ const m=u.m;u.t+=d;if(m.s!=='lurk'||!m.b&&u.t>1){G.under=null;G.parkT=0;G.underW=150+rnd()*170;if(m.s==='lurk')m.s='off';return}
+ if(sp>1.3){m.s='hunt';m.gt=12;S.thud(m.x,m.z,1.8);S.gurgle(m.x,m.z);G.shake=max(G.shake,.4);hurtM(m,70,TR.v.x*.3,TR.v.z*.3,true,.6);return}
+ let b=null;for(const p of L){const q=beside(p);if(q&&(!b||abs(q.z-u.lz)<abs(b.z-u.lz)))b=q}
+ const tx=b?sign(b.x)*.72:sign(u.lx)*.3,tz=b?clamp(b.z,-1.3,2.3):u.lz,dx=tx-u.lx,dz=tz-u.lz,e=hypot(dx,dz),k=min(e,.62*d);if(e>.02){u.lx+=dx/e*k;u.lz+=dz/e*k}m.spd2=e>.05?.6:.05;
+ TR.toWorld(v.set(u.lx,0,u.lz),v);m.x=v.x;m.z=v.z;if(b){const w=atan2(-(b.p.x-m.x),-(b.p.z-m.z));m.yaw+=wrap(w-m.yaw)*min(1,d*3)}
+ if((u.sn-=d)<0){u.sn=.75+rnd()*.5;S.scrape(m.x,m.z,.75);S.under(m.x,m.z,.6);const sd=b?sign(b.x):1;for(let i=0;i<5;i++){TR.toWorld(v.set(sd*(1+rnd()*.3),0,u.lz+(rnd()-.5)*1.2),v);puff(v.x,ground(v.x,v.z)+.08,v.z,{vx:(rnd()-.5)*.5,vz:(rnd()-.5)*.5,vy:.35,s:.14,g:.7,l:1.1,a:.3,r:.32,gn:.28,b:.23})}if(b)rumble(b.p,120,.35)}
+ if(!G.cue.under&&u.t>.9){G.cue.under=1;say('Something is under the truck. Step away from it',4)}
+ if(b&&u.t>2.6&&e<.2&&abs(b.x)<2.15){TR.toWorld(v.set(sign(b.x)*1.5,0,u.lz),v);m.x=v.x;m.z=v.z;m.s='hunt';if(startGrab(b.p,m,'wiggle'))b.p.sc=1;m.gt=14;return}
+ if(u.t>11){TR.toWorld(v.set((sign(u.lx)||1)*1.75,0,u.lz),v);m.x=v.x;m.z=v.z;m.s='hunt';m.gt=16;S.growl(m.x,m.z,1.2)}}
+// the radio in the cab: static that grows when something hunts near the truck. A warning for those who listen
+export function radio(L){if(TR.batt<3||!L.some(p=>p.mode==='seat'&&p.seat<2||p.mode==='foot'&&hypot(p.x-TR.p.x,p.z-TR.p.z)<5)){S.set('radio',0);return 0}let e=99;for(const m of M)if(m.s==='hunt'||m.s==='stalk'||m.s==='stand'||m.s==='lurk')e=min(e,hypot(m.x-TR.p.x,m.z-TR.p.z));const k=smooth(46,9,e),g=k*(sin(G.t*23)*sin(G.t*7.3)+sin(G.t*41)*.4>.15?1:.3);S.set('radio',.11*g,1500+900*sin(G.t*3.1));if(k>.35&&rnd()<.012*k)S.tone(700+rnd()*900,500+rnd()*1200,.12+rnd()*.2,.03*k,0,'square',2600);if(k>.5&&!G.cue.radio){G.cue.radio=1;if(G.msgT<=0)say('The radio crackles when something is near',4)}return k}
 // ---- every step ----
 export function stepStory(d){const s=-TR.p.z,L=live();if(G.over){G.overT-=d;if(G.overT<=0)G.finish(G.over===2);return}G.msgT-=d;G.horn-=d;G.gcd-=d;G.heat=max(0,G.heat-d*.05);
  for(let k=G.stage+1;k<CHECK.length;k++)if(s>CHECK[k]&&G.stage<k){G.stage=k;G.second=false;for(const p of P)if(p.on&&(p.mode==='dead'||p.mode==='down'||p.mode==='foot'&&hypot(p.x-TR.p.x,p.z-TR.p.z)>70)){const i=seatFree();if(i!==undefined){resetPlayer(p,i);p.hp=70}}saveKit();say(['','Forest. Progress saved','Mountain pass. Progress saved','City. Progress saved'][k],5)}
@@ -69,7 +86,7 @@ export function stepStory(d){const s=-TR.p.z,L=live();if(G.over){G.overT-=d;if(G
  if(G.cue.back&&G.t-G.cue.back>5&&!G.cue.w2){G.cue.w2=1;const w=M.find(m=>m.t==='watcher'),p=L.find(q=>q.mode==='foot');if(w&&p&&w.s!=='grab'){w.s='stalk';w.x=lerp(p.x,roadX(474),.45)+3;w.z=lerp(p.z,-474,.45)-4;G.bolt=0}}
  // lightning, sometimes with something standing in it
  if(G.rain>.2||G.stage===1||G.storm>.35){G.bolt-=d;if(G.bolt<=0){G.bolt=7+rnd()*13;const p=pick(L);if(p){const r=(p.wyaw||0)+(rnd()-.5)*1.1,e=55+rnd()*60,x=p.x-sin(r)*e,z=p.z-cos(r)*e;strike(x,z,ground(x,z));S.thunder(clamp(1.25-e/130,.3,1),e/170);if(p.bite&&p.mode==='foot'&&rnd()<.5&&p.pg<=0){const a=p.wyaw+(rnd()-.5)*.7,q=11+rnd()*7,gx=p.x-sin(a)*q,gz=p.z-cos(a)*q;if(los(p.x,p.z,gx,gz)){p.gx=gx;p.gz=gz;p.pg=.55;p.pr0=false}}}}}
- standBy(s,d,L);
+ standBy(s,d,L);underStep(d,s,L);
  // more of them come when it is loud
  const n=L.length,cap=min(7,(G.power?3+n:G.stage?1:0)+floor(G.heat/3)+(n>1?1:0)+(TR.on&&abs(TR.spd)<1.5?1:0))-(G.chase?.on&&!G.power?1:0);G.spawnT-=d*(G.power?2:1);if(G.spawnT<=0){G.spawnT=(G.stage?n>1?12:16:n>2?16:21)+rnd()*9;if(M.filter(m=>m.s==='hunt'&&m.t==='runner').length<cap){const p=pick(L);for(let i=0;i<18&&p;i++){const a=rnd()*6.28,e=30+rnd()*10,x=p.x+cos(a)*e,z=p.z+sin(a)*e;if(inside(x,z)||abs(x-roadX(-z))>62||L.some(q=>hypot(q.x-x,q.z-z)<26||q.lamp&&hypot(q.x-x,q.z-z)<34&&abs(wrap(atan2(-(x-q.x),-(z-q.z))-q.wyaw))<.5))continue;spawn(rnd()<.2?'crawler':'runner',x,z,0,'hunt',{goal:{x:p.x,z:p.z},gt:16});if(rnd()<.7)S.growl(x,z,1.4);break}}}
  for(let i=M.length;i--;)if(M[i].s==='off'&&!M[i].b)M.splice(i,1);
